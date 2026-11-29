@@ -1439,7 +1439,7 @@ table.mt .mnl:active{filter:brightness(1.25)}
 <script src="supabase.js"></script>
 <script>
 const ASES=['img/as-oros.webp?v=3','img/as-copas.webp?v=3','img/as-espadas.webp?v=3','img/as-bastos.webp?v=3'];
-const HELP={senda:'Vence rivales. Gana amarracos. Asciende por 10 ligas.',medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',amistosa:'No cambia amarracos, historial, rachas ni medallas.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.'};
+const HELP={senda:'Vence rivales. Gana amarracos. Asciende por 10 ligas.',medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',amistosa:'La partida no contará para las estadísticas ni para la Senda del Órdago.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.'};
 const help=k=>'<span class="hq" role="button" tabindex="0" data-help="'+k+'" aria-label="Ayuda">?</span>';
 (function(){let pop=null;const close=()=>{if(pop){pop.remove();pop=null}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hq');
@@ -2174,7 +2174,7 @@ const lockMsg=n=>dlg('Inicia sesión para acceder a '+n+'.',{cancel:1,ok:'Inicia
 function welcome(){
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="li">Iniciar sesión</button><button class="ghost" style="width:100%;background:var(--card)" id="cp">Crear perfil</button><button class="ghost" style="width:100%;background:var(--card)" id="gu">Jugar como invitado</button>'
-  +'<p class="wnote">Como invitado puedes jugar, pero sin perfil, amigos ni estadísticas.</p><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
+  +'<p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;$('#gu').onclick=()=>enterMode('guest');
 }
 function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view;({welcome,home,friends,setup,game,profile,senda})[view]()}
@@ -3231,8 +3231,8 @@ function modoDlg(){
 function conectarDlg(){
   if(S.game){dlg('Ya tienes una partida a medias. Termínala o abandónala antes de conectarte a otra.',{});return}
   const d=document.createElement('div');d.className='ov c';const inv=INV[0];
-  d.innerHTML='<div class="mp"><b>Conectarse a partida</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost" id="ir">Rechazar</button><button id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
-    +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost" id="cx">Cancelar</button><button id="ck">Entrar</button></div>'
+  d.innerHTML='<div class="mp"><b>Conectarse a partida</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost cr2" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
+    +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">Cancelar</button><button class="cr" id="ck">Entrar</button></div>'
     +(AUTH==='guest'?'<p class="sl-or"><a href="#" id="cb" class="plink">Borrar mis datos de conexión</a></p>':'')+'</div>';
   document.body.appendChild(d);
   const msg=t=>{d.querySelector('#cm').textContent=t||''},busy=v=>d.querySelectorAll('button').forEach(b=>b.disabled=v);
@@ -3993,6 +3993,40 @@ html body .ov.c .psgi{flex:0 0 52px;width:52px;height:52px;border-radius:50%;dis
 /* «Nueva partida» (local, conectado e invitado): cabecera fija arriba al hacer scroll */
 html body #app.setup{padding-top:0!important;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
 html body #app.setup .top{position:-webkit-sticky;position:sticky;top:0;z-index:20;flex-shrink:0;margin:0 -18px;padding:12px 22px;background:var(--tp2);border-bottom:3px solid #c9a24e;box-shadow:0 3px 0 #101010,0 7px 12px rgba(0,0,0,.45)}
+
+/* ===== Portada: más protagonismo para MUS y las cartas, botones más contenidos ===== */
+html body #app.home .logo,html body #app.home.hc .logo{font-size:min(clamp(60px,calc(15.5*var(--vh)),132px),calc((100vw - 34px)/2.9))!important}
+html body #app.home .fan,html body #app.home.hc .fan{height:calc(min(32vw,calc(17.5*var(--vh)),140px)*1.52 + 34px)!important}
+html body #app.home .fan .ac{width:min(32vw,calc(17.5*var(--vh)),140px)!important;margin-left:calc(min(32vw,calc(17.5*var(--vh)),140px)/-2)!important}
+html body #app.home .menu{gap:clamp(6px,calc(1*var(--vh)),9px)!important}
+html body #app.home .menu #sd{padding:clamp(8px,calc(1.3*var(--vh)),12px) 14px!important;font-size:clamp(17px,calc(2.3*var(--vh)),20px)!important}
+html body #app.home .menu #sd:has(.sdp){gap:2px!important}
+html body #app.home .menu #sd .sdp{margin-top:3px!important;gap:4px!important;width:130px!important}
+html body #app.home .menu #sd .sdn{font-size:16px!important}
+html body #app.home .menu #sd .hbox{width:30px!important;height:30px!important}
+html body #app.home .menu #sd .hbox svg{width:24px!important;height:24px!important}
+html body #app.home .menu #cn{padding:clamp(7px,calc(1.1*var(--vh)),10px) 14px!important;font-size:clamp(14px,calc(1.8*var(--vh)),16px)!important}
+html body #app.home .menu .nav button{padding:clamp(7px,calc(1.1*var(--vh)),10px) 8px!important;font-size:clamp(14px,calc(1.8*var(--vh)),16px)!important}
+
+/* «Escoger jugador»: la lista arranca justo bajo la barra (sin franja verde fija entre la barra y el scroll) */
+html body .ov.c .mp.pkr .mpi{padding-top:0!important;background:transparent!important}
+html body .ov.c .mp.pkr .ps-list,html body .ov.c .mp.pkr .cs-list{padding-top:14px}
+
+/* Documentos legales dentro de la app: barra fija con «Atrás» y el título */
+.legal-ov{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#14301f}
+.legal-bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#0b2217;border-bottom:3px solid #c9a24e;box-shadow:0 3px 0 #101010,0 7px 12px rgba(0,0,0,.45);position:relative;z-index:2}
+.legal-bar b{flex:1;text-align:center;font:700 18px Literata,Georgia,serif;color:#f0e6c8;margin-right:78px}
+.legal-bar .legal-back{flex:0 0 auto;padding:8px 14px;font:600 15px Literata,Georgia,serif;border-radius:12px;color:#eae2cc;background:rgba(255,255,255,.08);border:1.5px solid rgba(206,169,83,.55);cursor:pointer}
+.legal-bar .legal-back:active{background:rgba(255,255,255,.18)}
+.legal-ov iframe{flex:1 1 auto;width:100%;border:0;background:#fff;min-height:0}
 </style>
+<script>
+/* Documentos legales: se abren dentro de la app con barra fija (Atrás + título) */
+(function(){var T={'privacidad.html':'Privacidad','terminos.html':'Términos de uso','licencias.html':'Licencias'};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.plink');if(!a)return;var h=(a.getAttribute('href')||'').split('#')[0];if(!T[h])return;
+e.preventDefault();var o=document.createElement('div');o.className='legal-ov';
+o.innerHTML='<div class="legal-bar"><button type="button" class="legal-back">‹ Atrás</button><b>'+T[h]+'</b></div><iframe src="'+h+'" title="'+T[h]+'"></iframe>';
+document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o.remove()}},true)})();
+</script>
 </body>
 </html>
