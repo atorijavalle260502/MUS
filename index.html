@@ -2816,7 +2816,7 @@ function pieVersion(){
 /* ===================== MODO CONECTADO (paso 7) =====================
    Varios móviles ven y editan el mismo marcador. El servidor (funciones sala_*) ordena las acciones; las reglas del mus se aplican aquí.
    · SL = sala en vivo (no se guarda). Lo que se guarda en el móvil es S.game, que sigue la forma de una partida normal + S.game.sala.
-   · Cada jugador solo suma a SU equipo. Mientras suma, su compañero espera ~3 s (turno que aplica el servidor).
+   · Cada jugador solo suma a SU equipo. Mientras suma, su compañero espera ~1,5 s (turno que aplica el servidor).
    · Estado del servidor = SL.srv ({j,v,g,seq}); lo que ves = SL.srv + tus toques aún sin confirmar (SL.pend). */
 let SL=null;                     // sala en vivo
 let INV=[],invT=0;               // invitaciones pendientes y su temporizador
@@ -2969,7 +2969,7 @@ function aplicarEv(e){
   if(d.v)s.v=d.v;if(d.g!=null)s.g=d.g;s.seq=e.seq;
   SL.ev.push(e);if(SL.ev.length>40)SL.ev.shift();
   const t=e.tipo;
-  if(['suma','ficha_sumar','juego','deshacer'].includes(t)&&e.equipo===miEq()&&e.puesto!==SL.puesto){SL.lock={p:e.puesto,hasta:Date.now()+3000};setTimeout(()=>{if(SL)pintar()},3100)}
+  if(['suma','ficha_sumar','juego','deshacer'].includes(t)&&e.equipo===miEq()&&e.puesto!==SL.puesto){ponerLock(e.puesto,LOCK_MS)}
   if(t==='deshacer'&&e.antes&&e.antes.seq){const x=SL.ev.find(y=>y.seq===e.antes.seq);if(x)x.deshecho=true}
   if(['entra','sale','dueno','expulsion'].includes(t)){cargarMiembros();if(t==='expulsion'&&SL.rol==='jugador')setTimeout(latido,300)}
   if(t==='ok_pedido'||t==='ok_voto'){SL.ok=d.ok;if(t==='ok_pedido')avisoOk(d.ok)}
@@ -2995,6 +2995,9 @@ function salaTerminada(motivo){
 /* ---------- Toques: se aplican al instante y se envían en orden; el servidor decide ---------- */
 function puedeJugar(){return esJug()&&SL.ready&&SL.conn==='ok'&&!SL.cerrado&&!bloqueado()}
 function bloqueado(){return !!(SL.lock&&SL.lock.p!==SL.puesto&&Date.now()<SL.lock.hasta)}
+/* Bloqueo del compañero: máximo LOCK_MS (igual que en el servidor). Siempre se repinta al caducar, para que los botones no queden deshabilitados */
+const LOCK_MS=1500;
+function ponerLock(p,ms){SL.lock={p:p,hasta:Date.now()+ms};clearTimeout(SL.lockT);SL.lockT=setTimeout(()=>{if(SL)pintar()},ms+80)}
 function tocar(n,ficha){
   if(!puedeJugar())return;
   const i=miEq(),j0=vistaS();
@@ -3023,7 +3026,7 @@ function rechazo(r){
   if(r.juego&&r.seq>=SL.srv.seq){SL.srv={j:r.juego,v:r.v,g:r.g,seq:r.seq};Object.keys(SL.buf).forEach(k=>{if(+k<=r.seq)delete SL.buf[k]})}
   SL.pend=SL.pend.filter(c=>c.seq);SL.lastV=null;
   const m=r.motivo;
-  if(m==='bloqueado'){SL.lock={p:r.puesto,hasta:Date.now()+3000};toast(nomPuesto(r.puesto)+' está sumando…')}
+  if(m==='bloqueado'){ponerLock(r.puesto,r.ms!=null?Math.max(100,Math.min(+r.ms,LOCK_MS)):LOCK_MS);toast(nomPuesto(r.puesto)+' está sumando…')}
   else if(m==='version')toast('Otro jugador se ha adelantado. Mira el marcador.');
   else if(m==='ficha')toast('Esa ficha ya no está.');
   else if(m==='ficha_ocupada')toast('Ya hay otra ficha en ese sitio.');
