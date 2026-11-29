@@ -1741,8 +1741,19 @@ const API={
   async entrar(email,pw){try{const{error}=await sb.auth.signInWithPassword({email,password:pw});
     if(error){if(/not confirmed|email_not_confirmed/i.test(String(error.message)+String(error.code)))return{pendiente:true};return{error:errAuth(error)}}
     return{ok:true}}catch(e){return{error:errAuth(e)}}},
-  /* Envía el correo para elegir otra contraseña. Responde siempre igual, exista o no la cuenta */
-  async recuperar(email){try{await sb.auth.resetPasswordForEmail(email,APP_URL?{redirectTo:APP_URL}:{})}catch(e){}return{ok:true}},
+  /* Recuperar contraseña. Primero pregunta a la base de datos (función estado_correo) si el correo tiene perfil:
+     → {noexiste:true}      no hay perfil con ese correo (no se envía nada)
+     → {sinconfirmar:true}  el perfil existe pero el correo no está confirmado (se reenvía el correo de confirmación)
+     → {ok:true}            se ha enviado el enlace para elegir otra contraseña
+     → {error}              fallo de conexión o del servidor */
+  async recuperar(email){try{
+    const{data:est,error:e1}=await sb.rpc('estado_correo',{p_email:email});
+    if(e1)return{error:errAuth(e1)};
+    if(est==='no')return{noexiste:true};
+    if(est==='sin_confirmar'){try{await sb.auth.resend({type:'signup',email,options:APP_URL?{emailRedirectTo:APP_URL}:{}})}catch(e){}return{sinconfirmar:true}}
+    const{error}=await sb.auth.resetPasswordForEmail(email,APP_URL?{redirectTo:APP_URL}:{});
+    if(error)return{error:errAuth(error)};
+    return{ok:true}}catch(e){return{error:errAuth(e)}}},
   async salir(){try{await sb.auth.signOut()}catch(e){}},
   /* Borra mi cuenta con la función SQL eliminar_mi_cuenta() (solo borra a quien la llama) → {ok} | {error} */
   async eliminarCuenta(){try{const{error}=await sb.rpc('eliminar_mi_cuenta');if(error)return{error:errTxt(error)};return{ok:true}}catch(e){return{error:'Excepción: '+(e&&e.message||e)}}},
@@ -1873,8 +1884,12 @@ function recuperarDlg(prefill){
   d.querySelector('#dc').onclick=()=>d.remove();
   const enviar=async()=>{const m=E.value.trim().toLowerCase();R.textContent='';
     if(!SIMULAR&&!EMAIL_RE.test(m)){R.textContent='Escribe un correo electrónico válido.';E.focus();return}
-    K.disabled=true;await API.recuperar(m);d.remove();
-    dlg('Si existe un perfil con ese correo, te hemos enviado un enlace para cambiar la contraseña.',{},()=>{})};
+    K.disabled=true;const r=await API.recuperar(m);K.disabled=false;
+    if(r.error){R.textContent=r.error;return}
+    if(r.noexiste){R.textContent='No hay ningún perfil con ese correo. Revisa que lo hayas escrito bien o que sea el que usaste al registrarte.';E.focus();return}
+    d.remove();
+    if(r.sinconfirmar)return confirmarDlg(m,true);
+    dlg('Te hemos enviado un correo a '+m+' con el enlace para cambiar la contraseña. Si no lo ves, mira en la carpeta de spam.',{},()=>{})};
   K.onclick=enviar;E.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enviar()}});
 }
 /* Punto único de inicio de sesión: abre el menú de acceso. Lo usan la portada, el invitado y los avisos de secciones bloqueadas */
