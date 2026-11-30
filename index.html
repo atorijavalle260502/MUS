@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-29';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-31';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -4049,6 +4049,30 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 e.preventDefault();var o=document.createElement('div');o.className='legal-ov';
 o.innerHTML='<div class="legal-bar"><button type="button" class="legal-back">‹ Atrás</button><b>'+T[h]+'</b></div><iframe src="'+h+'" title="'+T[h]+'"></iframe>';
 document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o.remove()}},true)})();
+</script>
+<script>
+/* Deslizar de izquierda a derecha desde el borde = pulsar «‹ Inicio / Atrás». Solo en Amigos, Nueva partida, Mi perfil y Senda;
+   nunca en portada, inicio, mesa de juego ni sala conectada, ni con una ventana abierta. */
+(function(){
+ var x0=0,y0=0,t0=0,vivo=false;
+ function permitido(){
+  if(document.querySelector('.ov,.legal-ov'))return false;
+  var v;try{v=view}catch(e){return false}
+  if(['friends','setup','profile','senda'].indexOf(v)<0)return false;
+  return !!document.querySelector('#app .top #b');
+ }
+ document.addEventListener('touchstart',function(e){
+  vivo=false;if(e.touches.length!==1)return;
+  var t=e.touches[0];if(t.clientX>30)return;
+  x0=t.clientX;y0=t.clientY;t0=Date.now();vivo=permitido();
+ },{passive:true});
+ document.addEventListener('touchend',function(e){
+  if(!vivo)return;vivo=false;
+  var t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
+  if(dx>80&&dx>dy*2&&Date.now()-t0<800&&permitido()){var b=document.querySelector('#app .top #b');if(b)b.click()}
+ },{passive:true});
+ document.addEventListener('touchcancel',function(){vivo=false},{passive:true});
+})();
 </script>
 </body>
 </html>
