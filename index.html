@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-32';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-33';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -4101,8 +4101,22 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   mover(ok?W:0);
   setTimeout(function(){
    app.style.willChange='';
-   if(ok){var b=document.querySelector('#app .top #b');if(b)b.click()}
-   limpiar();anim=false;
+   if(!ok){limpiar();anim=false;return}
+   var b=document.querySelector('#app .top #b'),hecho=false;
+   var mut=false,mo=new MutationObserver(function(){mut=true});mo.observe(app,{childList:true});
+   function fin(){if(hecho)return;hecho=true;mo.disconnect();limpiar();anim=false}
+   var v0=view,t1=Date.now();
+   if(b)b.click();
+   /* la pantalla real ya está dibujada: la dejo en su sitio por debajo y mantengo la imagen encima hasta que sus imágenes estén listas, para que no se note el cambio */
+   app.style.transition='none';app.style.transform=tr0;
+   if(pv&&sh){pv.style.zIndex='3';sh.style.display='none'}
+   function listo(){ /* espera a que la vista cambie de verdad y a que sus imágenes estén decodificadas */
+    if(!mut&&Date.now()-t1<700){requestAnimationFrame(listo);return}
+    var im=[].slice.call(app.querySelectorAll('img')).map(function(i){return i.decode?i.decode().catch(function(){}):0});
+    Promise.all(im).then(function(){requestAnimationFrame(function(){requestAnimationFrame(fin)})});
+   }
+   listo();
+   setTimeout(fin,1200);
   },240);
  }
  document.addEventListener('touchstart',function(e){
