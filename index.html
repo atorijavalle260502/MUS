@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-31';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-32';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -4051,27 +4051,78 @@ o.innerHTML='<div class="legal-bar"><button type="button" class="legal-back">‹
 document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o.remove()}},true)})();
 </script>
 <script>
-/* Deslizar de izquierda a derecha desde el borde = pulsar «‹ Inicio / Atrás». Solo en Amigos, Nueva partida, Mi perfil y Senda;
-   nunca en portada, inicio, mesa de juego ni sala conectada, ni con una ventana abierta. */
+/* Deslizar desde el borde izquierdo = «‹ Inicio / Atrás» con efecto: la pantalla sigue al dedo y detrás se ve la de destino.
+   Solo en Amigos, Nueva partida, Mi perfil y Senda; nunca en portada, inicio, mesa de juego ni sala conectada, ni con una ventana abierta. */
 (function(){
- var x0=0,y0=0,t0=0,vivo=false;
+ var x0=0,y0=0,t0=0,lx=0,lt=0,vel=0,dx=0,W=0,vivo=false,drag=false,anim=false,SNAP=null,last='welcome',pv=null,ct=null,dim=null,sh=null,pos0='',z0='',tr0='';
+ var _d=draw;
+ draw=function(){ /* al salir de Inicio guardo una imagen suya para enseñarla detrás */
+  if(last==='home'&&view!=='home'&&app.classList.contains('home')){try{SNAP=app.cloneNode(true)}catch(e){SNAP=null}}
+  var r=_d.apply(this,arguments);last=view;return r};
  function permitido(){
   if(document.querySelector('.ov,.legal-ov'))return false;
   var v;try{v=view}catch(e){return false}
   if(['friends','setup','profile','senda'].indexOf(v)<0)return false;
   return !!document.querySelector('#app .top #b');
  }
+ function limpiar(){
+  if(pv){pv.remove();pv=null}if(sh){sh.remove();sh=null}
+  app.style.transition='';app.style.transform=tr0;app.style.position=pos0;app.style.zIndex=z0;ct=dim=null;
+ }
+ function mover(d){
+  var p=W?Math.min(1,d/W):0;
+  app.style.transform='translate3d('+d+'px,0,0)';
+  ct.style.transform='translate3d('+(-(1-p)*W*0.25)+'px,0,0)';
+  dim.style.opacity=(0.4*(1-p)).toFixed(3);
+  sh.style.transform='translate3d('+(d-22)+'px,0,0)';
+ }
+ function empezar(){
+  var btn=document.querySelector('#app .top #b');if(!btn){vivo=false;return}
+  var r=app.getBoundingClientRect(),cs=getComputedStyle(app);W=r.width;drag=true;
+  pos0=app.style.position;z0=app.style.zIndex;tr0=app.style.transform;
+  pv=document.createElement('div');pv.setAttribute('aria-hidden','true');
+  pv.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;overflow:hidden;z-index:0;pointer-events:none';
+  pv.style.backgroundColor=cs.backgroundColor;pv.style.backgroundImage=cs.backgroundImage;
+  ct=document.createElement('div');ct.style.cssText='position:absolute;inset:0;overflow:hidden;will-change:transform';
+  if(/Inicio/.test(btn.textContent)&&SNAP){var c=SNAP.cloneNode(true);c.style.width='100%';c.style.height='100%';c.style.transform='';ct.appendChild(c)}
+  dim=document.createElement('div');dim.style.cssText='position:absolute;inset:0;background:#000;opacity:.4;will-change:opacity';
+  pv.appendChild(ct);pv.appendChild(dim);app.after(pv);
+  sh=document.createElement('div');
+  sh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:22px;height:'+r.height+'px;z-index:1;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.4),rgba(0,0,0,0));will-change:transform';
+  pv.after(sh);
+  if(cs.position==='static')app.style.position='relative';
+  app.style.zIndex='2';app.style.willChange='transform';mover(0);
+ }
+ function terminar(cancelar){
+  if(!vivo)return;vivo=false;if(!drag)return;drag=false;
+  var d=Math.max(0,dx),ok=!cancelar&&(d>W*0.35||(vel>0.5&&d>40));
+  anim=true;var tt='transform .22s ease-out';
+  app.style.transition=tt;ct.style.transition=tt;sh.style.transition=tt;dim.style.transition='opacity .22s ease-out';
+  mover(ok?W:0);
+  setTimeout(function(){
+   app.style.willChange='';
+   if(ok){var b=document.querySelector('#app .top #b');if(b)b.click()}
+   limpiar();anim=false;
+  },240);
+ }
  document.addEventListener('touchstart',function(e){
-  vivo=false;if(e.touches.length!==1)return;
+  if(anim)return;vivo=false;drag=false;if(e.touches.length!==1)return;
   var t=e.touches[0];if(t.clientX>30)return;
-  x0=t.clientX;y0=t.clientY;t0=Date.now();vivo=permitido();
+  x0=lx=t.clientX;y0=t.clientY;t0=lt=Date.now();vel=0;dx=0;vivo=permitido();
  },{passive:true});
- document.addEventListener('touchend',function(e){
-  if(!vivo)return;vivo=false;
-  var t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
-  if(dx>80&&dx>dy*2&&Date.now()-t0<800&&permitido()){var b=document.querySelector('#app .top #b');if(b)b.click()}
- },{passive:true});
- document.addEventListener('touchcancel',function(){vivo=false},{passive:true});
+ document.addEventListener('touchmove',function(e){
+  if(!vivo)return;var t=e.touches[0];dx=t.clientX-x0;var dy=Math.abs(t.clientY-y0);
+  if(!drag){
+   if(Math.abs(dx)<8&&dy<8)return;
+   if(dx>0&&dx>dy*1.5)empezar();else{vivo=false;return}
+   if(!drag)return;
+  }
+  e.preventDefault();
+  var n=Date.now();if(n>lt)vel=(t.clientX-lx)/(n-lt);lx=t.clientX;lt=n;
+  mover(Math.max(0,dx));
+ },{passive:false});
+ document.addEventListener('touchend',function(){terminar(false)},{passive:true});
+ document.addEventListener('touchcancel',function(){terminar(true)},{passive:true});
 })();
 </script>
 </body>
