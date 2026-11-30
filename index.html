@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-33';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-34';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -4066,13 +4066,13 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   return !!document.querySelector('#app .top #b');
  }
  function limpiar(){
-  if(pv){pv.remove();pv=null}if(sh){sh.remove();sh=null}
-  app.style.transition='';app.style.transform=tr0;app.style.position=pos0;app.style.zIndex=z0;ct=dim=null;
+  if(pv){pv.remove();pv=null}if(dim){dim.remove();dim=null}if(sh){sh.remove();sh=null}
+  app.style.transition='';app.style.transform=tr0;app.style.position=pos0;app.style.zIndex=z0;ct=null;
  }
  function mover(d){
   var p=W?Math.min(1,d/W):0;
   app.style.transform='translate3d('+d+'px,0,0)';
-  ct.style.transform='translate3d('+(-(1-p)*W*0.25)+'px,0,0)';
+  var o=(1-p)*W*0.25;ct.style.transform='translate3d('+(-o)+'px,0,0)';ct.style.clipPath='inset(0 0 0 '+o+'px)';
   dim.style.opacity=(0.4*(1-p)).toFixed(3);
   sh.style.transform='translate3d('+(d-22)+'px,0,0)';
  }
@@ -4080,16 +4080,18 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   var btn=document.querySelector('#app .top #b');if(!btn){vivo=false;return}
   var r=app.getBoundingClientRect(),cs=getComputedStyle(app);W=r.width;drag=true;
   pos0=app.style.position;z0=app.style.zIndex;tr0=app.style.transform;
-  pv=document.createElement('div');pv.setAttribute('aria-hidden','true');
-  pv.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;overflow:hidden;z-index:0;pointer-events:none';
-  pv.style.backgroundColor=cs.backgroundColor;pv.style.backgroundImage=cs.backgroundImage;
-  ct=document.createElement('div');ct.style.cssText='position:absolute;inset:0;overflow:hidden;will-change:transform';
-  if(/Inicio/.test(btn.textContent)&&SNAP){var c=SNAP.cloneNode(true);c.style.width='100%';c.style.height='100%';c.style.transform='';ct.appendChild(c)}
-  dim=document.createElement('div');dim.style.cssText='position:absolute;inset:0;background:#000;opacity:.4;will-change:opacity';
-  pv.appendChild(ct);pv.appendChild(dim);app.after(pv);
-  sh=document.createElement('div');
-  sh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:22px;height:'+r.height+'px;z-index:1;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.4),rgba(0,0,0,0));will-change:transform';
-  pv.after(sh);
+  /* La imagen de Inicio va como hermana de #app (mismo contenedor) para que le apliquen exactamente los mismos estilos que a la real */
+  var snap=/Inicio/.test(btn.textContent)&&SNAP;
+  pv=snap?SNAP.cloneNode(true):document.createElement('div');pv.setAttribute('aria-hidden','true');
+  var geo='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;';
+  pv.style.cssText=(snap?(SNAP.getAttribute('style')||'')+';':'')+geo+'box-sizing:border-box;margin:0;z-index:0;pointer-events:none;transform:none;transition:none;will-change:transform';
+  if(!snap){pv.style.backgroundColor=cs.backgroundColor;pv.style.backgroundImage=cs.backgroundImage}
+  ct=pv;
+  dim=document.createElement('div');dim.setAttribute('aria-hidden','true');
+  dim.style.cssText=geo+'z-index:1;pointer-events:none;background:#000;opacity:.4;will-change:opacity';
+  sh=document.createElement('div');sh.setAttribute('aria-hidden','true');
+  sh.style.cssText=geo.replace(/width:[^;]*;/,'width:22px;')+'z-index:1;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.4),rgba(0,0,0,0));will-change:transform';
+  app.after(pv);pv.after(dim);dim.after(sh);
   if(cs.position==='static')app.style.position='relative';
   app.style.zIndex='2';app.style.willChange='transform';mover(0);
  }
