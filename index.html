@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-38';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-39';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2272,13 +2272,18 @@ async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('ranking_mis');if(q.error||!q.data){RKERR=true;return false}
     RKERR=false;const x=q.data,raw=JSON.stringify(x),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},raw};return ch}catch(e){RKERR=true;return false}}
+const RKI=['🏆','🃏','🍷','🎲','🥇','⭐'],rkIc=id=>RKI[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%RKI.length];
+const rkAv=(id,z)=>{try{const k=id===S.uid?meId():id,f=S.friends.find(x=>x.id===k)||{id:k,name:rkNom(id)};return avatarHTML(f,P[k]||blank(),z)}catch(e){return ''}};
+const rkAct=r=>RK.ms.filter(m=>m.ranking===r.id&&m.estado==='activo'),rkEst=r=>r.finalizado?'Finalizado':'Activo',rkTemp=r=>r.meses?'Temporada 1 · sin comenzar':'Ranking continuo';
+let RKTAB='c';
 function rankings(){
-  const act=r=>RK.ms.filter(m=>m.ranking===r.id&&m.estado==='activo'),mine=RK.rs.filter(r=>act(r).some(m=>m.user_id===S.uid)),inv=rkInv();
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button class="gold" id="rn" style="width:100%">Crear nuevo ranking</button>'
+  const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
+  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button id="rn" class="rkcr" type="button"><span>+</span>Crear nuevo ranking</button>'
+  +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar los rankings. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +inv.map(m=>{const r=RK.rs.find(x=>x.id===m.ranking)||{};return '<div class="card"><p style="margin:0 0 8px">Te han invitado al ranking <b>'+esc(r.nombre||'')+'</b></p><div class="row"><button class="ghost cr2" data-no="'+m.ranking+'">Rechazar</button><button class="cr" data-si="'+m.ranking+'">Aceptar</button></div></div>'}).join('')
-  +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar los rankings. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')+'<div class="card"><b>Mis rankings</b>'+(mine.length?mine.map(r=>'<button class="ghost rkr" data-r="'+r.id+'"><b>'+esc(r.nombre)+'</b><small>'+act(r).length+' jugadores'+(r.finalizado?' · finalizado':'')+'</small></button>').join(''):'<p style="color:var(--mute);margin:8px 0 0">Todavía no estás en ningún ranking.</p>')+'</div>';
+  +'<h3 class="rkh">Mis rankings</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small>'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,4).map(m=>rkAv(m.user_id,30)).join('')+'</span><span class="rkp"><b>0 pts</b><small>Sin partidas</small></span></span></span><span class="rkg">›</span></div>').join(''):'<p class="rkn">Todavía no estás en ningún ranking.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
-  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;go('ranking')});
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('ranking_responder',{p_ranking:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
   app.querySelectorAll('[data-si]').forEach(b=>b.onclick=resp(b.dataset.si,true));app.querySelectorAll('[data-no]').forEach(b=>b.onclick=resp(b.dataset.no,false));
   cargarRankings().then(ch=>{if(ch&&view==='rankings'&&!document.querySelector('.ov'))rankings()})}
@@ -2301,23 +2306,29 @@ function rkNuevo(){
     if(sel.size<3){e.textContent='Hacen falta al menos 4 participantes, contándote a ti.';return}
     q('#ok').disabled=true;const r=await rpcSala('ranking_crear',{p_nombre:n,p_invitados:[...sel],p_meses:meses,p_publico:pub});
     if(r&&r.ok===false){q('#ok').disabled=false;e.textContent='No se ha podido crear. Revisa tu conexión.';return}
-    d.remove();await cargarRankings();RKSEL=r;go('ranking')};
+    d.remove();await cargarRankings();RKSEL=r;RKTAB='c';go('ranking')};
   pinta()}
 function ranking(){
   const r=RK.rs.find(x=>x.id===RKSEL);if(!r){go('rankings');return}
-  const ms=RK.ms.filter(m=>m.ranking===r.id),act=ms.filter(m=>m.estado==='activo'),yo=act.find(m=>m.user_id===S.uid),org=yo&&yo.rol!=='jugador';
-  const tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'',vac=t=>'<p style="color:var(--mute);margin:8px 0 0">'+t+'</p>';
-  app.innerHTML='<div class="top"><button id="b">‹ Rankings</button><h2>'+esc(r.nombre)+'</h2></div>'
-  +'<div class="card"><small style="color:var(--mute)">'+(r.meses?'Temporadas de '+r.meses+(r.meses===1?' mes':' meses'):'Sin temporadas')+' · '+(r.publico?'Público':'Privado')+(r.finalizado?' · Finalizado':'')+'</small></div>'
-  +'<div class="card"><b>Clasificación</b>'+act.map((m,i)=>'<div class="rkf"><span>'+(i+1)+'</span><span>'+esc(rkNom(m.user_id))+'</span><b>0 pts</b></div>').join('')+'</div>'
-  +'<div class="card"><b>Participantes</b>'+ms.filter(m=>m.estado!=='salido').map(m=>'<div class="rkf'+(m.estado==='invitado'?' off':'')+'"><span></span><span>'+esc(rkNom(m.user_id))+(tag(m)?' <small>'+tag(m)+'</small>':'')+'</span>'+(m.estado==='invitado'?'<small>Solicitud enviada</small>':'')+'</div>').join('')+(org&&!r.finalizado?'<button class="ghost" id="rki" style="margin-top:8px">Invitar amigos</button>':'')+'</div>'
-  +'<div class="card"><b>Historial de partidas</b>'+vac('Aún no hay partidas.')+'</div>'+(r.meses?'<div class="card"><b>Historial de temporadas</b>'+vac('Aún no hay temporadas.')+'</div>':'')
+  const ms=RK.ms.filter(m=>m.ranking===r.id&&m.estado!=='salido'),act=rkAct(r),yo=act.find(m=>m.user_id===S.uid),org=yo&&yo.rol!=='jugador';
+  const tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'',vac=t=>'<div class="card"><p style="margin:0;color:var(--mute)">'+t+'</p></div>';
+  const tabs=[['c','🏆','Clasificación'],['h','🕓','Historial'],['p','👥','Participantes'],['g','📋','Partidas']];
+  let body='';
+  if(RKTAB==='c'){const pos=act.findIndex(m=>m.user_id===S.uid)+1;body='<div class="card">'+act.map((m,i)=>'<div class="rkf'+(m.user_id===S.uid?' me':'')+'"><b class="rkps">'+(i+1)+'.º</b>'+rkAv(m.user_id,38)+'<span>'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span><span class="rkpt"><b>0 pts</b><small>(0 pj.)</small></span></div>').join('')+'</div>'+(yo?'<div class="card"><b>Tu posición</b><br><small>'+pos+'.º con 0 puntos</small></div>':'')}
+  else if(RKTAB==='h')body=r.meses?vac('Aún no hay temporadas terminadas.'):vac('Este ranking no tiene temporadas.');
+  else if(RKTAB==='p')body='<div class="card">'+ms.map(m=>'<div class="rkf'+(m.estado==='invitado'?' off':'')+'">'+rkAv(m.user_id,38)+'<span>'+esc(rkNom(m.user_id))+(tag(m)?' <small>'+tag(m)+'</small>':'')+'</span>'+(m.estado==='invitado'?'<small>Solicitud enviada</small>':'')+'</div>').join('')+(org&&!r.finalizado?'<button class="ghost" id="rki" style="margin-top:8px;width:100%">Invitar amigos</button>':'')+'</div>';
+  else body=vac('Aún no hay partidas.');
+  app.innerHTML='<div class="rkhd"><button id="b" class="rkb" type="button">‹</button><div class="rkbig">'+rkIc(r.id)+'</div>'+(org&&!r.finalizado?'<button id="rks" class="rkb" type="button">⚙</button>':'<span class="rkb" style="visibility:hidden"></span>')+'</div><h2 class="rktt">'+esc(r.nombre)+'</h2><div class="rkpill">● '+rkEst(r)+' · '+rkTemp(r)+'</div>'
+  +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>0</b><small>Partidas</small></div></div>'
+  +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body
   +(yo?'<button id="rkl" type="button" style="flex:0 0 auto;border:1.5px solid rgba(190,84,74,.7);color:#eeb0a8;background:rgba(110,28,24,.32)">Abandonar ranking</button>':'');
   $('#b').onclick=()=>go('rankings');
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RKTAB=b.dataset.t;ranking()});
+  if($('#rks'))$('#rks').onclick=()=>dlg('Los ajustes del ranking (nombre, temporadas, privacidad y organizadores) llegarán en la próxima entrega.',{ok:'Vale'},()=>{});
   const rk2=async(fn,a)=>{await rpcSala(fn,a);await cargarRankings()};
   if($('#rkl'))$('#rkl').onclick=()=>dlg('¿Abandonar «'+r.nombre+'»? Tus resultados anteriores se conservan. Si quedan menos de 4 jugadores, el ranking se da por finalizado.',{cancel:1,ok:'Abandonar',cr:1},async()=>{await rk2('ranking_abandonar',{p_ranking:r.id});go('rankings')});
   if($('#rki'))$('#rki').onclick=()=>{
-    const fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id&&m.estado!=='salido'));
+    const fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id));
     const d=overlay('<h2 style="text-align:center">Invitar amigos</h2>'+(fr.length?fr.map(f=>'<button class="ghost rkr" data-u="'+f.id+'"><b>'+esc(f.name)+'</b></button>').join(''):'<p style="color:var(--mute)">No tienes más amigos a los que invitar.</p>')+'<button class="ghost" id="cx">Cerrar</button>');
     d.querySelector('#cx').onclick=()=>d.remove();
     d.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rk2('ranking_invitar',{p_ranking:r.id,p_user:b.dataset.u});d.remove();if(view==='ranking')ranking()})}}
@@ -4071,6 +4082,7 @@ html body .ov.c .mp.pkr .ps-list,html body .ov.c .mp.pkr .cs-list{padding-top:14
 .legal-ov iframe{flex:1 1 auto;width:100%;border:0;background:#fff;min-height:0}
 .vk-d{display:none!important}#go,#go.late{position:relative}.frk .frc:only-child{grid-column:1/-1}.sl-m1{display:flex;flex-direction:column;gap:10px;margin:10px 0}.sl-m1 .sl-mb{width:100%}.sl-mb small{display:block;font-weight:400;font-size:12.5px;opacity:.8}
 .rkw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.rkc{width:auto;padding:8px 12px;font-size:14px}.rkc.on{background:#c9a24e;color:#14301f;border-color:#c9a24e}.rkm{display:flex;flex-wrap:wrap;gap:6px;width:100%}.rkf{display:flex;gap:10px;align-items:center;padding:7px 0}.rkf>span:first-child{width:22px;color:var(--mute)}.rkf>span:nth-child(2){flex:1}.rkf.off{opacity:.5}.rkr{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:8px}.rkr small{color:var(--mute)}
+.rkcr{flex:0 0 auto;align-self:center;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);color:#f1e8d0;border:1.5px solid var(--gold);border-radius:999px;padding:10px 20px;font:700 17px Literata,Georgia,serif}.rkcr span{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-size:18px;line-height:1}.rkh{font:700 28px Literata,Georgia,serif;color:#f1e8d0;margin:8px 0 0}.rkn{color:#f1e8d0;opacity:.8;margin:0}.rkk{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;flex:0 0 auto}.rki{width:68px;height:68px;border-radius:16px;background:rgba(200,150,43,.2);display:grid;place-items:center;font-size:36px;flex:0 0 auto}.rkb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rkt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rkt b{font:700 18px Literata,Georgia,serif}.rkch{font-style:normal;font-size:11.5px;padding:2px 9px;border-radius:99px;background:rgba(60,150,90,.25)}.rkch.off{background:rgba(128,128,128,.28)}.rkv{display:flex;align-items:center;gap:8px;margin-top:6px}.rkav{display:flex;gap:3px}.rkp{margin-left:auto;padding-left:10px;border-left:1px solid var(--line);text-align:right;display:flex;flex-direction:column}.rkp b{font-size:17px}.rkg{color:var(--gold);font-size:28px}.rkb2 small,.rkp small,.rkst small,.rkpt small{color:var(--mute)}.rkhd{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}.rkb{width:42px;height:42px;padding:0;border-radius:50%;flex:0 0 auto;background:rgba(0,0,0,.28);color:#f1e8d0;border:1.5px solid var(--gold);font-size:22px}.rkbig{font-size:64px;line-height:1}.rktt{text-align:center;margin:0;color:#f1e8d0;font:700 32px Literata,Georgia,serif}.rkpill{align-self:center;flex:0 0 auto;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.28);color:#f1e8d0;font-size:14px}.rkst{display:flex;gap:10px;flex:0 0 auto}.rkst .card{flex:1;display:flex;flex-direction:column;align-items:center}.rkst b{font-size:24px}.rktabs{display:flex;gap:6px;flex:0 0 auto}.rktabs button{flex:1;padding:8px 2px;font:600 11px Literata,Georgia,serif;background:rgba(0,0,0,.28);color:#f1e8d0;border:1px solid transparent;border-radius:12px}.rktabs button span{display:block;font-size:20px}.rktabs button.on{background:var(--gold);color:#1d2a44}.rkf{display:flex;align-items:center;gap:10px;padding:8px 4px}.rkf>span:not(.rkpt){flex:1}.rkf.me{background:rgba(60,150,90,.2);border-radius:10px}.rkf.off{opacity:.5}.rkps{width:34px;font-size:18px}.rkpt{text-align:right;display:flex;flex-direction:column}
 </style>
 <script>
 /* Documentos legales: se abren dentro de la app con barra fija (Atrás + título) */
