@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-37';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-38';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2271,7 +2271,7 @@ let RKERR=false;
 async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('ranking_mis');if(q.error||!q.data){RKERR=true;return false}
-    RKERR=false;const x=q.data,ch=JSON.stringify(x)!==JSON.stringify({rs:RK.rs,ms:RK.ms,n:RK.n});RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{}};return ch}catch(e){RKERR=true;return false}}
+    RKERR=false;const x=q.data,raw=JSON.stringify(x),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},raw};return ch}catch(e){RKERR=true;return false}}
 function rankings(){
   const act=r=>RK.ms.filter(m=>m.ranking===r.id&&m.estado==='activo'),mine=RK.rs.filter(r=>act(r).some(m=>m.user_id===S.uid)),inv=rkInv();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button class="gold" id="rn" style="width:100%">Crear nuevo ranking</button>'
