@@ -1519,7 +1519,7 @@ const fan=()=>'<div class="fan">'+['oros','copas','espadas','bastos'].map((n,i)=
 const suit=(k,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true">'+art(k)+'</svg>';
 const suits=s=>'<span style="display:inline-flex;gap:12px">'+['o','c','e','b'].map(k=>suit(k,s)).join('')+'</span>';
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const LEAGUES=[['Novato',0],['Aprendiz',70],['Aficionado',190],['Jugador',360],['Veterano',570],['Experto',830],['Maestro',1150],['Gran Maestro',1500],['Leyenda',1900],['Leyenda del Mus',2400]];
+const LEAGUES=[['Marco I',0],['Marco II',5],['Marco III',10],['Marco IV',20],['Marco V',35],['Marco VI',50],['Marco VII',75],['Marco VIII',100],['Marco IX',150],['Marco X',250]]; /* ya no son ligas: marcos de avatar; el 2º número = victorias para desbloquear */
 const LCOL=['#9a7b5a','#6f9a68','#4a9ccf','#3f6fd0','#8a5cd0','#d0703a','#c0392b','#c89a2b','#2cb0a4','#e8b81c'];
 const lgOf=t=>{let k=0;LEAGUES.forEach((l,i)=>{if(t>=l[1])k=i});return k};
 const IND=[0,0,3,5,7,10,12],PAR=[0,0,2,4,6,8,10],bon=(T,n)=>T[Math.min(n,6)]||0;
@@ -1573,7 +1573,7 @@ function progress(hist){
         (h.o||[]).forEach(e=>{if((e.w||[]).includes(id))p.ord++});
         let d=-15,bi=0,bp=0;if(!h.inc){
         if(win){p.streak++;bi=bon(IND,p.streak);bp=bon(PAR,ps[i].s);d=25+bi+bp;p.best=Math.max(p.best,p.streak);p.bestPair=Math.max(p.bestPair,ps[i].s)}else p.streak=0;
-        p.tr=Math.max(p.floor,p.tr+d);p.peak=Math.max(p.peak,p.tr);p.lg=Math.max(p.lg,lgOf(p.tr));p.floor=LEAGUES[p.lg][1];
+        p.lg=Math.max(p.lg,lgOf(p.w));
         p.last={d,bi,bp,win}}
         const un=k=>{if(!p.sec[k])p.sec[k]={t:h.fecha}},ok=keys[1-i];
         if(win&&!h.inc){if(new Date(h.fecha).getHours()<8)un('noct');if(p.prev&&!p.prev.win&&p.prev.opp===ok)p.rev++;if(pre[1-i]>=5)un('rom')}
@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-34';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-35';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2042,7 +2042,7 @@ async function traerPerfiles(ids){
 async function cargarPub(ids){ids=[...new Set(ids)].filter(i=>isUuid(i)&&i!==S.uid);for(let k=0;k<ids.length;k+=80)await traerPerfiles(ids.slice(k,k+80))}
 const idsPareja=r=>r?(r.bp||[]).map(x=>x[0]).concat(r.pm&&r.pm[0]?[r.pm[0]]:[]):[]; // ids de las parejas publicadas (para poder poner sus nombres)
 /* Perfil publicado → el mismo formato que calcula progress() para que el perfil se dibuje igual */
-function pPub(res){const p=blank();p.tr=+res.tr||0;p.lg=+res.lg||0;p.peak=+res.pk||p.tr;p.w=+res.w||0;p.l=+res.l||0;p.best=+res.b||0;p._st=res.st||{};p._pm=res.pm||null;
+function pPub(res){const p=blank();p.tr=+res.tr||0;p.peak=+res.pk||p.tr;p.w=+res.w||0;p.lg=lgOf(p.w);p.l=+res.l||0;p.best=+res.b||0;p._st=res.st||{};p._pm=res.pm||null;
   Object.entries(res.md||{}).forEach(([k,n])=>{p.md[k]={lvl:+n||0,t:[],w:[]}});(res.sec||[]).forEach(k=>{p.sec[k]={t:0}});return p}
 /* Qué se enseña de una persona: yo y los amigos sin datos publicados salen del historial de este móvil; el resto, de lo que ha publicado */
 function vistaPerfil(id){
@@ -2149,7 +2149,7 @@ async function sincReclamos(){
 let BORRANDO=false; // true mientras se elimina la cuenta: nada se sincroniza ni se guarda
 async function refrescarAmigos(){if(AUTH!=='user'||BORRANDO)return;const a=await sincAmistades(),b=await sincPartidas(),c=await sincReclamos();subirResumen();
   const primera=!LG_LISTO;LG_LISTO=true;
-  if((a||b||c||(primera&&ligaPend()))&&['home','friends','profile','senda'].includes(view)&&!document.querySelector('.ov'))draw()}
+  if((a||b||c||(primera&&ligaPend()))&&['home','friends','profile'].includes(view)&&!document.querySelector('.ov'))draw()}
 setInterval(()=>{if(document.visibilityState==='visible')refrescarAmigos()},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refrescarAmigos()});
 function logout(){olvidarSesion();AUTH=null;go('welcome')}
@@ -2188,11 +2188,11 @@ function enterMode(m){
 const lockMsg=n=>dlg('Inicia sesión para acceder a '+n+'.',{cancel:1,ok:'Iniciar sesión'},login);
 function welcome(){
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
-  +'<div class="menu"><button class="gold" style="width:100%" id="li">Iniciar sesión</button><button class="ghost" style="width:100%;background:var(--card)" id="cp">Crear perfil</button><button class="ghost" style="width:100%;background:var(--card)" id="gu">Jugar como invitado</button>'
+  +'<div class="menu"><button class="gold" style="width:100%" id="li">Iniciar sesión</button><button class="ghost" style="width:100%;background:var(--card)" id="cp">Crear perfil</button>'
   +'<p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
-  $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;$('#gu').onclick=()=>enterMode('guest');
+  $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
-function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view;({welcome,home,friends,setup,game,profile,senda})[view]()}
+function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='rankings'?'friends':view;({welcome,home,friends,setup,game,profile,rankings})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
@@ -2232,9 +2232,7 @@ const ICO_AMR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 /* ===== Subida de liga: el botón de la Senda late con un punto y, al entrar, salen «¡Liga alcanzada!» y «¡Marco desbloqueado!» ===== */
 function ligaAct(){const id=meId(),q=id&&progress()[id];return q?q.lg:null}
 let LG_LISTO=false; /* true cuando ya se ha sincronizado con la nube en esta sesión: antes, la liga calculada puede ser menor que la real */
-function ligaPend(){if(AUTH!=='user'||!LG_LISTO)return false;const lg=ligaAct();if(lg==null)return false;
-  if(S.lgVisto==null){S.lgVisto=lg;save();return false} /* primera vez en este móvil: no se celebra lo ya conseguido */
-  return lg>S.lgVisto} /* nunca se baja lgVisto: así no vuelve a salir al iniciar sesión */
+function ligaPend(){return false} /* sin ligas: ya no hay aviso de subida */
 function ligaAlcanzada(){
   const lg=ligaAct();if(lg==null||!ligaPend())return;
   const f=S.friends.find(x=>x.id===meId())||{},ace=avOf(f,progress()[f.id]||blank()).a;
@@ -2254,17 +2252,20 @@ function sdProg(){
   const t=q.tr||0,k=lgOf(t),nx=LEAGUES[k+1],pct=nx?Math.max(0,Math.min(100,(t-LEAGUES[k][1])/(nx[1]-LEAGUES[k][1])*100)):100;
   return '<span class="sdp"><span class="sdb"><em style="width:'+pct.toFixed(1)+'%"></em></span><span class="sdn">'+trIcon(25)+'<b>'+fmt(t)+'</b></span></span>';
 }
+const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.500 2.500 0 0 0 2.600 3.600M17 6h2.500a2.500 2.500 0 0 1-2.600 3.600M12 14v3.500M8.500 20h7M10 17.500h4"/></svg>';
 function home(){
-  const G=AUTH==='guest';
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div>'+'<div class="logo">MUS</div>'+fan()+'<div class="menu">'+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Iniciar partida</button>')+'<button class="ghost'+(INV.length?' late':'')+'" id="cn" style="width:100%;background:var(--card)">Conectarse a partida'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>'
-  +'<button class="ghost'+(G?' glk':'')+(ligaPend()?' late':'')+'" id="sd"'+(G?' aria-disabled="true"':'')+' style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_AMR+'</span><span class="sdt">Senda del Órdago</span>'+help('senda')+(G?PLK:'')+(ligaPend()?'<span class="mbadge" aria-label="Has subido de liga"></span>':'')+'</button>'
-  +'<div class="nav" style="margin-top:0"><button id="fr"'+(G?' class="glk" aria-disabled="true"':'')+'>'+ICO_FR+'Amigos'+(G?PLK:(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':''))+'</button><button id="mp">'+ICO_ME+(G?'Iniciar sesión':'Mi perfil')+(G?'':mpBadge())+'</button></div></div>';
-  if($('#go'))$('#go').onclick=modoDlg;
+  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()+'<div class="menu">'+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold'+(INV.length?' late':'')+'" style="width:100%" id="go">Jugar partida'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>')
+  +'<button class="ghost" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Rankings</span></button>'
+  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Amigos'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+mpBadge()+'</button></div></div>';
+  if($('#go'))$('#go').onclick=jugarDlg;
   if($('#cont'))$('#cont').onclick=()=>go('game');
-  $('#cn').onclick=conectarDlg;
-  $('#sd').onclick=()=>G?lockMsg('la Senda del Órdago'):ensureMe(()=>go('senda'));
-  $('#mp').onclick=()=>G?login():ensureMe(()=>{S.profile=S.me;profBack='home';profPila.length=0;go('profile')});
-  $('#fr').onclick=()=>G?lockMsg('Amigos'):go('friends');
+  $('#rk').onclick=()=>go('rankings');
+  $('#mp').onclick=()=>ensureMe(()=>{S.profile=S.me;profBack='home';profPila.length=0;go('profile')});
+  $('#fr').onclick=()=>go('friends');
+}
+function rankings(){
+  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><div class="card"><b>Tus rankings</b><p style="color:var(--mute);margin:8px 0 0">Aquí aparecerán los rankings que crees con tus amigos. Muy pronto.</p></div>';
+  $('#b').onclick=()=>go('home');
 }
 
 /* Mus ID: código alfanumérico de 6 caracteres (provisional, derivado del id local; el definitivo lo dará el servidor) */
@@ -2300,14 +2301,14 @@ function userCard(u){
   const btn=got?'<button class="sgb" type="button" data-acc="'+u.id+'">Aceptar solicitud</button>'
     :sent?'<button class="sgb sent" type="button" disabled>Solicitud enviada</button>'
     :'<button class="sgb" type="button" data-rq="'+u.id+'">Enviar solicitud de amistad</button>';
-  return '<div class="card"><div class="sg"><div class="sgt" data-p="'+u.id+'"><span class="frnb"><b class="frn">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span><span class="frt">'+trIcon(22)+fmt(u.tr||0)+'</span></div>'+btn+'</div></div>'}
+  return '<div class="card"><div class="sg"><div class="sgt" data-p="'+u.id+'"><span class="frnb"><b class="frn">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span></div>'+btn+'</div></div>'}
 /* Menú con las solicitudes recibidas */
 function reqMenu(){
   const d=overlay('');
   const paint=()=>{
     const L=reqList();if(!L.length){d.remove();friends();return}
     d.querySelector('.mpi').innerHTML='<h2 style="text-align:center">Solicitudes de amistad</h2><div class="rqls">'
-     +L.map(u=>'<div class="rqr"><div class="rqi"><b class="frn">'+esc(u.name)+'</b><span class="frid">#'+esc(musOf(u))+'</span><span class="frt">'+trIcon(22)+fmt(u.tr||0)+'</span></div>'
+     +L.map(u=>'<div class="rqr"><div class="rqi"><b class="frn">'+esc(u.name)+'</b><span class="frid">#'+esc(musOf(u))+'</span></div>'
       +'<div class="rqa"><small>¿Aceptar solicitud?</small><div class="rqb"><button type="button" class="rqy" data-ok="'+u.id+'" aria-label="Aceptar solicitud de '+esc(u.name)+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
       +'<button type="button" class="rqn" data-no="'+u.id+'" aria-label="Rechazar solicitud de '+esc(u.name)+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>').join('')
      +'</div><button id="dk" class="cr" type="button">Cerrar</button>';
@@ -2331,7 +2332,7 @@ function friends(){
   +'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Buscar jugadores..." enterkeyhint="search" aria-label="Buscar jugadores"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form></div>'
   +reqBtnHTML()+'<div id="list"></div>';
   const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p,bm=mejorDe(matesOf(f.id,p,V.res)),bmOk=!!bm;return '<div class="card"><div class="fr"><div class="frl" data-p="'+f.id+'"><div class="frh"><span class="fra">'+avatarHTML(V.f,p,40)+'</span><span class="frnb"><b class="frn">'+esc(f.name)+'</b><span class="frid" data-mid="'+f.id+'" role="button" tabindex="0">#'+musOf(f)+'</span></span><span class="frt">'+trIcon(22)+fmt(p.tr)+'</span></div><div class="frk"><span class="frc frlg"><small>Liga actual</small><span class="frg">'+lgBadge(p.lg,20)+'<span>'+LEAGUES[p.lg][0]+'</span></span></span><span class="frc"><small>Mejor pareja</small><span class="frg frm">'+(bmOk?'<span class="frmn">'+esc(fname(bm.id))+'</span><span class="frms">'+bm.w+' V · '+bm.l+' D · '+Math.round(100*bm.w/bm.g)+'%</span>':'<span class="frmn">—</span>')+'</span></span></div></div><button class="frs" data-st="'+f.id+'">Estadísticas</button></div></div>'}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>'};
+  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p,bm=mejorDe(matesOf(f.id,p,V.res)),bmOk=!!bm;return '<div class="card"><div class="fr"><div class="frl" data-p="'+f.id+'"><div class="frh"><span class="fra">'+avatarHTML(V.f,p,40)+'</span><span class="frnb"><b class="frn">'+esc(f.name)+'</b><span class="frid" data-mid="'+f.id+'" role="button" tabindex="0">#'+musOf(f)+'</span></span></div><div class="frk"><span class="frc"><small>Mejor pareja</small><span class="frg frm">'+(bmOk?'<span class="frmn">'+esc(fname(bm.id))+'</span><span class="frms">'+bm.w+' V · '+bm.l+' D · '+Math.round(100*bm.w/bm.g)+'%</span>':'<span class="frmn">—</span>')+'</span></span></div></div><button class="frs" data-st="'+f.id+'">Estadísticas</button></div></div>'}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>'};
   rd('');
   l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
@@ -2441,45 +2442,13 @@ function pickAvatar(f,p){
   const draw=()=>{
     q('#apv').innerHTML=avFrame(sel.f,aceImg(sel.a),128);
     q('#apa').innerHTML=ACES.map((k,i)=>'<button data-a="'+k+'" class="'+(k===sel.a?'on':'')+'" aria-label="As de '+ACEN[i]+'">'+aceImg(k)+'</button>').join('');
-    q('#apf').innerHTML=LEAGUES.map((l,i)=>{const lk=i>lgCap(p);return '<button data-f="'+i+'" class="'+(i===sel.f?'on':'')+(lk?' lk':'')+'">'+avFrame(i,aceImg(sel.a),52,lk)+'<span>'+esc(l[0])+'</span>'+(lk?'<span style="display:flex;align-items:center;gap:3px">'+lock+fmt(l[1])+'</span>':'')+'</button>'}).join('');
+    q('#apf').innerHTML=LEAGUES.map((l,i)=>{const lk=i>lgCap(p);return '<button data-f="'+i+'" class="'+(i===sel.f?'on':'')+(lk?' lk':'')+'">'+avFrame(i,aceImg(sel.a),52,lk)+'<span>'+esc(l[0])+'</span>'+(lk?'<span style="display:flex;align-items:center;gap:3px">'+lock+fmt(l[1])+' victorias</span>':'')+'</button>'}).join('');
     d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sel.a=b.dataset.a;q('#apm').textContent='';draw()});
-    d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=+b.dataset.f;if(i>lgCap(p)){q('#apm').textContent='Se desbloquea al llegar a '+LEAGUES[i][0];return}sel.f=i;q('#apm').textContent='';draw()});
+    d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=+b.dataset.f;if(i>lgCap(p)){q('#apm').textContent='Se desbloquea con '+LEAGUES[i][1]+' victorias';return}sel.f=i;q('#apm').textContent='';draw()});
   };
   draw();
   q('#cx').onclick=()=>d.remove();
   q('#ok').onclick=()=>{f.av={a:sel.a,f:sel.f===p.lg?-1:sel.f};save();subirResumen();d.remove();profile()};
-}
-function senda(){
-  const f=S.friends.find(x=>x.id===S.me),p=f?(progress()[f.id]||blank()):blank();
-  const T=p.tr,PH=28;
-  const node=i=>{const l=LEAGUES[i],st=i<p.lg?'done':i===p.lg?'cur':'lock';
-    return '<div class="nd '+st+'" data-l="'+i+'"><div class="nt"><div class="emb">'+lgEmblem(i,80)+'</div><div class="ni"><div class="nm'+(l[0].length>9?' nmx':'')+'">'+l[0]+'</div><div class="nb"><div class="tro">'+trIcon(26)+'<b>'+fmt(l[1])+'</b></div></div></div></div></div>'};
-  const marker=bt=>'<div class="pm" style="bottom:'+bt+'"><span>'+trIcon(18)+'<b>'+fmt(T)+'</b></span></div>';
-  const MATS=['br','br','br-sv','sv','sv','sv-go','go','go','go'];
-  const steleHTML=(mat,pv,band,h,extra,ex)=>{const m=mat.split('-');
-    const lay=c=>'<div class="sl '+c+'">'+(m.length>1?'<b class="'+m[0]+' fo"></b><b class="'+m[1]+' fi"></b>':'<b class="'+m[0]+'"></b>')+'</div>';
-    return '<div class="gp" style="height:'+h+'px;'+(ex||'')+'--p:'+pv+'">'+lay('dk')+lay('lt')+(band?lay('ht'):'')+(extra||'')+'</div>'};
-  const gap=i=>{const a=LEAGUES[i][1],b=LEAGUES[i+1][1];
-    const fr=Math.max(0,Math.min(1,(T-a)/(b-a))),here=T>=a&&T<b;
-    /* el camino se mete E px por debajo de cada tapete (y el relleno de 18px entre salas) para que nunca quede un hueco */
-    const E=14,up=(rmOf(i+1)!==rmOf(i)&&rmOf(i+1)>0&&rmOf(i+1)<3)?18:0;
-    /* la distancia entre tapetes es siempre un nº entero de vueltas del adorno (125px) menos 13px: así el camino
-       entra en los dos marcos por el mismo punto del dibujo (el del tramo 4→5, que se veía bien) */
-    const D0=Math.round(200+(b-a)*1.4)+up,h=Math.max(1,Math.round((D0+13)/125))*125-13-up;
-    const pos='calc('+(E+PH/2)+'px + '+fr+' * (100% - '+(PH+2*E+up)+'px))';
-    return steleHTML(MATS[i],fr>=1?'calc(100% + 60px)':fr<=0?'0px':pos,here&&fr>0&&fr<1,h+2*E+up,here?marker(pos):'','margin:'+(-(E+up))+'px 0 '+(-E)+'px;')};
-  const last=LEAGUES.length-1,atMax=T>=LEAGUES[last][1];
-  const rmOf=i=>i>=9?3:i>=6?2:i>=3?1:0; /* ligas 1-3 taberna · 4-6 sala · 7-9 salón · 10 arriba del todo, sin suelo */
-  const rooms=['','','',''];
-  for(let i=last;i>=0;i--){if(i<last)rooms[rmOf(i)]+=gap(i);rooms[rmOf(i)]+=node(i)}
-  const list='<div class="rm" data-r="3">'+rooms[3]+'</div>'+[2,1,0].map(r=>'<div class="rm" data-r="'+r+'">'+rooms[r]+'</div>').join('');
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Senda del Órdago</h2></div><div class="sd">'+list+'</div>';
-  $('#b').onclick=()=>go('home');
-  const fitNm=()=>app.querySelectorAll('.nd .nm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.setProperty('font-size',fs+'px','important')}});
-  fitNm();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='senda')fitNm()});
-  const goHere=()=>{const m=app.querySelector('.pm')||app.querySelector('.nd.cur');if(m)m.scrollIntoView({block:'center'})};
-  goHere();requestAnimationFrame(goHere);setTimeout(goHere,150);
-  if(ligaPend())setTimeout(()=>{if(view==='senda')ligaAlcanzada()},450);
 }
 const STAT_IMG_V='img/stat-victorias.webp?v=2';
 const STAT_IMG_R='img/stat-racha.webp?v=2';
@@ -2500,9 +2469,7 @@ function profile(){
   +'<div class="card pcard"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,96)+'</button>'+(mine?'<button class="ghost" id="avc">Cambiar</button>':'')+'</div>'
   +'<div class="pid"><label class="pl1"><span class="lbh">Nombre</span>'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label>'+(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+(V.amigo||mine?'':solBtn(f.id))
   +'<span class="pmid" id="pmid" role="button" tabindex="0" aria-label="Mus ID">#'+musOf(f)+'</span>'
-  +'<div class="pamr" aria-label="Amarracos">'+trIcon(38)+'<b>'+fmt(p.tr)+'</b></div>'
   +'</div></div>'
-  +'<div class="plg">'+lgTapete(lg,p.tr)+'</div>'
   +'<div class="stg"><div class="stt"><small>'+(p.w===1?'Victoria':'Victorias')+'</small><div class="sr"><img src="'+STAT_IMG_V+'" alt="" draggable="false"><b>'+fmt(p.w)+'</b></div></div><div class="stt"><small>Mejor racha</small><div class="sr"><img src="'+STAT_IMG_R+'" alt="" draggable="false"><b>'+fmt(p.best)+'</b></div></div>'
   +'<div class="stt wide"><small>Mejor pareja</small><div class="sr"><img src="'+STAT_IMG_P+'" alt="" draggable="false"><b class="nm">'+(bm?esc(fname(bm.id)):'—')+'</b></div></div></div>'
   +'</div>'
@@ -2559,9 +2526,8 @@ function setup(){
   +'<div class="card"><div class="row cfg"><label>Puntos por juego<input id="meta" type="number" min="5" max="'+META_MAX+'" value="'+c.meta+'" inputmode="numeric"></label>'
   +'<label>Juegos por vaca<input id="jv" type="number" min="1" value="'+c.juegos+'" inputmode="numeric"></label>'
   +'<label>Vacas<input id="vc" type="number" min="1" value="'+c.vacas+'" inputmode="numeric"></label></div><label class="amis" for="inf"><input type="checkbox" id="inf"><span style="display:flex;align-items:center"><b>Partida infinita</b>'+help('infinita')+'</span></label></div>'
-  +(G?'':'<div class="card"><label class="amis" for="am"><input type="checkbox" id="am"><span style="display:flex;align-items:center"><b>Partida amistosa</b>'+help('amistosa')+'</span></label></div>')
   +'<button class="gold" id="ok" style="margin-top:auto;padding:16px">Aceptar y empezar</button>';
-  const pk=p=>'<div class="pk">'+lgBadge(p.lg,25)+'<div class="pk-t"><span class="pk-n">'+LEAGUES[p.lg][0]+'</span><span class="pk-tr">'+trIcon(15)+fmt(p.tr)+'</span></div></div>';
+  const pk=p=>'';
   const fitN=()=>document.querySelectorAll('#app .pk-n').forEach(el=>{let fs=17;el.style.fontSize=fs+'px';while(el.offsetWidth>el.parentNode.clientWidth+0.5&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}});
   const chk=()=>{[0,1,2,3].forEach(i=>{const f=S.friends.find(x=>x.id===$('#p'+i).value);$('#p'+i).closest('label').classList.toggle('has',!!f);$('#sb'+i).innerHTML=f?pk(P[f.id]||blank()):''});fitN();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitN)};
   const tkey=i=>{if(G)return'';const a=$('#p'+i*2).value,b=$('#p'+(i*2+1).toString()).value;return a&&b?[a,b].sort().join('|'):''};
@@ -2576,7 +2542,7 @@ function setup(){
     const row=(f,own)=>{const j=where(f.id),t=j<0?-1:j>>1,p=P[f.id]||blank();
       return '<button type="button" class="psr'+(t===0?' tb':t===1?' ta':'')+(own?' on':'')+'" data-id="'+f.id+'">'+avatarHTML(f,p,52)
         +'<span class="psn"><b>'+esc(f.name)+'</b>'+((yo&&f===yo)||t>=0?'<small>'+[yo&&f===yo?'Tú':'',t>=0?(t?'Equipo rojo':'Equipo azul'):''].filter(Boolean).join(' · ')+'</small>':'')+'</span>'
-        +'<span class="pst">'+trIcon(20)+'<b>'+fmt(p.tr)+'</b></span></button>'};
+        +'</button>'};
     const placed=pool.filter(f=>where(f.id)>=0).sort((a,b)=>where(a.id)-where(b.id)),free=pool.filter(f=>where(f.id)<0);
     const mine=yo?[yo]:[],rest=pl=>pl.filter(f=>f!==yo);
     let h='';
@@ -2607,7 +2573,7 @@ if(nm.some(nombreOfensivo)){dlg('Algún nombre no está permitido. Elige otro.',
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
 S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
     if(SETUP_CONN){activarSala(p,tn);return}
-    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:(!G&&$('#am').checked)?1:0,guest:G?1:0,inf:$('#inf').checked?1:0};save();go('game');vsIntro();
+    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,guest:G?1:0,inf:$('#inf').checked?1:0};save();go('game');vsIntro();
   };
 }
 
@@ -2755,7 +2721,7 @@ function vsIntro(){
   const vw=n=>n+(n===1?' victoria':' victorias'),pt=n=>n+(n===1?' partida':' partidas');
   const d=document.createElement('div');d.className='ov vsi';
   const player=id=>{const f=S.friends.find(x=>x.id===id)||PUB[id]||{},p=PG[id]||(PUB[id]&&PUB[id].res?pPub(PUB[id].res):blank());
-    return '<div class="vb-pw"><div class="vb-p"><div class="vb-pf"><div class="vb-av">'+avatarHTML(f,p,88)+'</div><div class="vb-nm">'+esc(fname(id))+'</div><div class="vb-lg">'+lgBadge(p.lg,16)+'<span>'+LEAGUES[p.lg][0]+'</span></div><div class="vb-tr">'+trIcon(18)+'<b>'+fmt(p.tr)+'</b></div></div></div></div>'};
+    return '<div class="vb-pw"><div class="vb-p"><div class="vb-pf"><div class="vb-av">'+avatarHTML(f,p,88)+'</div><div class="vb-nm">'+esc(fname(id))+'</div></div></div></div>'};
   const cn=typeof SL!=='undefined'&&!!SL&&miEq()!=null,bot=cn?miEq():0; /* conectado: mi equipo abajo, el rival arriba y todo derecho */
   const grp=i=>{const ids=g.p.slice(i*2,i*2+2);
     return '<div class="vb-half '+(cn?(i===bot?'b':'t'):(i?'t':'b'))+' k'+i+'"><div class="vb-in"><div class="vb-fit"><div class="vb-tw"><div class="vb-t"><div class="vb-tf"><span>'+esc(tname(i))+'</span></div></div></div><div class="vb-ps"><i class="vb-rod"></i>'+player(ids[0])+player(ids[1])+'</div></div></div></div>'};
@@ -2786,7 +2752,7 @@ function victory(rec,i,A,B){
     +((rec.am||rec.inv||rec.inc)?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const pn=r=>{const ids=rec.t[r],won=r===i;
-    return '<div class="mp vp'+(won?'':' def')+(r?' rot':'')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+(rec.inv?'':rec.am?'<div class="vu">Partida amistosa · sin cambios en los amarracos</div>':'')+'</div></div>'};
+    return '<div class="mp vp'+(won?'':' def')+(r?' rot':'')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+(rec.inv?'':rec.am?'<div class="vu">Solo contar · esta partida no cuenta para nada</div>':'')+'</div></div>'};
   d.innerHTML=pn(1)+'<div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>'+pn(0);
   document.body.appendChild(d);rain(d,34,true,i===1);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
@@ -2835,7 +2801,7 @@ function pieVersion(){
    · Estado del servidor = SL.srv ({j,v,g,seq}); lo que ves = SL.srv + tus toques aún sin confirmar (SL.pend). */
 let SL=null;                     // sala en vivo
 let INV=[],invT=0;               // invitaciones pendientes y su temporizador
-let SETUP_CONN=false,SETUP_SALA=null;
+let SETUP_CONN=false,SETUP_SALA=null,SETUP_AM=0; /* SETUP_AM=1: «Solo contar», no se guarda ni cuenta para nada */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clon=o=>JSON.parse(JSON.stringify(o));
 const PARTE0=()=>({pts:0,jg:0,vc:0,pal:0,rs:0,pz:0,jt:0,fs:0,fo:0});
@@ -3136,7 +3102,7 @@ function victoriaSala(rec,mi,A,B,sinTr){
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const won=r===rec.w;
   d.innerHTML='<div class="mp vp'+(won?'':' def')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
-    +(rec.am?'<div class="vu">Partida amistosa · sin cambios en los amarracos</div>':rec.inc?'<div class="vu">Partida terminada antes de tiempo · no cuenta como victoria ni derrota</div>':'')+'</div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div></div>';
+    +(rec.am?'<div class="vu">Solo contar · esta partida no cuenta para nada</div>':rec.inc?'<div class="vu">Partida terminada antes de tiempo · no cuenta como victoria ni derrota</div>':'')+'</div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div></div>';
   document.body.appendChild(d);if(won)rain(d,34,true,false);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -3239,22 +3205,30 @@ function invPoll(){
     if(!r.error&&Array.isArray(r.data)){const hay=r.data.length>0,antes=INV.length>0;INV=r.data;if(hay!==antes&&view==='home'){const b=$('#cn');if(b){b.classList.toggle('late',hay);const dot=b.querySelector('.mbadge');if(hay&&!dot)b.insertAdjacentHTML('beforeend','<span class="mbadge" aria-label="Tienes una invitación"></span>');if(!hay&&dot)dot.remove()}}}
     invT=setTimeout(paso,15000)};
   paso()}
-function modoDlg(){
-  const G=AUTH==='guest',d=document.createElement('div');d.className='ov c sl-modo';
-  d.innerHTML='<div class="mp"><b>¿Cómo quieres llevar el conteo?</b><div class="sl-m2"><button class="ghost sl-mb" id="m1" type="button"><span>Local</span>'+help('modoLocal')+'</button><button class="ghost sl-mb'+(G?' glk':'')+'" id="m2" type="button"><span>Conectando dispositivos</span>'+help('modoConectado')+'</button></div><button class="ghost" id="m0" type="button">Cancelar</button></div>';
+function jugarDlg(){
+  const d=document.createElement('div');d.className='ov c sl-modo';
+  d.innerHTML='<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span>Solo contar<small>Sin ELO ni rankings</small></span></button><button class="ghost sl-mb" id="j2" type="button"><span>Partida de ranking<small>Cuenta para tus rankings</small></span></button><button class="ghost sl-mb'+(INV.length?' late':'')+'" id="j3" type="button"><span>Unirme a sala<small>Con un código o una invitación</small></span>'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>';
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>d.remove();
-  d.querySelector('#m1').onclick=()=>{d.remove();SETUP_CONN=false;SETUP_SALA=null;go('setup')};
-  d.querySelector('#m2').onclick=()=>{d.remove();if(G){lockMsg('crear partidas con varios dispositivos');return}SETUP_CONN=true;SETUP_SALA=null;go('setup')}}
+  d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
+  d.querySelector('#j2').onclick=()=>{d.remove();modoDlg('rank')};
+  d.querySelector('#j3').onclick=()=>{d.remove();conectarDlg()}}
+function modoDlg(tipo){
+  const d=document.createElement('div');d.className='ov c sl-modo';
+  d.innerHTML='<div class="mp"><b>¿Cómo quieres llevar el conteo?</b><div class="sl-m2"><button class="ghost sl-mb" id="m1" type="button"><span>Local</span>'+help('modoLocal')+'</button><button class="ghost sl-mb" id="m2" type="button"><span>Conectando dispositivos</span>'+help('modoConectado')+'</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#m0').onclick=()=>{d.remove();jugarDlg()};
+  d.querySelector('#m1').onclick=()=>{d.remove();SETUP_CONN=false;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')};
+  d.querySelector('#m2').onclick=()=>{d.remove();SETUP_CONN=true;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')}}
 function conectarDlg(){
   if(S.game){dlg('Ya tienes una partida a medias. Termínala o abandónala antes de conectarte a otra.',{});return}
   const d=document.createElement('div');d.className='ov c';const inv=INV[0];
-  d.innerHTML='<div class="mp"><b>Conectarse a partida</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost cr2" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
-    +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">Cancelar</button><button class="cr" id="ck">Entrar</button></div>'
+  d.innerHTML='<div class="mp"><b>Unirme a sala</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost cr2" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
+    +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ck">Entrar</button></div>'
     +(AUTH==='guest'?'<p class="sl-or"><a href="#" id="cb" class="plink">Borrar mis datos de conexión</a></p>':'')+'</div>';
   document.body.appendChild(d);
   const msg=t=>{d.querySelector('#cm').textContent=t||''},busy=v=>d.querySelectorAll('button').forEach(b=>b.disabled=v);
-  d.querySelector('#cx').onclick=()=>d.remove();
+  d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()};
   const cb=d.querySelector('#cb');if(cb)cb.onclick=async e=>{e.preventDefault();const u=await sbUser();if(!u||!u.is_anonymous){msg('No hay datos guardados.');return}busy(true);const r=await rpcSala('eliminar_mi_cuenta');try{await sb.auth.signOut({scope:'local'})}catch(x){}busy(false);msg(r.ok===false?MSG.red:'Datos borrados.')};
   if(inv){
     d.querySelector('#ir').onclick=async()=>{busy(true);await rpcSala('sala_rechazar',{p_sala:inv.sala});INV=INV.filter(x=>x.sala!==inv.sala);d.remove();draw()};
@@ -3300,7 +3274,7 @@ async function activarSala(p,tn){
   const me=meId();
   if(!p.includes(me)){dlg('Tu perfil tiene que jugar en la partida conectada.',{});return}
   if(!SETUP_SALA){dlg('Espera un momento: se está reservando el código de sala.',{});return}
-  const c=S.cfg,cfg={meta:c.meta,juegos:c.juegos,vacas:c.vacas,inf:$('#inf').checked?1:0,am:($('#am')&&$('#am').checked)?1:0,tn};
+  const c=S.cfg,cfg={meta:c.meta,juegos:c.juegos,vacas:c.vacas,inf:$('#inf').checked?1:0,am:SETUP_AM?1:0,tn};
   const ok=$('#ok');ok.disabled=true;
   const r=await rpcSala('sala_activar',{p_sala:SETUP_SALA.id,p_cfg:cfg,p_juego:juegoVacio(),p_puestos:p.map(id=>isUuid(id)?id:null)});
   if(!r.ok){ok.disabled=false;dlg(r.motivo==='no_config'?'La sala ha caducado. Vuelve a elegir «Conectando varios dispositivos».':(MSG[r.motivo]||MSG.red),{});return}
@@ -4041,6 +4015,7 @@ html body .ov.c .mp.pkr .ps-list,html body .ov.c .mp.pkr .cs-list{padding-top:14
 .legal-bar .legal-back{flex:0 0 auto;padding:8px 14px;font:600 15px Literata,Georgia,serif;border-radius:12px;color:#eae2cc;background:rgba(255,255,255,.08);border:1.5px solid rgba(206,169,83,.55);cursor:pointer}
 .legal-bar .legal-back:active{background:rgba(255,255,255,.18)}
 .legal-ov iframe{flex:1 1 auto;width:100%;border:0;background:#fff;min-height:0}
+.vk-d{display:none!important}#go,#go.late{position:relative}.frk .frc:only-child{grid-column:1/-1}.sl-m1{display:flex;flex-direction:column;gap:10px;margin:10px 0}.sl-m1 .sl-mb{width:100%}.sl-mb small{display:block;font-weight:400;font-size:12.5px;opacity:.8}
 </style>
 <script>
 /* Documentos legales: se abren dentro de la app con barra fija (Atrás + título) */
@@ -4062,7 +4037,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  function permitido(){
   if(document.querySelector('.ov,.legal-ov'))return false;
   var v;try{v=view}catch(e){return false}
-  if(['friends','setup','profile','senda'].indexOf(v)<0)return false;
+  if(['friends','setup','profile','rankings'].indexOf(v)<0)return false;
   return !!document.querySelector('#app .top #b');
  }
  function limpiar(){
