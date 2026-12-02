@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-39';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-40';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2147,7 +2147,7 @@ async function sincReclamos(){
   }catch(e){DBG.rcl='Excepción: '+(e&&e.message||e);return false}}
 /* Sincroniza amistades y partidas; repinta la pantalla si cambia algo y se está viendo Inicio, Amigos, Perfil o Senda */
 let BORRANDO=false; // true mientras se elimina la cuenta: nada se sincroniza ni se guarda
-async function refrescarAmigos(){if(AUTH!=='user'||BORRANDO)return;const a=await sincAmistades(),b=await sincPartidas(),c=await sincReclamos(),rk=await cargarRankings();subirResumen();
+async function refrescarAmigos(){if(AUTH!=='user'||BORRANDO)return;const a=await sincAmistades(),b=await sincPartidas(),c=await sincReclamos(),rk=await cargarRankings();rkSubir();subirResumen();
   const primera=!LG_LISTO;LG_LISTO=true;
   if((a||b||c||rk||(primera&&ligaPend()))&&['home','friends','profile','rankings','ranking'].includes(view)&&!document.querySelector('.ov'))draw()}
 setInterval(()=>{if(document.visibilityState==='visible')refrescarAmigos()},45000);
@@ -2264,24 +2264,50 @@ function home(){
   $('#fr').onclick=()=>go('friends');
 }
 /* ===== Rankings (fase 2: crear, invitaciones, clasificación y participantes; puntos y temporadas llegan en la fase 3) ===== */
-let RK={rs:[],ms:[],n:{}},RKSEL=null;
+let RK={rs:[],ms:[],n:{},ps:[],elo:{}},RKSEL=null,rkSubiendo=false;
 const rkInv=()=>RK.ms.filter(m=>m.user_id===S.uid&&m.estado==='invitado');
 const rkNom=id=>RK.n[id]||(S.friends.find(f=>f.id===id)||{}).name||(id===S.uid?(S.friends.find(f=>f.id===meId())||{}).name:'')||'Jugador';
 let RKERR=false;
 async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('ranking_mis');if(q.error||!q.data){RKERR=true;return false}
-    RKERR=false;const x=q.data,raw=JSON.stringify(x),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},raw};return ch}catch(e){RKERR=true;return false}}
+    RKERR=false;const x=q.data,raw=JSON.stringify(x),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},raw};return ch}catch(e){RKERR=true;return false}}
 const RKI=['🏆','🃏','🍷','🎲','🥇','⭐'],rkIc=id=>RKI[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%RKI.length];
 const rkAv=(id,z)=>{try{const k=id===S.uid?meId():id,f=S.friends.find(x=>x.id===k)||{id:k,name:rkNom(id)};return avatarHTML(f,P[k]||blank(),z)}catch(e){return ''}};
 const rkAct=r=>RK.ms.filter(m=>m.ranking===r.id&&m.estado==='activo'),rkEst=r=>r.finalizado?'Finalizado':'Activo',rkTemp=r=>r.meses?'Temporada 1 · sin comenzar':'Ranking continuo';
+const rkElo=id=>(+(RK.elo[id]??5)).toFixed(2).replace('.',',');
+const rkPts=r=>{const ps=RK.ps.filter(p=>p.ranking===r.id),h2h=(a,b)=>ps.filter(p=>p.gan.includes(a)&&p.per.includes(b)).length;
+  return rkAct(r).map(m=>{const id=m.user_id,w=ps.filter(p=>p.gan.includes(id)).length,l=ps.filter(p=>p.per.includes(id)).length;return{id,pts:3*w,pj:w+l}})
+  .sort((a,b)=>b.pts-a.pts||h2h(b.id,a.id)-h2h(a.id,b.id)||(RK.elo[a.id]??5)-(RK.elo[b.id]??5))};
+const rkPerm=()=>{let s=null;SETUP_RK.forEach(id=>{const a=new Set(RK.ms.filter(m=>m.ranking===id&&m.estado==='activo').map(m=>m.user_id===S.uid?meId():m.user_id));s=s?new Set([...s].filter(x=>a.has(x))):a});return s||new Set()};
+function rkPend(rec){if(!rec||!rec.rk||!rec.rk.length||rec.inc||rec.am)return;
+  const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m)),g=t[rec.w],q=t[1-rec.w];
+  if(![...g,...q].every(isUuid))return;
+  S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.rk,g,p:q});save();rkSubir()}
+async function rkSubir(){if(AUTH!=='user'||!S.rkp||!S.rkp.length||rkSubiendo)return;rkSubiendo=true;
+  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('ranking_registrar',{p_pid:x.pid,p_rankings:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
+    if(hubo){save();await cargarRankings();if(view==='rankings'||view==='ranking')go(view)}}finally{rkSubiendo=false}}
+async function rkElegir(cb){
+  if(!RK.raw)await cargarRankings();
+  const ok=RK.rs.filter(r=>!r.finalizado&&rkAct(r).length>=4&&rkAct(r).some(m=>m.user_id===S.uid));
+  if(!ok.length){dlg('Necesitas estar en algún ranking activo para jugar una partida de ranking.',{});return}
+  const sel=new Set(ok.length===1?[ok[0].id]:[]);
+  const d=overlay('<h2 style="text-align:center">¿Para qué ranking cuenta?</h2><div id="rl" class="rkw"></div><p id="re" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>');
+  const pinta=()=>{d.querySelector('#rl').innerHTML=ok.map(r=>'<button type="button" class="ghost rkc'+(sel.has(r.id)?' on':'')+'" data-i="'+r.id+'">'+esc(r.nombre)+'</button>').join('');
+    d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel.has(b.dataset.i)?sel.delete(b.dataset.i):sel.add(b.dataset.i);pinta()})};
+  d.querySelector('#cx').onclick=()=>{d.remove();modoDlg('rank')};
+  d.querySelector('#ok').onclick=()=>{const e=d.querySelector('#re');if(!sel.size){e.textContent='Elige al menos un ranking.';return}
+    SETUP_RK=[...sel];if(rkPerm().size<4){SETUP_RK=[];e.textContent='Esos rankings no tienen 4 jugadores en común.';return}
+    d.remove();cb()};
+  pinta()}
+const rkMio=r=>{const L=rkPts(r),i=L.findIndex(x=>x.id===S.uid),m=L[i]||{pts:0,pj:0};return '<span class="rkp"><b>'+m.pts+' pts</b><small>'+(m.pj?(i+1)+'.º puesto':'Sin partidas')+'</small></span>'};
 let RKTAB='c';
 function rankings(){
   const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button id="rn" class="rkcr" type="button"><span>+</span>Crear nuevo ranking</button>'
   +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar los rankings. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +inv.map(m=>{const r=RK.rs.find(x=>x.id===m.ranking)||{};return '<div class="card"><p style="margin:0 0 8px">Te han invitado al ranking <b>'+esc(r.nombre||'')+'</b></p><div class="row"><button class="ghost cr2" data-no="'+m.ranking+'">Rechazar</button><button class="cr" data-si="'+m.ranking+'">Aceptar</button></div></div>'}).join('')
-  +'<h3 class="rkh">Mis rankings</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small>'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,4).map(m=>rkAv(m.user_id,30)).join('')+'</span><span class="rkp"><b>0 pts</b><small>Sin partidas</small></span></span></span><span class="rkg">›</span></div>').join(''):'<p class="rkn">Todavía no estás en ningún ranking.</p>');
+  +'<h3 class="rkh">Mis rankings</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small>'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,4).map(m=>rkAv(m.user_id,30)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">›</span></div>').join(''):'<p class="rkn">Todavía no estás en ningún ranking.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('ranking_responder',{p_ranking:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
@@ -2314,12 +2340,12 @@ function ranking(){
   const tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'',vac=t=>'<div class="card"><p style="margin:0;color:var(--mute)">'+t+'</p></div>';
   const tabs=[['c','🏆','Clasificación'],['h','🕓','Historial'],['p','👥','Participantes'],['g','📋','Partidas']];
   let body='';
-  if(RKTAB==='c'){const pos=act.findIndex(m=>m.user_id===S.uid)+1;body='<div class="card">'+act.map((m,i)=>'<div class="rkf'+(m.user_id===S.uid?' me':'')+'"><b class="rkps">'+(i+1)+'.º</b>'+rkAv(m.user_id,38)+'<span>'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span><span class="rkpt"><b>0 pts</b><small>(0 pj.)</small></span></div>').join('')+'</div>'+(yo?'<div class="card"><b>Tu posición</b><br><small>'+pos+'.º con 0 puntos</small></div>':'')}
+  if(RKTAB==='c'){const L=rkPts(r),pos=L.findIndex(m=>m.id===S.uid)+1,me=L[pos-1]||{pts:0};body='<div class="card">'+L.map((m,i)=>'<div class="rkf'+(m.id===S.uid?' me':'')+'"><b class="rkps">'+(i+1)+'.º</b>'+rkAv(m.id,38)+'<span>'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+'</span><span class="rkpt"><b>'+m.pts+' pts</b><small>('+m.pj+' pj.)</small></span></div>').join('')+'</div>'+(yo?'<div class="card"><b>Tu posición</b><br><small>'+pos+'.º con '+me.pts+' puntos</small></div>':'')}
   else if(RKTAB==='h')body=r.meses?vac('Aún no hay temporadas terminadas.'):vac('Este ranking no tiene temporadas.');
   else if(RKTAB==='p')body='<div class="card">'+ms.map(m=>'<div class="rkf'+(m.estado==='invitado'?' off':'')+'">'+rkAv(m.user_id,38)+'<span>'+esc(rkNom(m.user_id))+(tag(m)?' <small>'+tag(m)+'</small>':'')+'</span>'+(m.estado==='invitado'?'<small>Solicitud enviada</small>':'')+'</div>').join('')+(org&&!r.finalizado?'<button class="ghost" id="rki" style="margin-top:8px;width:100%">Invitar amigos</button>':'')+'</div>';
-  else body=vac('Aún no hay partidas.');
+  else{const ps=RK.ps.filter(p=>p.ranking===r.id),nm=id=>id===S.uid?'Tú':esc(rkNom(id));body=ps.length?'<div class="card">'+ps.map(p=>'<div class="rkf"><span><b>'+p.gan.map(nm).join(' y ')+'</b> ganaron a '+p.per.map(nm).join(' y ')+'<br><small>'+new Date(p.t).toLocaleDateString('es-ES')+'</small></span></div>').join('')+'</div>':vac('Aún no hay partidas.')}
   app.innerHTML='<div class="rkhd"><button id="b" class="rkb" type="button">‹</button><div class="rkbig">'+rkIc(r.id)+'</div>'+(org&&!r.finalizado?'<button id="rks" class="rkb" type="button">⚙</button>':'<span class="rkb" style="visibility:hidden"></span>')+'</div><h2 class="rktt">'+esc(r.nombre)+'</h2><div class="rkpill">● '+rkEst(r)+' · '+rkTemp(r)+'</div>'
-  +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>0</b><small>Partidas</small></div></div>'
+  +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>'+RK.ps.filter(p=>p.ranking===r.id).length+'</b><small>Partidas</small></div></div>'
   +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body
   +(yo?'<button id="rkl" type="button" style="flex:0 0 auto;border:1.5px solid rgba(190,84,74,.7);color:#eeb0a8;background:rgba(110,28,24,.32)">Abandonar ranking</button>':'');
   $('#b').onclick=()=>go('rankings');
@@ -2397,7 +2423,7 @@ function friends(){
   +'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Buscar jugadores..." enterkeyhint="search" aria-label="Buscar jugadores"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form></div>'
   +reqBtnHTML()+'<div id="list"></div>';
   const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p,bm=mejorDe(matesOf(f.id,p,V.res)),bmOk=!!bm;return '<div class="card"><div class="fr"><div class="frl" data-p="'+f.id+'"><div class="frh"><span class="fra">'+avatarHTML(V.f,p,40)+'</span><span class="frnb"><b class="frn">'+esc(f.name)+'</b><span class="frid" data-mid="'+f.id+'" role="button" tabindex="0">#'+musOf(f)+'</span></span></div><div class="frk"><span class="frc"><small>Mejor pareja</small><span class="frg frm">'+(bmOk?'<span class="frmn">'+esc(fname(bm.id))+'</span><span class="frms">'+bm.w+' V · '+bm.l+' D · '+Math.round(100*bm.w/bm.g)+'%</span>':'<span class="frmn">—</span>')+'</span></span></div></div><button class="frs" data-st="'+f.id+'">Estadísticas</button></div></div>'}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>'};
+  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p,bm=mejorDe(matesOf(f.id,p,V.res)),bmOk=!!bm;return '<div class="card"><div class="fr"><div class="frl" data-p="'+f.id+'"><div class="frh"><span class="fra">'+avatarHTML(V.f,p,40)+'</span><span class="frnb"><b class="frn">'+esc(f.name)+'</b><span class="frid" data-mid="'+f.id+'" role="button" tabindex="0">#'+musOf(f)+'</span></span></div><div class="frk"><span class="frc"><small>Mejor pareja</small><span class="frg frm">'+(bmOk?'<span class="frmn">'+esc(fname(bm.id))+'</span><span class="frms">'+bm.w+' V · '+bm.l+' D · '+Math.round(100*bm.w/bm.g)+'%</span>':'<span class="frmn">—</span>')+'</span></span><span class="frc"><small>ELO</small><span class="frg frm"><span class="frmn">'+rkElo(f.id)+'</span></span></span></div></div><button class="frs" data-st="'+f.id+'">Estadísticas</button></div></div>'}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>'};
   rd('');
   l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
@@ -2533,7 +2559,7 @@ function profile(){
   app.innerHTML='<div class="top"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Amigos')+'</button><h2>'+(f.id===S.me?'Mi perfil':esc(f.name))+'</h2></div>'
   +'<div class="card pcard"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,96)+'</button>'+(mine?'<button class="ghost" id="avc">Cambiar</button>':'')+'</div>'
   +'<div class="pid"><label class="pl1"><span class="lbh">Nombre</span>'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label>'+(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+(V.amigo||mine?'':solBtn(f.id))
-  +'<span class="pmid" id="pmid" role="button" tabindex="0" aria-label="Mus ID">#'+musOf(f)+'</span>'
+  +'<span class="pmid" id="pmid" role="button" tabindex="0" aria-label="Mus ID">#'+musOf(f)+'</span><small style="color:var(--mute)">ELO '+rkElo(mine?S.uid:f.id)+'</small>'
   +'</div></div>'
   +'<div class="stg"><div class="stt"><small>'+(p.w===1?'Victoria':'Victorias')+'</small><div class="sr"><img src="'+STAT_IMG_V+'" alt="" draggable="false"><b>'+fmt(p.w)+'</b></div></div><div class="stt"><small>Mejor racha</small><div class="sr"><img src="'+STAT_IMG_R+'" alt="" draggable="false"><b>'+fmt(p.best)+'</b></div></div>'
   +'<div class="stt wide"><small>Mejor pareja</small><div class="sr"><img src="'+STAT_IMG_P+'" alt="" draggable="false"><b class="nm">'+(bm?esc(fname(bm.id)):'—')+'</b></div></div></div>'
@@ -2575,13 +2601,13 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
 
 function setup(){
   const G=AUTH==='guest',P=G?{}:progress(),me=meId();
-  const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=G?[]:live().filter(f=>!f.gen&&f.id!==me),yo=S.friends.find(x=>x.id===me);
+  const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=G?[]:live().filter(f=>!f.gen&&f.id!==me&&(!SETUP_RK.length||rkPerm().has(f.id))),yo=S.friends.find(x=>x.id===me);
   /* Invitado: cuatro genéricos fijos. Con sesión: hueco 0 = el perfil (fijo); huecos 1-3 = su genérico por defecto, sustituible por un amigo */
   const fixed=(i,fid,name)=>'<label class="pl fj"><input type="hidden" id="p'+i+'" value="'+fid+'"><input type="text" class="gname" id="gn'+i+'" maxlength="'+NAME_MAX+'" autocomplete="off" enterkeyhint="done" aria-label="Nombre del jugador '+(i+1)+'" placeholder="Jugador '+(i+1)+'" value="'+esc((S.invNames&&S.invNames[fid])||'')+'"><div id="sb'+i+'" class="sbx"></div></label>';
   const slot=i=>{
     if(G)return fixed(i,'inv'+(i+1),'Jugador '+(i+1));
     /* Todos los huecos se pueden cambiar: 1.º el genérico («Jugador N», sin la app), luego el perfil y luego los amigos */
-    const d=gens[i],isYo=i===0&&yo,def=isYo?yo:null,list=[d,...(yo?[yo]:[]),...amigos];
+    const d=gens[i],isYo=i===0&&yo,def=isYo?yo:null,list=SETUP_RK.length?[...(yo?[yo]:[]),...amigos]:[d,...(yo?[yo]:[]),...amigos];
     return '<label class="pl"><select id="p'+i+'" aria-label="Jugador">'+'<option value="" data-ph="1"'+(isYo?'':' selected')+'>Elige jugador</option>'+list.map(f=>'<option value="'+f.id+'"'+(f===d?' data-gen="1"':'')+(yo&&f===yo?' data-tag="Tú"':'')+(f===def?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select><div id="sb'+i+'" class="sbx"></div></label>';
   };
   const c=S.cfg;
@@ -2638,7 +2664,7 @@ if(nm.some(nombreOfensivo)){dlg('Algún nombre no está permitido. Elige otro.',
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
 S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
     if(SETUP_CONN){activarSala(p,tn);return}
-    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,guest:G?1:0,inf:$('#inf').checked?1:0};save();go('game');vsIntro();
+    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),guest:G?1:0,inf:$('#inf').checked?1:0};save();go('game');vsIntro();
   };
 }
 
@@ -2735,10 +2761,10 @@ function game(){
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
 function finish(i,inc){
   const g=S.game,c=S.cfg;
-  const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:g.guest?1:0};
+  const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:g.guest?1:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
-  const A=progress();ensureClaims(A);if(!g.am&&!g.guest){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()})}const B=progress();subirResumen();
+  const A=progress();ensureClaims(A);if(!g.am&&!g.guest){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
   S.game=null;save();go('home');victory(rec,i,A,B);
 }
 /* Terminar partida: gana quien va por delante (vacas, luego juegos, luego puntos) */
@@ -2866,7 +2892,7 @@ function pieVersion(){
    · Estado del servidor = SL.srv ({j,v,g,seq}); lo que ves = SL.srv + tus toques aún sin confirmar (SL.pend). */
 let SL=null;                     // sala en vivo
 let INV=[],invT=0;               // invitaciones pendientes y su temporizador
-let SETUP_CONN=false,SETUP_SALA=null,SETUP_AM=0; /* SETUP_AM=1: «Solo contar», no se guarda ni cuenta para nada */
+let SETUP_CONN=false,SETUP_SALA=null,SETUP_AM=0,SETUP_RK=[]; /* SETUP_AM=1: «Solo contar», no se guarda ni cuenta para nada */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clon=o=>JSON.parse(JSON.stringify(o));
 const PARTE0=()=>({pts:0,jg:0,vc:0,pal:0,rs:0,pz:0,jt:0,fs:0,fo:0});
@@ -3138,7 +3164,7 @@ async function terminarYa(natural,jFinal){
   try{
     const j=jFinal||vistaS(),g=gDe(j),c=SL.cfg,ids=[0,1,2,3].map(idPuesto);
     let w=natural?(g.vc[0]>=c.vacas?0:1):delante(j);if(w<0)return;
-    const rec={id:SL.id,t:[[ids[0],ids[1]],[ids[2],ids[3]]],w,cfg:{meta:c.meta,juegos:c.juegos,vacas:c.vacas},fecha:Date.now(),o:j.ord||[],pl:g.pal,rs:g.rs,pz:g.pz,jt:g.jt,vc:[...g.vc],am:c.am?1:0,tn:c.tn||['',''],inv:0,nn:{sg1:'Jugador 1',sg2:'Jugador 2',sg3:'Jugador 3',sg4:'Jugador 4'}};
+    const rec={id:SL.id,t:[[ids[0],ids[1]],[ids[2],ids[3]]],w,cfg:{meta:c.meta,juegos:c.juegos,vacas:c.vacas},fecha:Date.now(),o:j.ord||[],pl:g.pal,rs:g.rs,pz:g.pz,jt:g.jt,vc:[...g.vc],am:c.am?1:0,rk:c.rk||[],tn:c.tn||['',''],inv:0,nn:{sg1:'Jugador 1',sg2:'Jugador 2',sg3:'Jugador 3',sg4:'Jugador 4'}};
     if(c.inf){rec.inf=1;rec.jg=[...g.jg]}
     if(!natural&&!c.inf)rec.inc=1;
     for(let k=0;k<3;k++){
@@ -3154,7 +3180,7 @@ function onFin(d){
   const rec=d.rec,mi=miEq(),guest=AUTH==='guest',sinTr=guest||!d.guardada||!!rec.am||!!rec.inc;
   let A=progress(),B=A;
   if(AUTH==='user'&&d.guardada&&!rec.am&&esJug()){
-    ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;S.hist.push(h);B=progress();
+    ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;S.hist.push(h);rkPend(h);B=progress();
     try{subirResumen()}catch(e){}cargarPub(idsJug(h).filter(isUuid)).then(()=>{try{save()}catch(e){}})}
   SL.cerrado=true;salaSoltar();S.game=null;save();
   go('home');victoriaSala(rec,mi,A,B,sinTr)}
@@ -3283,8 +3309,9 @@ function modoDlg(tipo){
   d.innerHTML='<div class="mp"><b>¿Cómo quieres llevar el conteo?</b><div class="sl-m2"><button class="ghost sl-mb" id="m1" type="button"><span>Local</span>'+help('modoLocal')+'</button><button class="ghost sl-mb" id="m2" type="button"><span>Conectando dispositivos</span>'+help('modoConectado')+'</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>';
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>{d.remove();jugarDlg()};
-  d.querySelector('#m1').onclick=()=>{d.remove();SETUP_CONN=false;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')};
-  d.querySelector('#m2').onclick=()=>{d.remove();SETUP_CONN=true;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')}}
+  const seguir=cn=>{SETUP_CONN=cn;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')},ir=cn=>{d.remove();if(tipo==='solo'){SETUP_RK=[];seguir(cn)}else rkElegir(()=>seguir(cn))};
+  d.querySelector('#m1').onclick=()=>ir(false);
+  d.querySelector('#m2').onclick=()=>ir(true)}
 function conectarDlg(){
   if(S.game){dlg('Ya tienes una partida a medias. Termínala o abandónala antes de conectarte a otra.',{});return}
   const d=document.createElement('div');d.className='ov c';const inv=INV[0];
@@ -3339,7 +3366,7 @@ async function activarSala(p,tn){
   const me=meId();
   if(!p.includes(me)){dlg('Tu perfil tiene que jugar en la partida conectada.',{});return}
   if(!SETUP_SALA){dlg('Espera un momento: se está reservando el código de sala.',{});return}
-  const c=S.cfg,cfg={meta:c.meta,juegos:c.juegos,vacas:c.vacas,inf:$('#inf').checked?1:0,am:SETUP_AM?1:0,tn};
+  const c=S.cfg,cfg={meta:c.meta,juegos:c.juegos,vacas:c.vacas,inf:$('#inf').checked?1:0,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),tn};
   const ok=$('#ok');ok.disabled=true;
   const r=await rpcSala('sala_activar',{p_sala:SETUP_SALA.id,p_cfg:cfg,p_juego:juegoVacio(),p_puestos:p.map(id=>isUuid(id)?id:null)});
   if(!r.ok){ok.disabled=false;dlg(r.motivo==='no_config'?'La sala ha caducado. Vuelve a elegir «Conectando varios dispositivos».':(MSG[r.motivo]||MSG.red),{});return}
