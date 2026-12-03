@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-43';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-44';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2192,7 +2192,7 @@ function welcome(){
   +'<p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
-function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='rankings'||view==='ranking'||view==='rkajustes'?'friends':view==='medallas'?'profile':view;({welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
+function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='rankings'||view==='ranking'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
@@ -2272,8 +2272,21 @@ async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('ranking_mis');if(q.error||!q.data){RKERR=true;return false}
     RKERR=false;const x=q.data,y=Object.assign({},x);delete y.ahora;const raw=JSON.stringify(y),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},ts:x.ts||[],off:x.ahora?x.ahora-Date.now():0,raw};rkReaplica();return ch}catch(e){RKERR=true;return false}}
-const RKI=['🏆','🃏','🍷','🎲','🥇','⭐'],rkIc=id=>RKI[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%RKI.length];
-const rkAv=(id,z)=>{try{const k=id===S.uid?meId():id,f=S.friends.find(x=>x.id===k)||{id:k,name:rkNom(id)};return avatarHTML(f,P[k]||blank(),z)}catch(e){return ''}};
+/* Iconos «dibujados» (trazo dorado, como el trofeo del inicio) */
+const rkSv=(p,s,w)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const RKG={
+ tr:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.6M17 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3.5M8.5 20h7M10 17.5h4"/>',
+ hi:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v3.8h3.8"/><path d="M12 7.8V12l2.8 1.8"/>',
+ pe:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 13.8c2.7-.2 4.8 1.5 4.8 4.2"/>',
+ pa:'<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5h6V7H9z"/><path d="M8.5 11.5h7M8.5 15h7"/>',
+ ca:'<rect x="3.5" y="6" width="10" height="14" rx="2" transform="rotate(-12 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="2" transform="rotate(10 15.5 11)"/><circle cx="15.5" cy="11" r="1.6"/>',
+ vi:'<path d="M7.5 3h9l-.7 5.5a3.8 3.8 0 0 1-7.6 0z"/><path d="M12 12.3V19M8.5 20.5h7"/>',
+ da:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/>',
+ me:'<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 6 3h4l2 4.5M15.5 10.5 18 3h-4l-2 4.5"/><path d="M10.8 13.6l1.2-1V17"/>',
+ es:'<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.8z"/>'};
+const RKI=[RKG.tr,RKG.ca,RKG.vi,RKG.da,RKG.me,RKG.es],rkIc=(id,s)=>rkSv(RKI[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%RKI.length],s||40,1.6),rkTrI=s=>rkSv(RKG.tr,s||16,1.8);
+let RKPc=null,RKPt=0;const rkProg=()=>{const n=Date.now();if(!RKPc||n-RKPt>2000){RKPc=progress();RKPt=n}return RKPc};
+const rkAv=(id,z)=>{try{const k=id===S.uid?meId():id,f=S.friends.find(x=>x.id===k)||{id:k,name:rkNom(id)};return avatarHTML(f,rkProg()[k]||blank(),z)}catch(e){return ''}};
 const rkAct=r=>RK.ms.filter(m=>m.ranking===r.id&&m.estado==='activo'),rkEst=r=>r.finalizado?'Finalizado':'Activo';
 const rkElo=id=>(+(RK.elo[id]??5)).toFixed(2).replace('.',',');
 /* Temporadas: e='cont' (ranking sin temporadas), 'sin' (aún sin comenzar), 'curso' (en marcha) o 'fin' (terminada, a la espera de la siguiente) */
@@ -2291,7 +2304,23 @@ const rkPts=(r,t0)=>{const s=t0?{e:'hist',t:t0}:rkSeason(r),t=s.t,ps=s.e==='sin'
   .sort((a,b)=>(b.cl-a.cl)||b.pts-a.pts||h2h(b.id,a.id)-h2h(a.id,b.id)||(RK.elo[a.id]??5)-(RK.elo[b.id]??5))};
 const rkGan=(r,t)=>{const g=rkPts(r,t)[0];return g&&g.cl?g:null};
 const rkSinG=(r,t)=>rkPts(r,t).some(x=>x.pj)?'Nadie llegó a las '+RK_MIN+' partidas mínimas.':'No hubo partidas.';
-const rkRow=m=>'<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+'"><b class="rkps">'+(m.cl?(m.pos+'.º'):'—')+'</b>'+rkAv(m.id,38)+'<span>'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+'</span><span class="rkpt"><b>'+rkF(m.pts)+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>';
+const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+'</span><span class="rkpt"><b>'+rkF(m.pts)+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>'};
+/* Estatus de cada miembro: recuadro de color pastel */
+const rkRol=m=>{const k=m.estado==='invitado'?['i','Solicitud enviada']:m.rol==='creador'?['c','Creador']:m.rol==='organizador'?['o','Organizador']:['j','Jugador'];return '<i class="rol r-'+k[0]+'">'+k[1]+'</i>'};
+/* Partidas de la temporada actual (o de la última si está terminada); sin temporadas, todas */
+const rkPsT=r=>{const s=rkSeason(r);return RK.ps.filter(p=>p.ranking===r.id&&(s.e==='cont'||(s.e!=='sin'&&p.t>=s.t.inicio&&p.t<s.t.fin)))};
+/* Marcador: del servidor (p.m) si lo hay; si no, de la partida guardada en este móvil. Ganadores primero. vacas=1 → se cuenta en juegos; si no, en vacas */
+const rkMarc=p=>{if(p.m&&Array.isArray(p.m.g))return p.m;
+  try{const k=x=>x===meId()?S.uid:x,sa=a=>[...a].map(k).sort().join(),gw=sa(p.gan),gl=sa(p.per);
+    const rec=S.hist.find(h=>{if(!h||!h.t||h.inc||h.am||h.w===undefined)return false;if(p.pid!==undefined&&String(h.id)===String(p.pid))return true;
+      return sa(h.t[h.w])===gw&&sa(h.t[1-h.w])===gl&&Math.abs((+h.fecha||0)-p.t)<864e5});
+    if(!rec||rec.inf)return null;const c=rec.cfg||{},usaJ=(+c.vacas||3)===1,a=usaJ?rec.jt:rec.vc;
+    if(!a||a.length<2||(a[0]===0&&a[1]===0))return null;return{g:[a[rec.w],a[1-rec.w]],u:usaJ?'juegos':'vacas'}}catch(e){return null}};
+const rkPartida=p=>{const nm=id=>id===S.uid?'Tú':esc(rkNom(id)),mi=p.gan.includes(S.uid)?'w':p.per.includes(S.uid)?'l':'n',m=rkMarc(p),
+  fe=new Date(p.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
+  return '<div class="rkgm s-'+mi+'"><div class="rkgl"><span class="rknm">'+p.gan.map(nm).join(' y ')+'</span><b class="rkgs">'+(m?m.g[0]:'')+'</b></div><div class="rkgl"><span class="rknm">'+p.per.map(nm).join(' y ')+'</span><b class="rkgs">'+(m?m.g[1]:'')+'</b></div>'
+   +'<div class="rkgf"><small>'+fe+'</small>'+(m?'<small class="rku">Marcador en '+m.u+'</small>':(mi==='n'?'':'<small class="rku rkres">'+(mi==='w'?'Victoria':'Derrota')+'</small>'))+'</div></div>'};
+const rkAbandonar=r=>dlg('¿Abandonar «'+r.nombre+'»? Tus resultados anteriores se conservan. Si quedan menos de 4 jugadores, el ranking se da por finalizado.',{cancel:1,ok:'Abandonar',cr:1},async()=>{await rpcSala('ranking_abandonar',{p_ranking:r.id});await cargarRankings();go('rankings')});
 const rkPos=L=>L.map((m,i)=>Object.assign({},m,{pos:i+1}));
 /* Avisos: ranking con temporada terminada o sin comenzar; el «visto» se guarda en este móvil */
 const rkAvKey=r=>{if(r.finalizado||!r.meses)return null;const s=rkSeason(r);return s.e==='sin'?r.id+':0':s.e==='fin'?r.id+':'+s.t.n:null};
@@ -2310,7 +2339,7 @@ function rkReaplica(){Object.values(RKX).forEach(x=>{
 async function rkEP(uid){try{const q=await sb.rpc('elo_parejas',{p_user:uid});if(!q.error&&q.data)EPAR[uid]=q.data}catch(e){}return EPAR[uid]||{}}
 async function rkDe(uid){try{const q=await sb.rpc('ranking_de',{p_user:uid});if(q.error||!q.data)return[];RKX[uid]=q.data;rkReaplica();return q.data.ids||[]}catch(e){return[]}}
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small>'+rkTemp(r)+'</small></span><span class="rkg">›</span></div>';
+const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
 function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)return;const L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
   el.innerHTML=L.length?L.map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ningún ranking.':'No hay rankings que mostrar.')+'</span>';
   el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
@@ -2346,10 +2375,10 @@ const rkMio=r=>{const L=rkPts(r),i=L.findIndex(x=>x.id===S.uid),m=L[i]||{pts:0,p
 let RKTAB='c';
 function rankings(){
   const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button id="rn" class="rkcr" type="button"><span>+</span>Crear nuevo ranking</button>'
+  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Rankings</h2></div><button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nuevo ranking</button>'
   +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar los rankings. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +inv.map(m=>{const r=RK.rs.find(x=>x.id===m.ranking)||{};return '<div class="card"><p style="margin:0 0 8px">Te han invitado al ranking <b>'+esc(r.nombre||'')+'</b></p><div class="row"><button class="ghost cr2" data-no="'+m.ranking+'">Rechazar</button><button class="cr" data-si="'+m.ranking+'">Aceptar</button></div></div>'}).join('')
-  +'<h3 class="rkh">Mis rankings</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small>'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,4).map(m=>rkAv(m.user_id,30)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">›</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en el ranking"></span>':'')+'</div>').join(''):'<p class="rkn">Todavía no estás en ningún ranking.</p>');
+  +'<h3 class="rkh">Mis rankings</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en el ranking"></span>':'')+'</div>').join(''):'<p class="rkn">Todavía no estás en ningún ranking.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='rankings';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('ranking_responder',{p_ranking:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
@@ -2382,47 +2411,51 @@ function ranking(){
   const sn=rkSeason(r),av=rkAviso(r);rkVisto(r);
   if(av&&sn.e==='fin')setTimeout(()=>{if(view!=='ranking'||RKSEL!==r.id)return;const g=rkGan(r,sn.t);dlg('Ha terminado la Temporada '+sn.t.n+' ('+rkPer(sn.t)+'). '+(g?'Ganó '+(g.id===S.uid?'¡tú!':rkNom(g.id))+' con '+rkF(g.pts)+' puntos por partida.':rkSinG(r,sn.t)),{ok:'Vale'},()=>{})},60);
   const tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'',vac=t=>'<div class="card"><p style="margin:0;color:var(--mute)">'+t+'</p></div>';
-  const tabs=[['c','🏆','Clasificación'],['h','🕓','Historial'],['p','👥','Participantes'],['g','📋','Partidas']];
+  const tabs=[['c',rkSv(RKG.tr,28,1.6),'Clasificación'],['h',rkSv(RKG.hi,28,1.6),'Historial'],['p',rkSv(RKG.pe,28,1.6),'Participantes'],['g',rkSv(RKG.pa,28,1.6),'Partidas']];
   let body='';
   if(RKTAB==='c'){const L=rkPts(r),pos=L.findIndex(m=>m.id===S.uid)+1,me=L[pos-1]||{pts:0,pj:0,cl:false};let ban='';if(!r.finalizado&&(sn.e==='sin'||sn.e==='fin')){const nx=sn.e==='sin'?1:sn.t.n+1,g=sn.e==='fin'?rkGan(r,sn.t):null;
     ban='<div class="card" style="position:relative"><span class="mbadge" aria-label="Novedad en el ranking"></span><p style="margin:0">'+(sn.e==='sin'?'La temporada aún no ha comenzado.':'Temporada '+sn.t.n+' terminada ('+rkPer(sn.t)+'). '+(g?'Ganó <b>'+(g.id===S.uid?'Tú':esc(rkNom(g.id)))+'</b> con '+rkF(g.pts)+' puntos por partida.':rkSinG(r,sn.t)))+' No se admiten partidas hasta que un organizador '+(sn.e==='sin'?'la comience.':'comience la siguiente.')+'</p>'+(org?(act.length>=4?'<button class="cr" id="rkt" type="button" style="width:100%;margin-top:8px">Comenzar temporada '+nx+'</button>':'<small style="color:var(--mute)">Hacen falta 4 participantes aceptados para comenzar (ahora hay '+act.length+').</small>'):'')+'</div>'}
-  body=ban+'<div class="card"><small style="color:var(--mute)">Puntos por partida: 3 por victoria entre las partidas jugadas. Hacen falta '+RK_MIN+' partidas para clasificar.</small>'+rkPos(L).map(rkRow).join('')+'</div>'+(yo?'<div class="card"><b>Tu posición</b><br><small>'+(me.cl?pos+'.º con '+rkF(me.pts)+' pts por partida':me.pj?(RK_MIN-me.pj===1?'Te falta 1 partida':'Te faltan '+(RK_MIN-me.pj)+' partidas')+' para clasificar':'Aún no has jugado')+'</small></div>':'')}
-  else if(RKTAB==='h'){const fin=rkTs(r).filter(x=>x.fin<=rkNow()).reverse();body=!r.meses?vac('Este ranking no tiene temporadas.'):fin.length?fin.map(t=>{const g=rkGan(r,t);return '<div class="card rkk" data-th="'+t.n+'"><span class="rkb2"><b>Temporada '+t.n+'</b><small>'+rkPer(t)+'</small><span>'+(g?'🏆 '+(g.id===S.uid?'Tú':esc(rkNom(g.id)))+' · '+rkF(g.pts)+' pts':(rkPts(r,t).some(x=>x.pj)?'Sin ganador':'Sin partidas'))+'</span></span><span class="rkg">›</span></div>'}).join(''):vac('Aún no hay temporadas terminadas.')}
-  else if(RKTAB==='p')body='<div class="card">'+ms.map(m=>'<div class="rkf'+(m.estado==='invitado'?' off':'')+'">'+rkAv(m.user_id,38)+'<span>'+esc(rkNom(m.user_id))+(tag(m)?' <small>'+tag(m)+'</small>':'')+'</span>'+(m.estado==='invitado'?'<small>Solicitud enviada</small>':'')+'</div>').join('')+(org&&!r.finalizado?'<button class="ghost" id="rki" style="margin-top:8px;width:100%">Invitar amigos</button>':'')+'</div>';
-  else{const ps=RK.ps.filter(p=>p.ranking===r.id),nm=id=>id===S.uid?'Tú':esc(rkNom(id));body=ps.length?'<div class="card">'+ps.map(p=>'<div class="rkf"><span><b>'+p.gan.map(nm).join(' y ')+'</b> ganaron a '+p.per.map(nm).join(' y ')+'<br><small>'+new Date(p.t).toLocaleDateString('es-ES')+'</small></span></div>').join('')+'</div>':vac('Aún no hay partidas.')}
-  app.innerHTML='<div class="rkhd"><button id="b" class="rkb" type="button">‹</button><div class="rkbig">'+rkIc(r.id)+'</div>'+(org&&!r.finalizado?'<button id="rks" class="rkb" type="button" aria-label="Ajustes del ranking">'+ICO_GEAR+'</button>':'<span class="rkb" style="visibility:hidden"></span>')+'</div><h2 class="rktt">'+esc(r.nombre)+'</h2><div class="rkpill">● '+rkEst(r)+' · '+rkTemp(r)+'</div>'
-  +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>'+RK.ps.filter(p=>p.ranking===r.id).length+'</b><small>Partidas</small></div></div>'
-  +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body
-  +(yo?'<button id="rkl" type="button" style="flex:0 0 auto;border:1.5px solid rgba(190,84,74,.7);color:#eeb0a8;background:rgba(110,28,24,.32)">Abandonar ranking</button>':'');
+  body=ban+'<div class="card"><div class="rkcl"><b>Clasificación</b><span role="button" tabindex="0" class="rkq" id="rkq" aria-label="Cómo se calculan los puntos">'+rkSv('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/>',28,1.8)+'</span></div><div class="rkscr'+(L.length>4?' rkbg':'')+'">'+rkPos(L).map(rkRow).join('')+'</div></div>'}
+  else if(RKTAB==='h'){const fin=rkTs(r).filter(x=>x.fin<=rkNow()).reverse();body=!r.meses?vac('Este ranking no tiene temporadas.'):fin.length?fin.map(t=>{const g=rkGan(r,t);return '<div class="card rkk" data-th="'+t.n+'"><span class="rkb2"><b>Temporada '+t.n+'</b><small>'+rkPer(t)+'</small><span>'+(g?rkTrI(15)+' '+(g.id===S.uid?'Tú':esc(rkNom(g.id)))+' · '+rkF(g.pts)+' pts':(rkPts(r,t).some(x=>x.pj)?'Sin ganador':'Sin partidas'))+'</span></span><span class="rkg">›</span></div>'}).join(''):vac('Aún no hay temporadas terminadas.')}
+  else if(RKTAB==='p'){const wins={};if(r.meses)rkTs(r).filter(x=>x.fin<=rkNow()).forEach(t=>{const g=rkGan(r,t);if(g)wins[g.id]=(wins[g.id]||0)+1});
+    body='<div class="card">'+ms.map(m=>{const inv=m.estado==='invitado';return '<div class="rkf rkfp'+(inv?' off':'')+'">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span>'+rkRol(m)+'</span>'+(inv?'':'<span class="rkel"><small>ELO</small><b>'+rkElo(m.user_id)+'</b></span>'+(r.meses?'<span class="rktr">'+rkTrI(24)+'<b>'+(wins[m.user_id]||0)+'</b></span>':''))+'</div>'}).join('')+(org&&!r.finalizado?'<button class="ghost" id="rki" style="margin-top:10px;width:100%">Invitar amigos</button>':'')+'</div>'}
+  else{const ps=rkPsT(r).slice().sort((a,b)=>b.t-a.t);body='<div class="card"><div class="rkcl"><b>Partidas</b>'+(r.meses&&sn.t?'<small>Temporada '+sn.t.n+'</small>':'')+'</div>'+(ps.length?ps.map(rkPartida).join(''):'<p class="rkn0">'+(sn.e==='sin'?'La temporada aún no ha comenzado.':r.meses?'Aún no hay partidas en esta temporada.':'Aún no hay partidas.')+'</p>')+'</div>'}
+  app.innerHTML='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkbig">'+rkIc(r.id,64)+'</div>'+(yo?'<button id="rks" class="rkb" type="button" aria-label="Ajustes del ranking">'+ICO_GEAR+'</button>':'<span class="rkb" style="visibility:hidden"></span>')+'</div><h2 class="rktt">'+esc(r.nombre)+'</h2><div class="rkpill">● '+rkEst(r)+' · '+rkTemp(r)+'</div>'
+  +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>'+rkPsT(r).length+'</b><small>Partidas</small></div></div>'
+  +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body;
   $('#b').onclick=()=>go(RKBACK==='profile'?'profile':'rankings');
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RKTAB=b.dataset.t;ranking()});
+  if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2><div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
+  {const sc=app.querySelector('.rkscr.rkbg'),yoR=sc&&sc.querySelector('.rkf.me');if(yoR){const place=()=>{sc.scrollTop=Math.max(0,yoR.offsetTop-2*yoR.offsetHeight)};place();requestAnimationFrame(place)}}
   if($('#rkt'))$('#rkt').onclick=()=>{const nx=sn.e==='sin'?1:sn.t.n+1;dlg('¿Comenzar la temporada '+nx+'? Durará '+r.meses+(r.meses===1?' mes.':' meses.'),{cancel:1,ok:'Comenzar'},async()=>{
     const x=await rpcSala('ranking_comenzar_temporada',{p_ranking:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'El ranking está finalizado.'};
     if(x&&x.ok===false)toast(MT[x.motivo]||'No se ha podido comenzar. Revisa tu conexión.',3400);
     await cargarRankings();if(view==='ranking'&&RKSEL===r.id)ranking()})};
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const t=rkTs(r).find(x=>x.n===+b.dataset.th);if(!t)return;const L=rkPts(r,t),d=overlay('<h2 style="text-align:center">Temporada '+t.n+'</h2><p style="text-align:center;margin:0;color:var(--mute)">'+rkPer(t)+'</p><div class="card">'+(L.length?rkPos(L).map(rkRow).join(''):'<p style="margin:0;color:var(--mute)">No hubo partidas.</p>')+'</div><button class="ghost" id="cx">Cerrar</button>');d.querySelector('#cx').onclick=()=>d.remove()});
   if($('#rks'))$('#rks').onclick=()=>{RKD=null;go('rkajustes')};
-  const rk2=async(fn,a)=>{await rpcSala(fn,a);await cargarRankings()};
-  if($('#rkl'))$('#rkl').onclick=()=>dlg('¿Abandonar «'+r.nombre+'»? Tus resultados anteriores se conservan. Si quedan menos de 4 jugadores, el ranking se da por finalizado.',{cancel:1,ok:'Abandonar',cr:1},async()=>{await rk2('ranking_abandonar',{p_ranking:r.id});go('rankings')});
   if($('#rki'))$('#rki').onclick=()=>rkInvitarDlg(r,()=>{if(view==='ranking')ranking()})}
 
 /* ===== Ajustes del ranking (solo creador y organizadores) ===== */
 function rkajustes(){
   const r=RK.rs.find(x=>x.id===RKSEL),yo=r&&rkAct(r).find(m=>m.user_id===S.uid);
-  if(!r||!yo||yo.rol==='jugador'||r.finalizado){go(r?'ranking':'rankings');return}
+  if(!r||!yo){go(r?'ranking':'rankings');return}
+  const BTNAB='<button id="rkl" type="button" style="flex:0 0 auto;border:1.5px solid rgba(190,84,74,.7);color:#eeb0a8;background:rgba(110,28,24,.32)">Abandonar ranking</button>';
+  if(yo.rol==='jugador'||r.finalizado){
+    app.innerHTML='<div class="top"><button id="b">‹ Atrás</button><h2>Ajustes</h2></div><div class="card"><b>'+esc(r.nombre)+'</b><small>'+(r.finalizado?'Este ranking está finalizado.':'Solo los organizadores pueden cambiar los ajustes del ranking.')+'</small></div>'+BTNAB;
+    $('#b').onclick=()=>go('ranking');$('#rkl').onclick=()=>rkAbandonar(r);return}
   if(!RKD)RKD={nombre:r.nombre,meses:r.meses,pub:!!r.publico};
   const D=RKD,tuvo=rkTs(r).length>0,act=rkAct(r),inv=RK.ms.filter(m=>m.ranking===r.id&&m.estado==='invitado'),esCre=yo.rol==='creador';
   const chip=(t,on,a)=>'<button type="button" class="ghost rkc'+(on?' on':'')+'" '+a+'>'+t+'</button>',tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'';
   const fila=m=>{const yoM=m.user_id===S.uid,puede=!yoM&&m.rol!=='creador'&&(m.rol==='jugador'||esCre);
-    return '<div class="rkf">'+rkAv(m.user_id,38)+'<span>'+(yoM?'Tú':esc(rkNom(m.user_id)))+(tag(m)?' <small>'+tag(m)+'</small>':'')+'</span>'
+    return '<div class="rkf">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+(yoM?'Tú':esc(rkNom(m.user_id)))+'</span>'+rkRol(m)+'</span>'
       +(puede?'<span class="rkac"><button type="button" class="ghost" data-org="'+m.user_id+'" data-s="'+(m.rol==='jugador'?1:0)+'">'+(m.rol==='jugador'?'Organizador':'Quitar org.')+'</button><button type="button" class="ghost" data-ex="'+m.user_id+'" style="color:#eeb0a8">Expulsar</button></span>':'')+'</div>'};
-  const filaI=m=>'<div class="rkf off">'+rkAv(m.user_id,38)+'<span>'+esc(rkNom(m.user_id))+' <small>Invitado</small></span><span class="rkac"><button type="button" class="ghost" data-ex="'+m.user_id+'" data-inv="1">Cancelar</button></span></div>';
+  const filaI=m=>'<div class="rkf off">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+esc(rkNom(m.user_id))+'</span>'+rkRol(m)+'</span><span class="rkac"><button type="button" class="ghost" data-ex="'+m.user_id+'" data-inv="1">Cancelar</button></span></div>';
   app.innerHTML='<div class="top"><button id="b">‹ Atrás</button><h2>Ajustes</h2></div>'
   +'<div class="card"><b>Nombre</b><input id="ran" maxlength="30" autocomplete="off" placeholder="Nombre del ranking"></div>'
   +'<div class="card"><b>Duración</b><div id="rkd" class="rkw"></div></div>'
   +'<div class="card"><b>Privacidad</b><div id="rkp" class="rkw"></div></div>'
   +'<p id="rke" class="sl-msg"></p><button class="cr" id="gok" type="button" style="flex:0 0 auto">Guardar cambios</button>'
-  +'<div class="card"><b>Participantes</b>'+act.map(fila).join('')+inv.map(filaI).join('')+'<button class="ghost" id="rki" type="button" style="margin-top:8px;width:100%">Invitar amigos</button></div>';
+  +'<div class="card"><b>Participantes</b>'+act.map(fila).join('')+inv.map(filaI).join('')+'<button class="ghost" id="rki" type="button" style="margin-top:8px;width:100%">Invitar amigos</button></div>'+BTNAB;
   const inp=$('#ran');inp.value=D.nombre;inp.oninput=()=>{D.nombre=inp.value};
   const pinta=()=>{
     $('#rkd').innerHTML=(tuvo?'':chip('Sin temporadas',D.meses===null,'data-m="0"'))+chip('Con temporadas',D.meses!==null,'data-m="-1"')+(D.meses!==null?'<div class="rkm">'+[...Array(12)].map((_,i)=>chip(i+1,D.meses===i+1,'data-m="'+(i+1)+'"')).join('')+'</div><small style="color:var(--mute)">Meses que dura cada temporada'+(tuvo?'. El cambio vale desde la próxima temporada.':'')+'</small>':'');
@@ -2431,7 +2464,7 @@ function rkajustes(){
     app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{D.pub=b.dataset.p==='1';pinta()})};
   pinta();
   const MA={permiso:'Solo los organizadores pueden cambiar los ajustes.',finalizado:'El ranking está finalizado.',nombre:'Ponle un nombre al ranking.',sin_temporadas:'Un ranking que ya ha tenido temporadas no puede volver a ser continuo.'};
-  $('#b').onclick=()=>go('ranking');
+  $('#b').onclick=()=>go('ranking');$('#rkl').onclick=()=>rkAbandonar(r);
   $('#gok').onclick=async()=>{const n=D.nombre.trim().replace(/\s+/g,' '),e=$('#rke');
     if(!n){e.textContent='Ponle un nombre al ranking.';return}
     if(nombreOfensivo(n)){e.textContent='Ese nombre no está permitido.';return}
@@ -4210,6 +4243,139 @@ html body .ov.c .mp.pkr .ps-list,html body .ov.c .mp.pkr .cs-list{padding-top:14
 .vk-d{display:none!important}#go,#go.late{position:relative}.frk .frc:only-child{grid-column:1/-1}.sl-m1{display:flex;flex-direction:column;gap:10px;margin:10px 0}.sl-m1 .sl-mb{width:100%}.sl-mb small{display:block;font-weight:400;font-size:12.5px;opacity:.8}
 .rkw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.rkk{position:relative}.mpe{color:#f0d58a;font-weight:700}.rkp2{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;border-top:1px solid var(--line)}.rkp2:first-child{border-top:0}.rkp2 .rki{width:44px;height:44px;font-size:24px;border-radius:12px}.rkac{display:flex;gap:6px;flex:0 0 auto}.rkac .ghost{width:auto;padding:6px 10px;font-size:13px}.pelo{align-self:flex-start;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:120px;padding:7px 18px 9px;border-radius:16px;border:1px solid rgba(224,176,74,.75);background:radial-gradient(closest-side,rgba(255,205,90,.32),rgba(255,205,90,.13) 62%,rgba(255,205,90,0) 100%)}.pelo span{font:600 13px Literata,Georgia,serif;letter-spacing:.2em;color:#e0b04a}.pelo b{font:800 36px/1 Literata,Georgia,serif;color:#f6d98a;text-shadow:0 0 14px rgba(255,200,80,.55)}.rkc[disabled]{opacity:.5}.rkc small{display:block;font-size:11px;opacity:.85}.rkc{width:auto;padding:8px 12px;font-size:14px}.rkc.on{background:#c9a24e;color:#14301f;border-color:#c9a24e}.rkm{display:flex;flex-wrap:wrap;gap:6px;width:100%}.rkf{display:flex;gap:10px;align-items:center;padding:7px 0}.rkf>span:first-child{width:22px;color:var(--mute)}.rkf>span:nth-child(2){flex:1}.rkf.off{opacity:.5}.rkr{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:8px}.rkr small{color:var(--mute)}
 .rkcr{flex:0 0 auto;align-self:center;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);color:#f1e8d0;border:1.5px solid var(--gold);border-radius:999px;padding:10px 20px;font:700 17px Literata,Georgia,serif}.rkcr span{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-size:18px;line-height:1}.rkh{font:700 28px Literata,Georgia,serif;color:#f1e8d0;margin:8px 0 0}.rkn{color:#f1e8d0;opacity:.8;margin:0}.rkk{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;flex:0 0 auto}.rki{width:68px;height:68px;border-radius:16px;background:rgba(200,150,43,.2);display:grid;place-items:center;font-size:36px;flex:0 0 auto}.rkb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rkt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rkt b{font:700 18px Literata,Georgia,serif}.rkch{font-style:normal;font-size:11.5px;padding:2px 9px;border-radius:99px;background:rgba(60,150,90,.25)}.rkch.off{background:rgba(128,128,128,.28)}.rkv{display:flex;align-items:center;gap:8px;margin-top:6px}.rkav{display:flex;gap:3px}.rkp{margin-left:auto;padding-left:10px;border-left:1px solid var(--line);text-align:right;display:flex;flex-direction:column}.rkp b{font-size:17px}.rkg{color:var(--gold);font-size:28px}.rkb2 small,.rkp small,.rkst small,.rkpt small{color:var(--mute)}.rkhd{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}.rkb{width:42px;height:42px;padding:0;border-radius:50%;flex:0 0 auto;background:rgba(0,0,0,.28);color:#f1e8d0;border:1.5px solid var(--gold);font-size:22px}.rkbig{font-size:64px;line-height:1}.rktt{text-align:center;margin:0;color:#f1e8d0;font:700 32px Literata,Georgia,serif}.rkpill{align-self:center;flex:0 0 auto;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.28);color:#f1e8d0;font-size:14px}.rkst{display:flex;gap:10px;flex:0 0 auto}.rkst .card{flex:1;display:flex;flex-direction:column;align-items:center}.rkst b{font-size:24px}.rktabs{display:flex;gap:6px;flex:0 0 auto}.rktabs button{flex:1;padding:8px 2px;font:600 11px Literata,Georgia,serif;background:rgba(0,0,0,.28);color:#f1e8d0;border:1px solid transparent;border-radius:12px}.rktabs button span{display:block;font-size:20px}.rktabs button.on{background:var(--gold);color:#1d2a44}.rkf{display:flex;align-items:center;gap:10px;padding:8px 4px}.rkf>span:not(.rkpt){flex:1}.rkf.me{background:rgba(60,150,90,.2);border-radius:10px}.rkf.off{opacity:.5}.rkps{width:34px;font-size:18px}.rkpt{text-align:right;display:flex;flex-direction:column}
+</style>
+<style id="rk-estetica">
+/* ===== E-44 · Estética de Rankings, letra con más grosor y Mi perfil ===== */
+/* Letra fina fuera en toda la app: textos secundarios más gruesos y en un tono suave que se lee bien */
+html body #app:not(.game) .card,html body .ov.c .mp{--mute:#dccfa6}
+html body #app:not(.game) small,html body .ov.c small,html body #app:not(.game) .wnote,html body .ov.c .wnote{font-weight:600}
+html body #app:not(.game) .card p,html body .ov.c .mp p{font-weight:600}
+html body #app:not(.game) button,html body .ov.c button{font-weight:700}
+html body #app:not(.game) input,html body .ov.c input,html body #app:not(.game) select,html body .ov.c select{font-weight:600}
+
+/* Borde dorado fino en todas las pantallas de Rankings (sin remaches ni marco triple) */
+html body #app.rks .card{padding:14px!important;border-width:2px!important;box-shadow:0 3px 8px rgba(0,0,0,.4)!important}
+html body #app.rks .card::before,html body #app.rks .card::after{display:none!important}
+
+/* Pantalla «Rankings» */
+html body #app.rks .rkcr{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 26px;border-radius:999px;border:1.5px solid #c9a24e;background:radial-gradient(ellipse at 30% 20%,#33684b,#204733 60%,#13281d);color:#f6efdc;font:800 18px Literata,Georgia,serif;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.35),0 3px 0 #0a140e,0 5px 9px rgba(0,0,0,.4)}
+html body #app.rks .rkcr:active{box-shadow:inset 0 4px 10px rgba(0,0,0,.55),0 1px 0 #0a140e;transform:translateY(2px)}
+html body #app.rks .rkcr .rkpl{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1.5px solid #e3bf5e;border-radius:50%;color:#e3bf5e;font-size:0;line-height:0;flex:0 0 auto}
+html body #app.rks .rkcr .rkpl svg{display:block;width:14px;height:14px}
+html body #app.rks .rkh{font-weight:800}
+html body #app.rks .rkk{flex-direction:row!important;align-items:center;gap:14px}
+html body #app.rks .rki{width:72px;height:72px;border-radius:18px;color:#e8c766;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 52%),rgba(200,150,43,.2);border:1.5px solid rgba(201,162,78,.7);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),0 2px 0 rgba(0,0,0,.4)}
+html body #app.rks .rki svg{width:60%;height:60%;display:block}
+html body #app.rks .rkp2 .rki{width:48px;height:48px;border-radius:13px}
+html body #app.rks .rkb2{gap:4px}
+html body #app.rks .rkt b{font:800 19px Literata,Georgia,serif;color:#f6efdc}
+html body #app.rks .rkch{font-weight:700;font-size:12px;color:#d9f2df;background:rgba(80,170,110,.3);padding:3px 10px}
+html body #app.rks .rkch.off{color:#e2e2e2}
+html body #app.rks .rkts{font:700 15px Literata,Georgia,serif;color:#e3d6a6}
+html body #app.rks .rkv{margin-top:4px;gap:6px}
+html body #app.rks .rkp b{font-weight:800;font-size:18px;color:#f6efdc}
+html body #app.rks .rkp small{font-weight:700;color:#e3d6a6}
+html body #app.rks .rkg{display:grid;place-items:center;color:#e3bf5e;font-size:0}
+html body #app.rks .rkg svg{display:block}
+
+/* Cabecera del ranking: botones de atrás y engranaje iguales, con relieve y símbolo centrado */
+html body #app.rks .rkb{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:15px;color:#f0d98a;line-height:0;font-size:0;background:var(--weave),radial-gradient(ellipse at 30% 20%,#33684b,#204733 60%,#13281d)!important;box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #bf9a44,inset 0 0 0 4px #101010,inset 0 8px 10px rgba(255,255,255,.05),0 3px 7px rgba(0,0,0,.45)!important}
+html body #app.rks .rkb:active{box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #bf9a44,inset 0 0 0 4px #101010,inset 0 4px 10px rgba(0,0,0,.6)!important}
+html body #app.rks .rkb svg{display:block;margin:0}
+html body #app.rks .rkbig{color:#e8c766;display:grid;place-items:center;font-size:0}
+html body #app.rks .rkbig svg{display:block}
+html body #app.rks .rktt{font-weight:800}
+html body #app.rks .rkpill{font-weight:700;color:#eadfb8;border:1px solid rgba(201,162,78,.5)}
+html body #app.rks .rkst b{font-weight:800;color:#f6efdc}
+html body #app.rks .rkst small{font-weight:700;color:#e3d6a6;font-size:14px}
+
+/* Las 4 pestañas: dibujos, borde fino y volumen */
+html body #app.rks .rktabs{gap:8px;padding-bottom:5px}
+html body #app.rks .rktabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border-radius:14px;border:1.5px solid #c9a24e;font:700 11px Literata,Georgia,serif;letter-spacing:-.1px;color:#f6efdc;background:linear-gradient(180deg,#2f4f3d 0%,#1b3125 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -4px 6px rgba(0,0,0,.35),0 3px 0 #0a140e,0 5px 8px rgba(0,0,0,.35)}
+html body #app.rks .rktabs button span{display:grid;place-items:center;font-size:0;line-height:0;color:#e3bf5e;height:28px}
+html body #app.rks .rktabs button span svg{display:block}
+html body #app.rks .rktabs button.on{color:#1d2a44;border-color:#ffe9a6;background:linear-gradient(180deg,#f3d578 0%,#cfa240 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(120,80,0,.35),0 3px 0 #6b4f12,0 5px 8px rgba(0,0,0,.35)}
+html body #app.rks .rktabs button.on span{color:#1d2a44}
+html body #app.rks .rktabs button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 #0a140e}
+
+/* Cabecera de tarjeta: título + «?» */
+html body #app.rks .rkcl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 6px}
+html body #app.rks .rkcl b{font:800 20px Literata,Georgia,serif;color:#f6efdc}
+html body #app.rks .rkcl small{font:700 14px Literata,Georgia,serif;color:#e3d6a6}
+html body #app.rks .rkq{display:grid;place-items:center;width:34px;height:34px;color:#e3bf5e;line-height:0;cursor:pointer}
+html body #app.rks .rkq svg{display:block}
+html body #app.rks .rkn0{margin:6px 4px 2px;color:#e3d6a6;font-weight:600}
+
+/* Filas (clasificación, participantes, ajustes) */
+html body #app.rks .rkf{display:flex;align-items:center;gap:12px;padding:6px 4px}
+html body #app.rks .rkf>.av{flex:0 0 auto}
+html body #app.rks .rknm{flex:1 1 auto;min-width:0;font:700 19px/1.15 Literata,Georgia,serif;color:#f6efdc;overflow-wrap:anywhere}
+html body #app.rks .rkf>span.rknm{flex:1 1 auto}
+html body #app.rks .rkn2{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+html body #app.rks .rkn2 .rknm{flex:0 1 auto}
+html body #app.rks .rkf.me{background:rgba(70,160,100,.22)}
+html body #app.rks .rkpt{flex:0 0 auto;text-align:right;display:flex;flex-direction:column}
+html body #app.rks .rkpt b{font-weight:800;font-size:18px;color:#f6efdc}
+html body #app.rks .rkpt small{font-weight:700;color:#e3d6a6}
+html body #app.rks .rkscr{position:relative;padding:0 4px}
+html body #app.rks .rkscr .rkf{height:68px;padding:0 4px;box-sizing:border-box}
+html body #app.rks .rkscr.rkbg{max-height:272px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Números de posición: gruesos; oro, plata y bronce con brillo suave de fondo */
+html body #app.rks .rkps{position:relative;flex:0 0 40px;width:40px;display:grid;place-items:center;font:800 21px/1 Literata,Georgia,serif;color:#fff;text-align:center}
+html body #app.rks .rkps i{position:relative;z-index:1;font-style:normal}
+html body #app.rks .rkps.p1::before,html body #app.rks .rkps.p2::before,html body #app.rks .rkps.p3::before{content:'';position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0}
+html body #app.rks .rkps.p1::before{background:radial-gradient(closest-side,rgba(255,206,70,.55),rgba(255,206,70,.2) 55%,rgba(255,206,70,0) 100%)}
+html body #app.rks .rkps.p2::before{background:radial-gradient(closest-side,rgba(215,225,240,.5),rgba(215,225,240,.18) 55%,rgba(215,225,240,0) 100%)}
+html body #app.rks .rkps.p3::before{background:radial-gradient(closest-side,rgba(226,140,70,.5),rgba(226,140,70,.18) 55%,rgba(226,140,70,0) 100%)}
+html body #app.rks .rkps.p1 i,html body #app.rks .rkps.p2 i,html body #app.rks .rkps.p3 i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+html body #app.rks .rkps.p1 i{background-image:linear-gradient(180deg,#fff3b8 0%,#f4c542 48%,#b98412 100%)}
+html body #app.rks .rkps.p2 i{background-image:linear-gradient(180deg,#ffffff 0%,#cdd5df 50%,#8b96a4 100%)}
+html body #app.rks .rkps.p3 i{background-image:linear-gradient(180deg,#f7c493 0%,#cd7f32 50%,#8a4f1d 100%)}
+
+/* Participantes: estatus en recuadro pastel, ELO y temporadas ganadas */
+html body #app.rks .rol{font-style:normal;font:700 12px/1.2 Literata,Georgia,serif;padding:2px 9px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+html body #app.rks .rol.r-c{background:#bcd7f5;color:#1b3c63}
+html body #app.rks .rol.r-o{background:#f6e3a1;color:#5a4300}
+html body #app.rks .rol.r-j{background:#c9e8d1;color:#1d4a2b}
+html body #app.rks .rol.r-i{background:#e3d0f0;color:#4a2a63}
+html body #app.rks .rkel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:46px}
+html body #app.rks .rkel small{font:700 11px Literata,Georgia,serif;letter-spacing:.14em;color:#e3bf5e}
+html body #app.rks .rkel b{font:800 20px Literata,Georgia,serif;color:#f6efdc}
+html body #app.rks .rktr{flex:0 0 auto;display:flex;align-items:center;gap:4px;color:#e3bf5e}
+html body #app.rks .rktr svg{display:block}
+html body #app.rks .rktr b{font:800 20px Literata,Georgia,serif;color:#f6efdc}
+html body #app.rks #rki{border:2px solid #e6e1d2!important;border-radius:14px;color:#fff!important;font-weight:800!important;font-size:17px;padding:12px 14px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),#1f4330!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.3),0 3px 0 #0a140e,0 5px 8px rgba(0,0,0,.35)!important}
+html body #app.rks #rki:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 #0a140e!important}
+
+/* Partidas: equipos, marcador (verde = ganaste, rojo = perdiste, blanco = no jugaste) */
+html body #app.rks .rkgm{padding:10px 4px 8px;border-top:1px solid rgba(201,162,78,.35)}
+html body #app.rks .rkgm:first-of-type{border-top:0}
+html body #app.rks .rkgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+html body #app.rks .rkgl .rknm{font-size:18px}
+html body #app.rks .rkgs{flex:0 0 auto;min-width:30px;text-align:center;font:800 26px/1 Literata,Georgia,serif;color:#fff}
+html body #app.rks .rkgm.s-w .rkgs{color:#7fe08c}
+html body #app.rks .rkgm.s-l .rkgs{color:#ff8a80}
+html body #app.rks .rkgm.s-n .rkgs{color:#fff}
+html body #app.rks .rkgf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px}
+html body #app.rks .rkgf small{font:700 13px Literata,Georgia,serif;color:#e3d6a6}
+html body #app.rks .rkgf .rku{color:#e3bf5e}
+html body #app.rks .rkgm.s-w .rkgf .rkres{color:#7fe08c}
+html body #app.rks .rkgm.s-l .rkgf .rkres{color:#ff8a80}
+
+/* Ventana «¿Cómo se calculan tus puntos?» */
+.rkfor{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;font:800 21px Literata,Georgia,serif;color:#f6efdc}
+.rkfor .rkeq{color:#e3bf5e}
+.rkfor .rkfr{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:19px}
+.rkfor .rkfr span:first-child{padding:0 8px 5px;border-bottom:2.5px solid #e3bf5e}
+.rkfn{text-align:center;margin:6px 0 10px;font-weight:600}
+
+/* Mi perfil: «Mis medallas» como «Principales parejas»; ELO centrado con el brillo detrás del número */
+html body #app.profile #mm{border:2.5px solid transparent!important;border-radius:12px;color:#eae2cc;background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,0) 46%) padding-box,linear-gradient(#0f1a3a,#0f1a3a) padding-box,linear-gradient(160deg,#e6e1d2 0%,#d9d4c4 35%,#d9d4c4 65%,#b9b4a4 100%) border-box!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 3px 0 2px #101010,0 5px 7px rgba(0,0,0,.2)!important;text-shadow:0 1px 0 rgba(0,0,0,.35);margin-bottom:5px}
+html body #app.profile #mm:active{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010!important;transform:translateY(2px)}
+html body #app.profile #mm{font-weight:700;color:#fff}
+html body .pelo{align-self:center!important;background:none!important;position:relative;overflow:hidden}
+html body .pelo b{position:relative;z-index:0}
+html body .pelo b::before{content:'';position:absolute;left:50%;top:50%;width:170%;height:230%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,205,90,.42),rgba(255,205,90,.16) 60%,rgba(255,205,90,0) 100%)}
 </style>
 <script>
 /* Documentos legales: se abren dentro de la app con barra fija (Atrás + título) */
