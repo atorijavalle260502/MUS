@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-47';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-48';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2596,7 +2596,7 @@ function rkAjustesDlg(r){
 function rkEditarDlg(r,m){
   if(!m)return;const id=m.user_id,inv=m.estado==='invitado';
   const d=rkOv('<div class="cr2h"><h2>Editar jugador</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+RKX_I+'</button></div><div class="cr2b"><div class="cr2pj">'+rkAv(id,40)+'<span class="cr2pn"><b>'+esc(rkNom(id))+'</b>'+rkRol(m)+'</span></div>'
-   +(inv?'':'<button type="button" class="cr2op" id="eo">'+(m.rol==='jugador'?'Ascender a organizador':'Quitar de organizador')+'</button>')
+   +(inv?'':'<button type="button" class="cr2op blue" id="eo">'+(m.rol==='jugador'?'Ascender a organizador':'Quitar de organizador')+'</button>')
    +'<button type="button" class="cr2op red" id="ee">'+(inv?'Cancelar invitación':'Expulsar jugador')+'</button></div>');
   const tras=async x=>{d.remove();if(x&&x.ok===false)toast('No se ha podido hacer el cambio.',3000);await cargarRankings();if(view==='ranking'&&RKSEL===r.id)ranking()};
   d.querySelector('#cx').onclick=()=>d.remove();
@@ -4671,13 +4671,13 @@ html body #app.rks .rki .rkem{font-size:56px}
 html body #app .rkp2 .rki{min-width:48px}
 html body #app .rkp2 .rki .rkem,html body #app.rks .rkp2 .rki .rkem{font-size:42px}
 /* Pantalla del ranking: todo fijo, solo se mueve el interior del marco */
-html body #app.rks.rkfix{overflow:hidden!important;gap:14px;padding-bottom:26px}
+html body #app.rks.rkfix{overflow:hidden!important;gap:14px;padding-top:28px;padding-bottom:14px}
 html body #app.rks.rkfix>*{flex-shrink:0}
 html body #app.rks.rkfix>.rkcard{flex:1 1 0;min-height:150px;flex-shrink:1}
 html body #app.rks .rkhd{gap:8px}
 html body #app.rks .rkhn{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px}
 html body #app.rks .rkhn .rkem{font-size:40px;flex:0 0 auto}
-html body #app.rks .rkhn .rktt{flex:0 1 auto;min-width:0;margin:0;font-size:30px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #app.rks .rkhn .rktt{flex:0 1 auto;min-width:0;margin:0;font-size:30px;line-height:1.45;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #app.rks.rkfix .rkcard{display:flex;flex-direction:column;overflow:hidden;padding:12px 12px 12px!important;margin:0}
 html body #app.rks .rkscl{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:0 4px}
 html body #app.rks .rkcard .rkcl{flex:0 0 auto}
@@ -4708,11 +4708,15 @@ html body #app.rks .rkcl.rkph{display:grid;grid-template-columns:40px 1fr 40px;a
 html body #app.rks .rkcl.rkph b{text-align:center;font:800 25px/1.1 Literata,Georgia,serif;color:#fff}
 html body #app#app.rks .card .rkph button.rkdt{justify-self:end;margin:0!important}
 /* Partida manual: «Ganadores» junto a la pareja ganadora y «Partida manual» a media altura */
-html body #app.rks .rkgan{flex:0 0 auto;font-style:normal;font:700 14.5px/1.2 Literata,Georgia,serif;padding:3px 10px;border-radius:9px;background:#f6e3a1;color:#5a4300;border:1px solid rgba(0,0,0,.12)}
-html body #app.rks .rkgm.manual .rkgl{justify-content:flex-start;gap:8px;padding-right:76px}
+html body #app.rks .rkgan{flex:0 0 auto;font-style:normal;font:700 13px/1.2 Literata,Georgia,serif;padding:2px 9px;border-radius:8px;background:#e6c25c;color:#3f2c00;border:1px solid rgba(0,0,0,.15)}
+html body #app.rks .rkgm.manual .rkgl{justify-content:flex-start;gap:8px;width:fit-content;max-width:calc(100% - 70px);padding-right:10px}
 html body #app.rks .rkgm.manual .rkgl .rknm{flex:0 1 auto}
 html body #app.rks .rkgr{position:relative}
-html body #app.rks .rkmanl{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:66px;text-align:center;font:700 14.5px/1.15 Literata,Georgia,serif;color:#f6efdc}
+html body #app.rks .rkmanl{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:66px;text-align:center;font:700 14.5px/1.15 Literata,Georgia,serif;color:#e3bf5e}
+/* E-48 · rojos y azul de los botones, g sin cortar */
+html body .ov.rkcr2 .cr2ab,html body .ov.rkcr2 .cr2op.red{border:1.5px solid #ff9f94!important;background:linear-gradient(180deg,#c0413a,#8c2621)!important;color:#fff!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.3)!important}
+html body .ov.rkcr2 .cr2op.blue{border:1.5px solid #8fb6e3!important;background:#bcd7f5!important;color:#1b3c63!important;box-shadow:0 2px 0 rgba(0,0,0,.3)!important}
+html body #app.setup .pbn,html body .ov .mnp .pbn,html body .ov .mnwm>span:last-child{line-height:1.4!important}
 </style>
 <script>
 /* Documentos legales: se abren dentro de la app con barra fija (Atrás + título) */
