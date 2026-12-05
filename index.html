@@ -286,21 +286,33 @@ button,input,select,textarea{font-family:inherit}
 
 /* ===== E-51 · Tu avatar: As o Imagen (sin marcos) ===== */
 html body .ov.c .mp .apt0{display:block;text-align:center;font-size:27px;font-weight:800;line-height:1.1;letter-spacing:.2px}
-#apv{display:flex;justify-content:center}
+#apv{display:flex;justify-content:center;margin-bottom:12px}
 #apv .av{margin:calc(var(--s)*.1) 0;height:var(--s)}
-#apv .ct{touch-action:none}
 #apv .ct.ph{display:flex;align-items:center;justify-content:center;color:rgba(234,226,204,.55)}
 #apv .ct.ph svg{width:46%;height:46%}
 @media (max-height:640px){#apv .av{--s:78px!important}}
-html body .ov.c .mp .apt{display:flex;gap:8px}
-html body .ov.c .mp .apt button{flex:1 1 0;padding:9px 0;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:18px;font-weight:800}
-html body .ov.c .mp .apt button.on{border-color:var(--gold);background:rgba(224,176,74,.2);color:#fff3d1}
-#apn{min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:8px}
-html body .ov.c .mp .api{display:flex;gap:8px}
-html body .ov.c .mp .api button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 6px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:15px;font-weight:800;white-space:nowrap}
-html body .ov.c .mp .api button svg{width:22px;height:22px;flex:0 0 auto}
+html body .ov.c .mp .apt{display:flex;gap:10px}
+html body .ov.c .mp .apt button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 0;border-radius:999px;border:2px solid rgba(160,205,255,.55);background:linear-gradient(180deg,rgba(135,190,255,.32),rgba(95,155,230,.22));color:#dcecff;font-size:18px;font-weight:800;box-shadow:none}
+html body .ov.c .mp .apt button.on{border-color:#d3e9ff;background:linear-gradient(180deg,#6fb6ff,#2f7be0);color:#fff;box-shadow:0 0 12px rgba(90,165,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+html body .ov.c .mp .apt button svg{width:17px;height:17px;flex:0 0 auto}
+#apn{min-height:84px;margin-top:14px;display:flex;flex-direction:column;justify-content:center}
+html body .ov.c .mp .api{display:flex;gap:10px;justify-content:center}
+html body .ov.c .mp .api button{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(150,200,255,.45);background:rgba(110,165,235,.14);color:#cfe3ff;font-size:14px;font-weight:700;white-space:nowrap}
+html body .ov.c .mp .api button svg{width:18px;height:18px;flex:0 0 auto}
 html body .ov.c .mp .api button:disabled{opacity:.4}
-#apz{width:100%;accent-color:var(--gold);margin:0;height:22px}
+/* recorte de la foto a pantalla grande */
+.crp{position:fixed;inset:0;z-index:60;background:#050806;display:flex;flex-direction:column;color:#eae2cc}
+.crp .crt{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px;text-align:center;font-size:24px;font-weight:800}
+.crp .crs{position:relative;flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.crp .crs img{position:absolute;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none}
+.crp .crc{position:absolute;left:50%;top:50%;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 200vmax rgba(0,0,0,.62);overflow:hidden;pointer-events:none}
+.crp .crc i{position:absolute;background:rgba(255,255,255,.75)}
+.crp .crc i.v{top:0;bottom:0;width:1px}.crp .crc i.h{left:0;right:0;height:1px}
+.crp .crh{text-align:center;font-size:13.5px;color:#c3ba9e;padding:8px 0 2px}
+.crp .crb{display:flex;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.crp .crb button{flex:1 1 0;padding:12px;border-radius:999px;font-size:17px;font-weight:800}
+.crp .crb button.sec{background:rgba(110,165,235,.16);color:#dcecff;border:2px solid rgba(160,205,255,.5)}
+.crp .crb button.pri{background:linear-gradient(180deg,#6fb6ff,#2f7be0);color:#fff;border:2px solid #d3e9ff}
 
 /* ===== TAPETES: lavado de cara de menús ===== */
 :root{--tp1:#33684b;--tp2:#244f37;--tp3:#163324;--rim:#bf9a44;--weave:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px)}
@@ -2835,7 +2847,7 @@ async function fotoSubir(blob){
   if(AUTH!=='user'||!S.uid)return{error:'sesion'};
   const t=Date.now();
   try{const{error}=await sb.storage.from(AV_BUCKET).upload(S.uid+'/'+t+'.jpg',blob,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});
-    if(error)return{error:errTxt(error)};return{i:t}}catch(e){return{error:'red'}}}
+    if(error)return{error:errTxt(error)};return{i:t}}catch(e){return{error:'red: '+(e&&e.message||e)}}}
 async function fotosBorrar(dejar){ /* borra mis fotos de Storage: todas, o todas menos la marca «dejar» */
   try{if(!S.uid)return;const B=sb.storage.from(AV_BUCKET),{data}=await B.list(S.uid,{limit:100});
     const del=(data||[]).filter(o=>o&&o.name&&(!dejar||o.name!==dejar+'.jpg')).map(o=>S.uid+'/'+o.name);
@@ -2845,65 +2857,82 @@ function fotoBlob(ed){return new Promise(res=>{try{ /* recorta lo que se ve dent
   x.fillStyle='#123423';x.fillRect(0,0,D,D);x.imageSmoothingQuality='high';
   x.drawImage(ed.im,ed.w/2-(ed.V/2+ed.ox)/k,ed.h/2-(ed.V/2+ed.oy)/k,ed.V/k,ed.V/k,0,0,D,D);
   c.toBlob(b=>res(b),'image/jpeg',0.85)}catch(e){res(null)}})}
+/* Recorte a pantalla grande: círculo con cuadrícula; se arrastra y se pellizca (o rueda) la foto. Devuelve {blob} | {cancel:true} | null (no se pudo abrir) */
+function fotoRecortar(file){return new Promise(res=>{
+  const url=URL.createObjectURL(file),im=new Image();
+  const fin=v=>{try{URL.revokeObjectURL(url)}catch(e){}res(v)};
+  im.onerror=()=>fin(null);
+  im.onload=()=>{
+    const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){fin(null);return}
+    const o=document.createElement('div');o.className='crp';
+    o.innerHTML='<div class="crt">Ajusta tu foto</div><div class="crs"><div class="crc"><i class="v" style="left:33.333%"></i><i class="v" style="left:66.666%"></i><i class="h" style="top:33.333%"></i><i class="h" style="top:66.666%"></i></div></div><div class="crh">Arrastra y pellizca para encajar la foto</div><div class="crb"><button type="button" class="sec" id="crx">Cancelar</button><button type="button" class="pri" id="cro">Usar foto</button></div>';
+    document.body.appendChild(o);
+    const st=o.querySelector('.crs'),cc=o.querySelector('.crc');
+    im.draggable=false;st.insertBefore(im,cc);
+    const SW=st.clientWidth,SH=st.clientHeight,V=Math.max(120,Math.round(Math.min(SW*.9,SH*.92,420)));
+    cc.style.width=cc.style.height=V+'px';cc.style.margin=(-V/2)+'px 0 0 '+(-V/2)+'px';
+    const ed={im:im,w:w,h:h,z:1,ox:0,oy:0,V:V,k0:V/Math.min(w,h)};
+    const clamp=()=>{const k=ed.k0*ed.z,mx=Math.max(0,(w*k-V)/2),my=Math.max(0,(h*k-V)/2);ed.ox=Math.max(-mx,Math.min(mx,ed.ox));ed.oy=Math.max(-my,Math.min(my,ed.oy))};
+    const place=()=>{const k=ed.k0*ed.z,W=w*k,H=h*k;im.style.width=W+'px';im.style.height=H+'px';im.style.left=(SW/2+ed.ox-W/2)+'px';im.style.top=(SH/2+ed.oy-H/2)+'px'};
+    const zoom=z=>{ed.z=Math.max(1,Math.min(5,z))};
+    const P=new Map();
+    st.addEventListener('pointerdown',e=>{try{st.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault()});
+    st.addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;
+      if(P.size===1){ed.ox+=e.clientX-a.x;ed.oy+=e.clientY-a.y}
+      else if(P.size===2){const q=[...P].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(a.x-q.x,a.y-q.y),d1=Math.hypot(e.clientX-q.x,e.clientY-q.y);if(d0>0)zoom(ed.z*d1/d0)}
+      a.x=e.clientX;a.y=e.clientY;clamp();place()});
+    const up=e=>{P.delete(e.pointerId)};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+    st.addEventListener('wheel',e=>{e.preventDefault();zoom(ed.z*(e.deltaY<0?1.07:.93));clamp();place()},{passive:false});
+    place();
+    o.querySelector('#crx').onclick=()=>{o.remove();fin({cancel:true})};
+    o.querySelector('#cro').onclick=async e=>{e.target.disabled=true;const b=await fotoBlob(ed);o.remove();fin(b?{blob:b}:null)};
+  };
+  im.src=url})}
 function pickAvatar(f,p){
   const cur=avOf(f,p),canImg=AUTH==='user'&&!!S.uid&&f.id===S.uid;
-  const sel={a:cur.a,mode:cur.u?'i':'a'};let ed=null,edUrl=null;
+  const sel={a:cur.a,mode:cur.u?'i':'a',blob:null,pu:null};
   const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   const ICI=SV+'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/></svg>';
   const ICC=SV+'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg>';
-  const d=overlay('<b class="apt0">Tu avatar</b><div id="apv"></div><div class="apt"><button type="button" data-m="a">As</button><button type="button" data-m="i">Imagen</button></div><div id="apn"></div><div id="apm" style="min-height:16px;font-size:12.5px;color:var(--mute);text-align:center"></div><div class="row"><button class="ghost cr2" id="cx">Cancelar</button><button id="ok" class="cr">Guardar</button></div>');
+  const CHK=SV.replace('stroke-width="2"','stroke-width="3"')+'<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const d=overlay('<b class="apt0">Tu avatar</b><div id="apv"></div><div class="apt"></div><div id="apn"></div><div id="apm" style="min-height:16px;font-size:12.5px;color:var(--mute);text-align:center"></div><div class="row"><button class="ghost cr2" id="cx">Cancelar</button><button id="ok" class="cr">Guardar</button></div>');
   const q=x=>d.querySelector(x),msg=t=>{q('#apm').textContent=t||''};
+  /* Galería: con «multiple» iOS enseña solo la fototeca (sin «Hacer foto»); se usa solo la primera. Cámara: «capture» abre la cámara directamente */
   const gal=document.createElement('input'),cam=document.createElement('input');
-  [gal,cam].forEach(i=>{i.type='file';i.accept='image/*';i.style.display='none';d.appendChild(i)});cam.setAttribute('capture','user');
-  /* encajar la foto en el círculo: arrastrar, pellizcar (o rueda / deslizador) */
-  const clampE=()=>{const k=ed.k0*ed.z,mx=Math.max(0,(ed.w*k-ed.V)/2),my=Math.max(0,(ed.h*k-ed.V)/2);ed.ox=Math.max(-mx,Math.min(mx,ed.ox));ed.oy=Math.max(-my,Math.min(my,ed.oy))};
-  const placeE=()=>{const k=ed.k0*ed.z,W=ed.w*k,H=ed.h*k;ed.im.style.cssText='position:absolute;max-width:none;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-select:none;width:'+W+'px;height:'+H+'px;left:'+(ed.V/2+ed.ox-W/2)+'px;top:'+(ed.V/2+ed.oy-H/2)+'px'};
-  const zoomE=z=>{ed.z=Math.max(1,Math.min(4,z));const s=q('#apz');if(s)s.value=ed.z};
-  const bindE=ct=>{
-    const P=new Map();
-    ct.addEventListener('pointerdown',e=>{try{ct.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault()});
-    ct.addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;
-      if(P.size===1){ed.ox+=e.clientX-a.x;ed.oy+=e.clientY-a.y}
-      else if(P.size===2){const o=[...P].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(a.x-o.x,a.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(d0>0)zoomE(ed.z*d1/d0)}
-      a.x=e.clientX;a.y=e.clientY;clampE();placeE()});
-    const up=e=>{P.delete(e.pointerId)};ct.addEventListener('pointerup',up);ct.addEventListener('pointercancel',up);
-    ct.addEventListener('wheel',e=>{e.preventDefault();zoomE(ed.z*(e.deltaY<0?1.06:.94));clampE();placeE()},{passive:false})};
+  [gal,cam].forEach(i=>{i.type='file';i.accept='image/*';i.style.display='none';d.appendChild(i)});gal.multiple=true;cam.setAttribute('capture','user');
   const prev=()=>{
-    const pv=q('#apv');
+    const pv=q('#apv'),im=u=>'<img alt="" draggable="false" src="'+u+'">';
     if(sel.mode==='a'){pv.innerHTML=avFrame(0,aceImg(sel.a),100);return}
-    if(ed){pv.innerHTML=avFrame(0,'',100);const ct=pv.querySelector('.ct');ct.appendChild(ed.im);ed.V=ct.offsetWidth;ed.k0=ed.V/Math.min(ed.w,ed.h);clampE();placeE();bindE(ct);return}
+    if(sel.pu){pv.innerHTML=avFrame(0,im(sel.pu),100);return}
     if(cur.u){pv.innerHTML=avFrame(0,avInner(sel.a,cur.u),100);return}
     pv.innerHTML=avFrame(0,ICI,100);pv.querySelector('.ct').classList.add('ph')};
-  const panel=()=>{const n=q('#apn');
-    if(sel.mode==='a'){msg('');n.innerHTML='<div class="apk">'+ACES.map((k,i)=>'<button type="button" data-a="'+k+'" class="'+(k===sel.a?'on':'')+'" aria-label="As de '+ACEN[i]+'">'+aceImg(k)+'</button>').join('')+'</div>';
+  const panel=()=>{const n=q('#apn');msg('');
+    if(sel.mode==='a'){n.innerHTML='<div class="apk">'+ACES.map((k,i)=>'<button type="button" data-a="'+k+'" class="'+(k===sel.a?'on':'')+'" aria-label="As de '+ACEN[i]+'">'+aceImg(k)+'</button>').join('')+'</div>';
       n.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sel.a=b.dataset.a;panel();prev()});return}
-    n.innerHTML='<div class="api"><button type="button" id="apg"'+(canImg?'':' disabled')+'>'+ICI+'<span>Galería</span></button><button type="button" id="apc"'+(canImg?'':' disabled')+'>'+ICC+'<span>Tomar foto</span></button></div><input type="range" id="apz" min="1" max="4" step="0.01" value="'+(ed?ed.z:1)+'" style="visibility:'+(ed?'visible':'hidden')+'" aria-label="Zoom">';
-    q('#apg').onclick=()=>gal.click();q('#apc').onclick=()=>cam.click();
-    q('#apz').oninput=e=>{if(!ed)return;ed.z=+e.target.value;clampE();placeE()};
-    msg(!canImg?'Inicia sesión con tu cuenta para usar una foto.':ed?'Arrastra y pellizca para encajar la foto.':'')};
-  const draw=()=>{d.querySelectorAll('.apt button').forEach(b=>b.classList.toggle('on',b.dataset.m===sel.mode));panel();prev()};
-  d.querySelectorAll('.apt button').forEach(b=>b.onclick=()=>{sel.mode=b.dataset.m;draw()});
+    n.innerHTML='<div class="api"><button type="button" id="apg"'+(canImg?'':' disabled')+'>'+ICI+'<span>Galería</span></button><button type="button" id="apc"'+(canImg?'':' disabled')+'>'+ICC+'<span>Tomar foto</span></button></div>';
+    q('#apg').onclick=()=>gal.click();q('#apc').onclick=()=>cam.click()};
+  const draw=()=>{const t=q('.apt');
+    t.innerHTML=[['a','As'],['i','Imagen']].map(([m,x])=>'<button type="button" data-m="'+m+'" class="'+(sel.mode===m?'on':'')+'">'+(sel.mode===m?CHK:'')+x+'</button>').join('');
+    t.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.mode=b.dataset.m;draw()});
+    panel();prev()};
   const onFile=async inp=>{const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
     if(file.type&&!/^image\//.test(file.type)){msg('Ese archivo no es una imagen.');return}
-    msg('Cargando foto…');const url=URL.createObjectURL(file);
-    try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('img'));i.src=url});
-      const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw new Error('img');
-      if(edUrl)URL.revokeObjectURL(edUrl);edUrl=url;im.draggable=false;ed={im:im,w:w,h:h,z:1,ox:0,oy:0,V:0,k0:1};sel.mode='i';draw()}
-    catch(e){URL.revokeObjectURL(url);msg('No se ha podido abrir esa imagen. Prueba con otra.')}};
+    const r=await fotoRecortar(file);
+    if(!r){msg('No se ha podido abrir esa imagen. Prueba con otra.');return}
+    if(r.cancel)return;
+    if(sel.pu)URL.revokeObjectURL(sel.pu);sel.blob=r.blob;sel.pu=URL.createObjectURL(r.blob);sel.mode='i';draw()};
   gal.onchange=()=>onFile(gal);cam.onchange=()=>onFile(cam);
-  const close=()=>{if(edUrl)URL.revokeObjectURL(edUrl);d.remove()};
+  const close=()=>{if(sel.pu)URL.revokeObjectURL(sel.pu);d.remove()};
   draw();
   q('#cx').onclick=close;
   q('#ok').onclick=async()=>{
-    const B=q('#ok');let i=0,blob=null;
+    const B=q('#ok');let i=0;const blob=sel.mode==='i'?sel.blob:null;
     if(sel.mode==='i'){
-      if(!canImg){msg('Inicia sesión con tu cuenta para usar una foto.');return}
-      if(ed){B.disabled=true;blob=await fotoBlob(ed);B.disabled=false;if(!blob){msg('No se ha podido preparar la foto.');return}}
-      else if(cur.u)i=f.av.i;
-      else{msg('Elige una foto de la galería o hazte una.');return}
+      if(!canImg)return;
+      if(!blob){if(cur.u)i=f.av.i;else{msg('Elige una foto de la galería o hazte una.');return}}
     }
     if(blob){B.disabled=true;B.textContent='Subiendo…';const r=await fotoSubir(blob);B.disabled=false;B.textContent='Guardar';
-      if(r.error){msg('No se ha podido subir la foto. Revisa tu conexión e inténtalo de nuevo.');return}i=r.i}
+      if(r.error){msg('No se ha podido subir la foto ('+String(r.error).slice(0,110)+').');return}i=r.i}
     const quitar=sel.mode==='a'&&!!cur.u;
     f.av=i?{a:sel.a,f:-1,i:i}:{a:sel.a,f:-1};save();close();profile();
     if(blob||quitar){clearTimeout(resT);subirResumenYa().then(ok=>{if(ok)fotosBorrar(i||0)})} /* la foto antigua se borra cuando el perfil ya apunta a la nueva */
