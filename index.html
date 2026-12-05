@@ -2000,7 +2000,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-48';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-49';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2343,7 +2343,7 @@ const rkMarc=p=>{if(p.m&&Array.isArray(p.m.g)){if(p.m.u==='vacas'){const l=rkMar
 const rkPartida=p=>{const nm=id=>id===S.uid?'Tú':esc(rkNom(id)),mi=p.gan.includes(S.uid)?'w':p.per.includes(S.uid)?'l':'n',man=String(p.pid).startsWith('man-'),m=man?null:rkMarc(p),
   fe=new Date(p.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
   const dl=RKDEL?'<button type="button" class="rkdel" data-del="'+esc(p.pid)+'" aria-label="Eliminar partida">'+rkSv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.500h7a1.500 1.500 0 0 0 1.500-1.500L18 7M9 7V4.500h6V7"/>',22,1.9)+'</button>':'';
-  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):'')+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(man?(lo?'':'<i class="rkgan">Ganadores</i>'):'<b class="rkgs">'+sc+'</b>')+'</div>';
+  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):(man&&!lo&&mi==='n'?' ygold':''))+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(man?(lo?'':'<i class="rkgan">Ganadores</i>'):'<b class="rkgs">'+sc+'</b>')+'</div>';
   if(man)return '<div class="rkgm manual s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+'<div class="rkgr">'+fl(p.gan,'',false)+fl(p.per,'',true)+'<span class="rkmanl">Partida manual</span></div><div class="rkgf"><small>'+fe+'</small></div></div>';
   return '<div class="rkgm s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+fl(p.gan,m?m.g[0]:'',false)+fl(p.per,m?m.g[1]:'',true)
    +'<div class="rkgf"><small>'+fe+'</small>'+(m?'<small class="rku">Marcador en '+m.u+'</small>':(mi==='n'?'':'<small class="rku rkres">'+(mi==='w'?'Victoria':'Derrota')+'</small>'))+'</div></div>'};
@@ -4713,6 +4713,7 @@ html body #app.rks .rkgm.manual .rkgl{justify-content:flex-start;gap:8px;width:f
 html body #app.rks .rkgm.manual .rkgl .rknm{flex:0 1 auto}
 html body #app.rks .rkgr{position:relative}
 html body #app.rks .rkmanl{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:66px;text-align:center;font:700 14.5px/1.15 Literata,Georgia,serif;color:#e3bf5e}
+html body #app.rks .rkgm.manual .rkgl.ygold{margin:0 -6px;padding:3px 10px 3px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(227,191,94,.34),rgba(227,191,94,.12))}
 /* E-48 · rojos y azul de los botones, g sin cortar */
 html body .ov.rkcr2 .cr2ab,html body .ov.rkcr2 .cr2op.red{border:1.5px solid #ff9f94!important;background:linear-gradient(180deg,#c0413a,#8c2621)!important;color:#fff!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.3)!important}
 html body .ov.rkcr2 .cr2op.blue{border:1.5px solid #8fb6e3!important;background:#bcd7f5!important;color:#1b3c63!important;box-shadow:0 2px 0 rgba(0,0,0,.3)!important}
