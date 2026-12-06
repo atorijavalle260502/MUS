@@ -1469,7 +1469,7 @@ table.mt .mnl:active{filter:brightness(1.25)}
 <script src="supabase.js"></script>
 <script>
 const ASES=['img/as-oros.webp?v=3','img/as-copas.webp?v=3','img/as-espadas.webp?v=3','img/as-bastos.webp?v=3'];
-const HELP={senda:'Vence rivales. Gana amarracos. Asciende por 10 ligas.',medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',amistosa:'La partida no contará para las estadísticas ni para la Senda del Órdago.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.',jpRank:'Cuenta para tus ligas.',jpSala:'Con un código o una invitación.'};
+const HELP={senda:'Vence rivales. Gana amarracos. Asciende por 10 ligas.',medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.',jpSala:'Con un código o una invitación.'};
 const help=k=>'<span class="hq" role="button" tabindex="0" data-help="'+k+'" aria-label="Ayuda">?</span>';
 (function(){let pop=null;const close=()=>{if(pop){pop.remove();pop=null}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hq');
@@ -2030,7 +2030,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-52';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-54';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2385,7 +2385,7 @@ const rkAviso=r=>{const k=rkAvKey(r);return !!k&&rkAct(r).some(m=>m.user_id===S.
 const rkAvisos=()=>RK.rs.some(rkAviso);
 const rkVisto=r=>{const k=rkAvKey(r);if(k&&(S.rkv||{})[r.id]!==k){S.rkv=S.rkv||{};S.rkv[r.id]=k;save()}};
 /* Rankings de otros jugadores (para su perfil): se mezclan con los míos solo para poder consultarlos */
-let RKX={},RKBACK='rankings',RKD=null,EPAR={};
+let RKX={},RKBACK='rankings',RKD=null;
 function rkReaplica(){Object.values(RKX).forEach(x=>{
   (x.rs||[]).forEach(r=>{if(!RK.rs.some(y=>y.id===r.id))RK.rs.push(Object.assign({},r,{ext:1}))});
   (x.ms||[]).forEach(m=>{if(!RK.ms.some(y=>y.liga===m.liga&&y.user_id===m.user_id))RK.ms.push(m)});
@@ -2393,7 +2393,6 @@ function rkReaplica(){Object.values(RKX).forEach(x=>{
   (x.ps||[]).forEach(p=>{if(!RK.ps.some(y=>y.liga===p.liga&&y.pid===p.pid))RK.ps.push(p)});
   (x.ts||[]).forEach(t=>{if(!RK.ts.some(y=>y.liga===t.liga&&y.n===t.n))RK.ts.push(t)});
   Object.keys(x.elo||{}).forEach(k=>{if(RK.elo[k]===undefined)RK.elo[k]=x.elo[k]})})}
-async function rkEP(uid){try{const q=await sb.rpc('elo_parejas',{p_user:uid});if(!q.error&&q.data)EPAR[uid]=q.data}catch(e){}return EPAR[uid]||{}}
 async function rkDe(uid){try{const q=await sb.rpc('liga_de',{p_user:uid});if(q.error||!q.data)return[];RKX[uid]=q.data;rkReaplica();rkSimLoad();return q.data.ids||[]}catch(e){return[]}}
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
@@ -2407,11 +2406,13 @@ function rkInvitarDlg(r,after){
   d.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rpcSala('liga_invitar',{p_liga:r.id,p_user:b.dataset.u});await cargarRankings();d.remove();after()})}
 const rkPerm=ids=>{let s=null;(ids||SETUP_RK).forEach(id=>{const a=new Set(RK.ms.filter(m=>m.liga===id&&m.estado==='activo').map(m=>m.user_id===S.uid?meId():m.user_id));s=s?new Set([...s].filter(x=>a.has(x))):a});return s||new Set()};
 function rkPend(rec){if(!rec||rec.inc||(!rec.am&&(!rec.rk||!rec.rk.length)))return;
-  const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m)),g=t[rec.w],q=t[1-rec.w];
-  if(![...g,...q].every(isUuid))return;
+  const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m));
+  /* Regla única (E-53): cuenta toda partida con al menos un jugador con cuenta en cada equipo; los «Jugador 1-4» no puntúan. Las ligas siguen pidiendo los 4 con cuenta */
+  const g=t[rec.w].filter(isUuid),q=t[1-rec.w].filter(isUuid);
+  if(!g.length||!q.length||(!rec.am&&(g.length<2||q.length<2)))return;
   S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.am?[]:rec.rk,g,p:q,m:rec.am?null:rkMarcRec(rec)});save();rkSubir()}
 async function rkSubir(){if(AUTH!=='user'||!S.rkp||!S.rkp.length||rkSubiendo)return;rkSubiendo=true;
-  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(r&&r.ok===false&&r.motivo==='sin_temporada')toast('La partida no ha contado: la liga no tenía temporada en curso.',3600);else if(r&&r.omitidos&&r.omitidos.length)toast('La partida no ha contado en alguna liga sin temporada en curso.',3600);if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
+  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
     if(hubo){save();await cargarRankings();if(view==='rankings'||view==='ranking')go(view)}}finally{rkSubiendo=false}}
 async function rkElegir(cb){
   if(!RK.raw)await cargarRankings();
@@ -2530,7 +2531,7 @@ function rkManual(r){
       const x=await rpcSala('liga_registrar',{p_pid:'man-'+uid(),p_ligas:[r.id],p_gan:g,p_per:p});
       if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
-      toast(x&&x.omitidos&&x.omitidos.length?'La partida no ha contado: la liga no tenía temporada en curso.':'Partida añadida a la liga.',3000)})};
+      toast('Partida añadida a la liga.',3000)})};
   pinta()}
 
 function ranking(){
@@ -2956,8 +2957,8 @@ function profile(){
   const real=FAM.filter(m=>!m.soon),got=real.filter(m=>effLvl(f,p,m.id)>0).length;
   const mine=f.id===meId();if(mine)ensureClaims();const CL=mine?((S.claim||{})[f.id]||{}):null; // en mi perfil se muestra el nivel reclamado; el pendiente late
   const shown=m=>CL?Math.min(lvl(p,m.id),CL[m.id]||0):lvl(p,m.id),pendF=m=>CL&&!m.soon&&lvl(p,m.id)>(CL[m.id]||0);
-  const mates=matesOf(f.id,p,V.res).slice(0,8),bm=mejorDe(mates),epu=mine?S.uid:f.id,epv=id=>{const v=(EPAR[epu]||{})[id];return v===undefined?'—':rkF(v)};
-  const mtab=(a,rk)=>'<div class="mtw"><table class="mt"><thead><tr><th class="l">Pareja</th><th>PJ</th><th>V</th><th>D</th><th>%</th><th>ELO</th></tr></thead><tbody>'+a.map((r,n)=>'<tr><td class="l">'+(rk?'<span class="mrk">'+(n+1)+'</span>':'')+'<a class="mnl" role="button" tabindex="0" data-pid="'+esc(r.id)+'">'+esc(fname(r.id))+'</a></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td class="mpc">'+Math.round(100*r.w/r.g)+'%</td><td class="mpe" data-ep="'+esc(r.id)+'">'+epv(r.id)+'</td></tr>').join('')+'</tbody></table></div>';
+  const mates=matesOf(f.id,p,V.res).slice(0,8),bm=mejorDe(mates);
+  const mtab=(a,rk)=>'<div class="mtw"><table class="mt"><thead><tr><th class="l">Pareja</th><th>PJ</th><th>V</th><th>D</th><th>%</th></tr></thead><tbody>'+a.map((r,n)=>'<tr><td class="l">'+(rk?'<span class="mrk">'+(n+1)+'</span>':'')+'<a class="mnl" role="button" tabindex="0" data-pid="'+esc(r.id)+'">'+esc(fname(r.id))+'</a></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td class="mpc">'+Math.round(100*r.w/r.g)+'%</td></tr>').join('')+'</tbody></table></div>';
   app.innerHTML='<div class="top"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Amigos')+'</button><h2>'+(f.id===S.me?'Mi perfil':esc(f.name))+'</h2><span class="pmid" id="pmid" role="button" tabindex="0" aria-label="Mus ID">#'+musOf(f)+'</span></div>'
   +'<div class="card pcard"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,96)+'</button>'+(mine?'<button class="ghost" id="avc">Cambiar</button>':'')+'</div>'
   +'<div class="pid"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label>'+(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+(V.amigo||mine?'':solBtn(f.id))
@@ -2992,7 +2993,6 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
       f.name=v;pn.value=v;save();subirResumen()}}
   if(mine){$('#av').onclick=$('#avc').onclick=()=>pickAvatar(f,p);}
   {const mm=$('#mm');if(mm)mm.onclick=()=>go('medallas')}
-  if(AUTH==='user'&&isUuid(epu)&&mates.length)rkEP(epu).then(m=>{if(view!=='profile'||S.profile!==f.id)return;document.querySelectorAll('[data-ep]').forEach(td=>{const v=m[td.dataset.ep];td.textContent=v===undefined?'—':rkF(v)})});
   if(AUTH==='user'&&isUuid(mine?S.uid:f.id)){(async()=>{
     if(mine){if(!RK.raw)await cargarRankings();if(view==='profile')rkPerfilPinta(RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)).map(r=>r.id),true)}
     else{const ids=await rkDe(f.id);if(view==='profile'&&S.profile===f.id)rkPerfilPinta(ids,false)}})()}
@@ -3186,7 +3186,7 @@ function endGame(){
   let w=-1;for(let k=0;k<3;k++){if(a[k]!==b[k]){w=a[k]>b[k]?0:1;break}}
   if(w<0){dlg('Van empatados: todavía no hay ganador. Sigue jugando hasta que una pareja se adelante.',{cr:1});return}
   const inc=!g.inf;
-  dlg(inc||g.am||g.guest?'¿Terminar partida? No contará como victoria ni derrota.':'¿Terminar partida? Contará como victoria para la pareja que va por delante y como derrota para la otra.',{cancel:1,ok:'Terminar',cr:1},()=>finish(w,inc));
+  dlg('¿Terminar partida?',{cancel:1,ok:'Terminar',cr:1},()=>finish(w,inc));
 }
 function add(i,n,rec){
   const g=S.game,c=S.cfg;
@@ -3229,8 +3229,8 @@ function vsIntro(){
   const cn=typeof SL!=='undefined'&&!!SL&&miEq()!=null,bot=cn?miEq():0; /* conectado: mi equipo abajo, el rival arriba y todo derecho */
   const grp=i=>{const ids=g.p.slice(i*2,i*2+2);
     return '<div class="vb-half '+(cn?(i===bot?'b':'t'):(i?'t':'b'))+' k'+i+'"><div class="vb-in"><div class="vb-fit"><div class="vb-tw"><div class="vb-t"><div class="vb-tf"><span>'+esc(tname(i))+'</span></div></div></div><div class="vb-ps"><i class="vb-rod"></i>'+player(ids[0])+player(ids[1])+'</div></div></div></div>'};
-  if(g.am&&!g.guest)d.classList.add('am');if(g.guest)d.classList.add('inv');if(cn)d.classList.add('conn');
-  d.innerHTML=grp(1)+grp(0)+'<div class="vb-seam"></div><i class="vb-line l"></i><i class="vb-line r"></i><div class="vs-logo"><img src="'+VS_IMG[VS_LOGO]+'" alt="VS" draggable="false"></div>'+(g.guest?'':g.am?'<div class="vs-am">Partida amistosa · sin amarracos</div>':'');
+  if(g.guest)d.classList.add('inv');if(cn)d.classList.add('conn');
+  d.innerHTML=grp(1)+grp(0)+'<div class="vb-seam"></div><i class="vb-line l"></i><i class="vb-line r"></i><div class="vs-logo"><img src="'+VS_IMG[VS_LOGO]+'" alt="VS" draggable="false"></div>';
   document.body.appendChild(d);
   const fitNames=()=>{if(!g.guest)return;d.querySelectorAll('.vb-nm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.setProperty('font-size',fs+'px','important')}})};const fit=()=>{fitNames();fitBox(d,'.vb-in','.vb-fit',true)};fit();window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -3256,7 +3256,7 @@ function victory(rec,i,A,B){
     +((rec.am||rec.inv||rec.inc)?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const pn=r=>{const ids=rec.t[r],won=r===i;
-    return '<div class="mp vp'+(won?'':' def')+(r?' rot':'')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+(rec.inv?'':rec.am?'<div class="vu">Partida informal · cuenta para estadísticas y ELO, no para ligas</div>':'')+'</div></div>'};
+    return '<div class="mp vp'+(won?'':' def')+(r?' rot':'')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+'</div></div>'};
   d.innerHTML=pn(1)+'<div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>'+pn(0);
   document.body.appendChild(d);rain(d,34,true,i===1);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
@@ -3305,7 +3305,7 @@ function pieVersion(){
    · Estado del servidor = SL.srv ({j,v,g,seq}); lo que ves = SL.srv + tus toques aún sin confirmar (SL.pend). */
 let SL=null;                     // sala en vivo
 let INV=[],invT=0;               // invitaciones pendientes y su temporizador
-let SETUP_CONN=false,SETUP_SALA=null,SETUP_AM=0,SETUP_RK=[]; /* SETUP_AM=1: «Partida informal»: cuenta para estadísticas y ELO, pero no para ninguna liga */
+let SETUP_CONN=false,SETUP_SALA=null,SETUP_AM=0,SETUP_RK=[]; /* SETUP_AM=1: «Partida rápida»: cuenta para estadísticas y ELO, pero no para ninguna liga */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clon=o=>JSON.parse(JSON.stringify(o));
 const PARTE0=()=>({pts:0,jg:0,vc:0,pal:0,rs:0,pz:0,jt:0,fs:0,fo:0});
@@ -3559,7 +3559,7 @@ function avisoOk(ok){
 async function pedirOk(tipo){
   if(!esJug())return;
   if(tipo==='terminar'&&delante(vistaS())<0){dlg('Van empatados: todavía no hay ganador. Sigue jugando hasta que una pareja se adelante.',{cr:1});return}
-  const txt=tipo==='terminar'?(SL.cfg.inf||SL.cfg.am?'¿Terminar partida? No contará como victoria ni derrota.':'¿Terminar partida? Contará como victoria para la pareja que va por delante y como derrota para la otra (no cuenta si no se llega a las vacas).'):'¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.';
+  const txt=tipo==='terminar'?'¿Terminar partida?':'¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.';
   dlg(txt+' Hace falta el OK de los demás jugadores.',{cancel:1,ok:tipo==='terminar'?'Terminar':'Reiniciar',cr:1},async()=>{
     const r=await rpcSala('sala_pedir_ok',{p_sala:SL.id,p_tipo:tipo});if(!SL)return;
     if(!r.ok){toast(r.motivo==='pendiente'?'Ya hay una petición esperando el OK.':(MSG[r.motivo]||'No se ha podido pedir el OK.'));return}
@@ -3606,7 +3606,7 @@ function victoriaSala(rec,mi,A,B,sinTr,sinMed){
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const won=r===rec.w;
   d.innerHTML='<div class="mp vp'+(won?'':' def')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
-    +(rec.am?'<div class="vu">Partida informal · cuenta para estadísticas y ELO, no para ligas</div>':rec.inc?'<div class="vu">Partida terminada antes de tiempo · no cuenta como victoria ni derrota</div>':'')+'</div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div></div>';
+    +'</div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div></div>';
   document.body.appendChild(d);if(won)rain(d,34,true,false);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -3714,7 +3714,7 @@ IC_TROFEO='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-wid
 IC_PUERTA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="4" width="17" height="24" rx="1.5" fill="rgba(0,0,0,.35)"/><path d="M6 4l11 3.6v16.8L6 28z" fill="rgba(255,255,255,.2)"/><circle cx="14" cy="16" r="1.2" fill="currentColor" stroke="none"/><path d="M3 28.5h26"/></svg>';
 function jugarDlg(){
   const d=document.createElement('div');d.className='ov c sl-modo jp';
-  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida informal</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span>${help('jpRank')}</button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
+  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>d.remove();
   d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
