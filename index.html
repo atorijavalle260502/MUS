@@ -2030,7 +2030,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-54';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-55';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2405,11 +2405,11 @@ function rkInvitarDlg(r,after){
   d.querySelector('#cx').onclick=()=>d.remove();
   d.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rpcSala('liga_invitar',{p_liga:r.id,p_user:b.dataset.u});await cargarRankings();d.remove();after()})}
 const rkPerm=ids=>{let s=null;(ids||SETUP_RK).forEach(id=>{const a=new Set(RK.ms.filter(m=>m.liga===id&&m.estado==='activo').map(m=>m.user_id===S.uid?meId():m.user_id));s=s?new Set([...s].filter(x=>a.has(x))):a});return s||new Set()};
+/* Regla única (E-55): solo cuenta (ELO, estadísticas, medallas…) una partida con los 4 jugadores con cuenta; si no, solo se cuenta la partida y no se guarda nada */
+function cuatroCuentas(rec){if(!rec||!Array.isArray(rec.t)||rec.t.length!==2)return false;const m=x=>x===meId()?S.uid:x;return rec.t.every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>isUuid(m(x))))}
 function rkPend(rec){if(!rec||rec.inc||(!rec.am&&(!rec.rk||!rec.rk.length)))return;
-  const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m));
-  /* Regla única (E-53): cuenta toda partida con al menos un jugador con cuenta en cada equipo; los «Jugador 1-4» no puntúan. Las ligas siguen pidiendo los 4 con cuenta */
-  const g=t[rec.w].filter(isUuid),q=t[1-rec.w].filter(isUuid);
-  if(!g.length||!q.length||(!rec.am&&(g.length<2||q.length<2)))return;
+  const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m)),g=t[rec.w],q=t[1-rec.w];
+  if(![...g,...q].every(isUuid))return;
   S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.am?[]:rec.rk,g,p:q,m:rec.am?null:rkMarcRec(rec)});save();rkSubir()}
 async function rkSubir(){if(AUTH!=='user'||!S.rkp||!S.rkp.length||rkSubiendo)return;rkSubiendo=true;
   try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
@@ -3177,7 +3177,7 @@ function finish(i,inc){
   const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:g.guest?1:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
-  const A=progress();ensureClaims(A);if(!g.guest){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
+  const A=progress();ensureClaims(A);if(!g.guest&&cuatroCuentas(rec)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
   S.game=null;save();go('home');victory(rec,i,A,B);
 }
 /* Terminar partida: gana quien va por delante (vacas, luego juegos, luego puntos) */
@@ -3592,7 +3592,7 @@ function onFin(d){
   if(!SL||SL.fin||!d||!d.rec)return;SL.fin=true;
   const rec=d.rec,mi=miEq(),guest=AUTH==='guest',sinTr=guest||!d.guardada||!!rec.am||!!rec.inc,sinMed=guest||!d.guardada||!!rec.inc;
   let A=progress(),B=A;
-  if(AUTH==='user'&&d.guardada&&esJug()){
+  if(AUTH==='user'&&d.guardada&&esJug()&&cuatroCuentas(rec)){
     ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;S.hist.push(h);rkPend(h);B=progress();
     try{subirResumen()}catch(e){}cargarPub(idsJug(h).filter(isUuid)).then(()=>{try{save()}catch(e){}})}
   SL.cerrado=true;salaSoltar();S.game=null;save();
