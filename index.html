@@ -2029,7 +2029,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-57';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-58';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2437,10 +2437,10 @@ const rkMio=r=>{const L=rkPts(r),i=L.findIndex(x=>x.id===S.uid),m=L[i]||{pts:0,p
 let RKTAB='c';
 function rankings(){
   const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Ligas</h2></div><button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nueva liga</button>'
+  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Mis ligas</h2></div><button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nueva liga</button>'
   +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar las ligas. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +inv.map(m=>{const r=RK.rs.find(x=>x.id===m.liga)||{};return '<div class="card"><p style="margin:0 0 8px">Te han invitado a la liga <b>'+esc(r.nombre||'')+'</b></p><div class="row"><button class="ghost cr2" data-no="'+m.liga+'">Rechazar</button><button class="cr" data-si="'+m.liga+'">Aceptar</button></div></div>'}).join('')
-  +'<h3 class="rkh">Mis ligas</h3>'+(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>').join(''):'<p class="rkn">Todavía no estás en ninguna liga.</p>');
+  +(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>').join(''):'<p class="rkn">Todavía no estás en ninguna liga.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='rankings';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('liga_responder',{p_liga:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
@@ -5277,5 +5277,33 @@ html body #app#app.tabs.home .menu{margin-top:auto!important;margin-bottom:calc(
 })();
 </script>
 
+<style id="e58">
+/* E-58 · Cambios generales */
+/* 1. Menús emergentes: título de la franja verde siempre en blanco */
+html body .ov.c .mp .cr2h h2:not(.rol):not(.aerr):not(.sl-msg):not(#zz),
+html body .ov.c.rkcr2 .mp .cr2h h2:not(#zz),
+html body .ov.c .mp.pkr .pkr-bar b:not(.rol):not(#zz),
+html body .ov.c .mp.pkr .pkr-bar :is(h2,h3):not(#zz){color:#fff!important;text-shadow:none!important}
+/* 4. Barra inferior: sombra suave en la pantalla activa */
+html body #tabbar button{margin:0 3px;padding:6px 0!important;border-radius:18px;transition:background .15s,box-shadow .15s}
+html body #tabbar button.on{background:rgba(31,90,53,.13);box-shadow:inset 0 2px 5px rgba(31,58,44,.22)}
+/* Mis ligas: título arriba y centrado */
+html body #app#app.rks .top{justify-content:center}
+html body #app#app.rks .top h2{flex:1 1 auto;text-align:center}
+html body #app#app.rks.tabroot .top{position:relative;min-height:40px}
+html body #app#app.rks.tabroot .top h2{position:absolute;left:0;right:0;margin:0;text-align:center}
+html body .legal-bar b:not(#zz){color:#fff}
+/* 2. Dentro de una liga */
+html body #app#app.rks .rkst .card:not(#zz),html body #app#app.rks button.rkman:not(#zz):not(#zy):not(#zx){border:1.5px solid #c9a24e!important}
+html body #app#app.rks.rkfix:not(#zz){padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+html body #app#app.rks .rkfp{gap:8px}
+html body #app#app.rks .rkfp .rknm{font-size:18px}
+html body #app#app.rks .rkfp .rkn2{flex:1 1 0;min-width:0}
+html body #app#app.rks .rkfp .rol{white-space:nowrap;font-size:11.5px;padding:2px 7px}
+html body #app#app.rks .rkfp .rkel{padding:4px 8px;min-width:0}
+html body #app#app.rks .rkfp .rktp{min-width:40px}
+html body #app#app.rks .card .rkfp button.rked:not(#zz){width:32px!important;height:32px!important;background:#183327!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
+html body #app#app.rks .rkman .rkpl:not(#zz):not(#zy):not(#zx){border-color:#c9a24e!important}
+</style>
 </body>
 </html>
