@@ -26,8 +26,7 @@
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-640x1136.png">
 <!-- Precarga de lo que se ve en la portada (el abanico de ases y la tipografía de uso inmediato) para que aparezca sin parpadeos -->
-<link rel="preload" href="fonts/literata-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/literata-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/as-oros.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="img/as-copas.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="img/as-espadas.webp?v=3" as="image" type="image/webp">
@@ -5057,5 +5056,218 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  document.addEventListener('touchcancel',function(){terminar(true)},{passive:true});
 })();
 </script>
+<style id="look-flat">
+/* ===== TIPOGRAFÍA: DM Sans (licencia SIL OFL 1.1). Archivos en la carpeta fonts/ del repositorio ===== */
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans.woff2?v=1) format("woff2")}
+@font-face{font-family:"DM Sans";font-style:italic;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-italic.woff2?v=1) format("woff2")}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+/* Cifras del mismo ancho en marcadores, ELO y estadísticas (no «bailan» al cambiar) */
+.big,.sl-big,.pelo b,.ame b,.rkel b,.stt b,.hsum b,.rkpt b,.rkgs,.num,.cnt,.rkst b{font-variant-numeric:tabular-nums lining-nums}
+/* Títulos: algo más compactos, como en la maqueta */
+html body #app#app :is(h1,h2,.rktt,.rkh):not(#zz){letter-spacing:-.01em!important}
+html body #app#app.home .logo:not(#zz){letter-spacing:.06em!important}
+/* ===== LOOK FLAT (estilo maqueta) ===== */
+:root,:root[data-theme],html{--felt:#2f7a4e!important;--felt2:#2f7a4e!important;--gold:#e2b24a;--tp1:#2f7a4e;--tp2:#2f7a4e;--tp3:#2f7a4e;--rim:#e2b24a}
+html,html body,#boot{background:#2f7a4e!important}
+html::before,html::after{background:#2f7a4e!important}
+html body *:not(#zz):not(svg):not(svg *){font-family:"DM Sans",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;letter-spacing:normal}
+html body::after{display:none!important}
+html body #app#app{background:#2f7a4e!important;box-shadow:none!important}
+html body #app#app.profile,html body #app#app.senda{background:#2f7a4e!important;--felt:#2f7a4e;--felt2:#2f7a4e}
+html body #app#app .top h2,html body #app#app .rkh,html body #app#app .rktt{color:#fff!important;font-weight:800!important;text-shadow:none!important}
+html body #app#app .top h2{font-size:28px}
+html body #app#app .rkh{font-size:24px}
+html body #app#app.friends .top,html body #app#app.profile .top,html body #app#app.setup .top,html body #app#app.senda .top{background:#2f7a4e!important;border-bottom:0!important;box-shadow:none!important}
+html body #app#app:not(.game) .card:not(.team):not(#zz),html body .ov.c .mp:not(#zz),html body .ov.c.rkcr2 .mp:not(#zz){
+ --ink:#1f3a2c;--mute:#7c7766;--line:rgba(31,58,44,.14);--card:#f6efdc;
+ background:#f6efdc!important;color:#1f3a2c!important;border:0!important;border-radius:22px!important;
+ box-shadow:0 5px 0 rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.10)!important}
+html body #app#app:not(.game) .card:not(#zz)::before,html body #app#app:not(.game) .card:not(#zz)::after,html body .ov.c .mp:not(#zz)::before,html body .ov.c .mp:not(#zz)::after{display:none!important}
+html body #app#app:not(.game) .card:not(.team) :is(b,h2,h3,p,label,strong):not(.rol):not(.rkgs):not(.mpc):not(#zz),
+html body .ov.c .mp :is(b,h2,h3,p,label,strong):not(.rol):not(.aerr):not(.sl-msg):not(#zz){color:#1f3a2c!important;text-shadow:none!important}
+html body #app#app:not(.game) .card:not(.team) small:not(#zz),html body .ov.c .mp small:not(#zz){color:#7c7766!important;text-shadow:none!important}
+html body #app#app :is(.rkt b,.rkts,.rkp b,.rknm,.rkpt b,.rkst b,.rkcl b,.rkel b,.rktr b,.rkhr .rkb2 b,.rkhr .rkb2>span,.amnm,.stt b,.pk-n,.frn,.frg,.frmn,.cs-ttl,.mtr h2,.med span):not(#zz){color:#1f3a2c!important;text-shadow:none!important}
+html body #app#app .rkcl.rkph b:not(#zz){color:#1f3a2c!important}
+html body #app#app :is(.rkts,.rkp small,.rkpt small,.rkst small,.rkgf small,.rkhr .rkb2 small,.frid,.frms,.med small):not(#zz){color:#7c7766!important}
+html body #app#app .stt:not(#zz){background:#fff!important;border:0!important;box-shadow:0 3px 0 rgba(0,0,0,.08)!important;border-radius:18px}
+html body #app#app .stt small:not(#zz),html body #app#app.profile .stt small:not(#zz){color:#7c7766!important;font-size:11px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase;text-shadow:none!important}
+html body #app#app .stt b:not(#zz){font-size:26px!important;font-weight:800!important}
+html body #app#app .ame:not(#zz),html body #app#app .rkel:not(#zz){background:#f3e2a8;border-radius:999px;padding:4px 10px;display:inline-flex;flex-direction:row;align-items:center;gap:5px}
+html body #app#app .ame small:not(#zz),html body #app#app .rkel small:not(#zz){color:#7a5f1a!important;letter-spacing:.04em!important;font-size:11px!important;font-weight:800!important}
+html body #app#app .ame b:not(#zz),html body #app#app .rkel b:not(#zz){color:#7a5f1a!important;font-size:14px!important;font-weight:800!important;text-shadow:none!important}
+html body #app#app .ame b::before,html body .pelo b::before{display:none!important}
+html body .pelo:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;border:0!important;border-radius:22px!important;padding:12px 28px!important;box-shadow:0 5px 0 rgba(0,0,0,.12)!important}
+html body .pelo span:not(#zz){color:#6b5420!important;font-weight:800!important;letter-spacing:.14em!important;font-size:12px!important}
+html body .pelo b:not(#zz){color:#1f3a2c!important;text-shadow:none!important;font-size:44px!important;font-weight:800!important}
+html body #app#app :is(input:not([type=checkbox]):not([type=hidden]),textarea):not(#zz),html body .ov :is(input:not([type=checkbox]),textarea):not(#zz),html body button.csel:not(#zz){
+ background:#ece2c6!important;border:0!important;border-radius:16px!important;color:#1f3a2c!important;box-shadow:none!important;font-weight:600!important}
+html body #app#app :is(input,textarea)::placeholder{color:#8f8a78!important}
+html body #app#app .sbx:not(#zz){border:0!important;background:#f6efdc!important;border-radius:999px!important;box-shadow:none!important}
+html body #app#app .sbx input:not(#zz){background:transparent!important}
+html body #app#app .sbx .sbi:not(#zz){background:transparent!important;border:0!important;box-shadow:none!important;color:#7c7766!important}
+html body #app#app button.gold:not(#zz),html body #app#app.setup #ok:not(#zz),html body .ov.c .mp button.cr:not(#zz),html body .ov.rkcr2 .cr2ok:not(#zz),html body .ov.rkmn .mnw:not(:disabled):not(#zz){
+ background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;border:0!important;border-radius:18px!important;
+ box-shadow:0 5px 0 rgba(0,0,0,.14)!important;text-shadow:none!important;font-weight:800!important}
+html body #app#app button.gold::before,html body #app#app button.gold::after,html body #app#app.setup #ok::after{display:none!important}
+html body #app#app :is(.top button,.nav button,.menu button.ghost,.menu #rk,.menu #sd,.rkcr,.rkman,.rkb,.rqbtn):not(#zz){
+ background:#f6efdc!important;color:#1f3a2c!important;border:0!important;border-radius:18px!important;
+ box-shadow:0 5px 0 rgba(0,0,0,.14)!important;text-shadow:none!important;font-weight:800!important}
+html body #app#app .top button:not(#zz){border-radius:999px!important;padding:8px 16px!important;box-shadow:0 3px 0 rgba(0,0,0,.14)!important}
+html body #app#app :is(.menu .hico,.menu #rk .hico,.rkcr .rkpl,.rkman .rkpl,.rkb svg):not(#zz){color:#2f7a4e!important;border-color:#2f7a4e!important}
+html body #app#app.profile .top .pmid:not(#zz){background:#f3e2a8!important;color:#7a5f1a!important;border:0!important;border-radius:999px!important;padding:4px 12px!important}
+html body #app#app:not(.game) .card :is(button:not(.med):not(.slotb):not(.avb):not(.csel):not(.hq):not(.rked):not(.rkdt):not(.rkdel)):not(#zz),
+html body .ov.c .mp :is(button.ghost,button.cr2,.row>button:not(.cr)):not(#zz),html body #app#app #list .amc .amb:not(#zz),html body #app#app .card button.sgb:not(#zz){
+ background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
+html body #app#app:not(.game) .card button:active,html body .ov.c .mp button:active{transform:translateY(2px)!important;filter:brightness(1.1)!important}
+html body #app#app .card button.sgb.sent:not(#zz){background:#ece2c6!important;color:#7c7766!important}
+html body #app#app :is(#de,#rf,#rd):not(#zz),html body .ov.rkcr2 :is(.cr2ab,.cr2op.red):not(#zz){background:#c9463d!important;color:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
+html body #app#app :is(#lo,#bq,#bk):not(#zz){background:#f6efdc!important;color:#1f3a2c!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
+html body #app#app.friends .rqbtn:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important}
+html body #app#app.friends .rqbtn .rqc:not(#zz){background:#183327!important;color:#f6efdc!important;box-shadow:none!important}
+html body #app#app.rks .rktabs button:not(#zz){background:#f6efdc!important;color:#7c7766!important;border:0!important;box-shadow:0 3px 0 rgba(0,0,0,.12)!important;border-radius:16px!important}
+html body #app#app.rks .rktabs button span:not(#zz){color:#7c7766!important}
+html body #app#app.rks .rktabs button.on:not(#zz){background:#183327!important;color:#f6efdc!important}
+html body #app#app.rks .rktabs button.on span:not(#zz){color:#f1cf78!important}
+html body #app#app.rks .rkpill:not(#zz){background:rgba(0,0,0,.15)!important;border:0!important;color:#fff!important}
+html body #app#app.rks .rkch:not(#zz){background:#dcefd9!important;color:#1f5a35!important}
+html body #app#app.rks .rkf.me:not(#zz){background:#f3e2a8!important}
+html body #app#app.home .logo:not(#zz){background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:none!important;text-shadow:0 4px 0 rgba(0,0,0,.15)!important;font-weight:800!important;letter-spacing:.08em!important}
+html body #app#app.home .hsuits::before,html body #app#app.home .hsuits::after{background:linear-gradient(90deg,transparent,#f1cf78)!important}
+html body .ov.c:not(#zz){background:rgba(16,40,26,.55)}
+html body .ov.c .mp .mpi:not(#zz){background:transparent!important}
+html body .ov.c.rkcr2 .cr2h:not(#zz),html body .ov.c .mp.pkr .pkr-bar:not(#zz),.legal-bar{background:#2f7a4e!important;border-bottom:0!important;box-shadow:none!important}
+html body .ov.c.rkcr2 .cr2h h2:not(#zz),html body .ov.c .mp.pkr .pkr-bar b:not(#zz){color:#fff!important}
+html body .ov.rkcr2 :is(.cr2t b,.cr2f b,.cr2pp b,.cr2pn b,.cr2n,.cr2nt,.cr2st,.cr2t svg):not(#zz){color:#1f3a2c!important}
+html body .ov.rkcr2 :is(.cr2pp,.cr2f,.cr2pj,.cr2em,.cr2sy,.cr2dd,.cr2st):not(#zz){background:#ece2c6!important;border-color:transparent!important;color:#1f3a2c!important}
+html body .ov.rkcr2 .cr2c:not(#zz){background:#ece2c6!important;color:#1f3a2c!important;border:0!important}
+html body .ov.rkcr2 .cr2c.on:not(#zz){background:#183327!important;color:#f6efdc!important}
+html body .ov.rkcr2 .cr2inv:not(#zz){background:transparent!important;color:#1f3a2c!important;border:2px dashed rgba(31,58,44,.35)!important}
+html body .ov.c.sl-modo .mp button:not(#zz){background:#fff!important;color:#1f3a2c!important;border:0!important;border-radius:20px!important;box-shadow:0 4px 0 rgba(0,0,0,.1)!important;text-shadow:none!important}
+html body .ov.c.sl-modo .mp .slic:not(#zz){color:#fff!important;background:#2f7a4e;border-radius:14px;width:44px!important;height:44px!important;filter:none!important}
+html body .ov.c.sl-modo .mp .slic svg{width:26px!important;height:26px!important}
+html body .ov.c.sl-modo #m0:not(#zz){background:#183327!important;color:#f6efdc!important}
+.hq{border-color:#2f7a4e!important;color:#2f7a4e!important;background:#f3e2a8!important}
+</style>
+
+<style id="ux-mejoras">
+/* ===== MEJORAS DE USABILIDAD ===== */
+html body #app#app.tabs,html body #app#app.tabs.home.hc{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+#tabbar{position:fixed;bottom:0;left:0;right:0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(47,122,78,0),#2f7a4e 30%);z-index:50}
+#tabbar .tbw{display:flex;background:#f6efdc;border-radius:24px;padding:8px 6px;box-shadow:0 5px 0 rgba(0,0,0,.14),0 10px 20px rgba(0,0,0,.12)}
+#tabbar button{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;cursor:pointer;color:#8f8a78;font:700 12px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;position:relative;-webkit-tap-highlight-color:transparent}
+#tabbar button svg{width:22px;height:22px}
+#tabbar button.on{color:#1f5a35}
+#tabbar button.on::after{content:"";position:absolute;top:-2px;width:5px;height:5px;border-radius:50%;background:#e2b24a;display:none}
+#tabbar .tdot{position:absolute;top:0;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 2px #f6efdc}
+/* En pestañas raíz sobra el «‹ Inicio» y, en Inicio, los botones que ya están en la barra */
+#app.tabroot .top>#b{visibility:hidden;width:0;padding:0!important;margin:0;overflow:hidden}
+#app.tabs.home .menu #rk,#app.tabs.home .menu .nav{display:none!important}
+/* Inicio más compacto para dejar sitio a la barra */
+html body #app#app.tabs.home{padding-top:max(24px,calc(3.5*var(--vh)))!important}
+#app.tabs.home .logo{font-size:clamp(46px,calc(9*var(--vh)),90px)!important;margin-top:0!important}
+#app.tabs.home .fan{height:calc(min(22vw,calc(12*var(--vh)),100px)*1.52 + 24px)!important;margin-top:calc(1*var(--vh))!important}
+#app.tabs.home .fan .ac{width:min(22vw,calc(12*var(--vh)),100px)!important;margin-left:calc(min(22vw,calc(12*var(--vh)),100px)/-2)!important}
+#app.tabs.home .menu{justify-content:flex-end!important}
+/* Resumen en Inicio */
+.hsum{display:flex;gap:10px;flex:0 0 auto;margin-bottom:4px}
+.hsum>div{flex:1;background:#f6efdc;border-radius:20px;padding:10px 6px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.hsum>div.elo{background:linear-gradient(135deg,#f5dc8e,#e2b24a)}
+.hsum b{display:block;font:800 24px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;color:#1f3a2c}
+.hsum small{font:800 10.5px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7c7766}
+.hsum>div.elo small{color:#6b5420}
+/* Mus ID: que se vea que se puede copiar */
+#pmid::after{content:"Copiar";margin-left:8px;padding:2px 8px;border-radius:99px;background:#183327;color:#f6efdc;font-size:11px;font-weight:800}
+/* Estados vacíos */
+.uxe{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.uxe b{font-size:17px}
+.uxe button{all:unset;cursor:pointer;background:#183327;color:#f6efdc;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
+/* Guía de bienvenida */
+.uxt .mp{text-align:center;max-width:340px}
+.uxt .uxi{font-size:52px;line-height:1;margin:6px 0 2px}
+.uxt h3{margin:0;font-size:22px}
+.uxt p{margin:6px 0 4px;line-height:1.4}
+.uxt .uxd{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.uxt .uxd i{width:8px;height:8px;border-radius:50%;background:#d8cfb4}
+.uxt .uxd i.on{background:#2f7a4e;width:22px;border-radius:99px}
+</style>
+<script id="ux-mejoras-js">
+(function(){
+ try{
+ var ROOT={home:'home',rankings:'rankings',friends:'friends'};
+ var ICOH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>';
+ function esMio(){try{return view==='profile'&&(S.profile===S.me||S.profile===meId())}catch(e){return false}}
+ function tabDe(v){if(v==='home')return'home';if(v==='rankings'||v==='ranking'||v==='rkajustes')return'rankings';if(v==='friends')return'friends';if(v==='profile')return esMio()?'me':'friends';if(v==='medallas')return'me';return null}
+ function esRaiz(){return view==='home'||view==='rankings'||view==='friends'||(view==='profile'&&esMio()&&(typeof profPila==='undefined'||!profPila.length))}
+ function hay(f){try{return!!f()}catch(e){return false}}
+ function irPerfil(){ensureMe(function(){S.profile=S.me;profBack='home';profPila.length=0;go('profile')})}
+ function pintar(){
+  var app=document.getElementById('app');if(!app)return;
+  var t=tabDe(view),mostrar=AUTH&&t&&view!=='welcome';
+  app.classList.toggle('tabs',!!mostrar);app.classList.toggle('tabroot',!!mostrar&&esRaiz());
+  var bar=document.getElementById('tabbar');
+  if(!mostrar){if(bar)bar.remove();return}
+  var dots={home:hay(function(){return INV.length}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
+  var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['friends','Amigos',ICO_FR],['me','Perfil',ICO_ME]];
+  var html='<div class="tbw">'+it.map(function(x){var bloq=AUTH==='guest'&&(x[0]==='friends'||x[0]==='me');return'<button type="button" data-tab="'+x[0]+'" class="'+(x[0]===t?'on':'')+'"'+(bloq?' style="opacity:.45"':'')+' aria-label="'+x[1]+'"'+(x[0]===t?' aria-current="page"':'')+'>'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]?'<i class="tdot"></i>':'')+'</button>'}).join('')+'</div>';
+  if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
+  var rc=app.getBoundingClientRect();bar.style.left=rc.left+'px';bar.style.width=rc.width+'px';bar.style.right='auto';bar.style.display=document.querySelector('.ov')&&view==='game'?'none':''
+  if(bar.innerHTML!==html)bar.innerHTML=html;
+  bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
+   if(AUTH==='guest'&&(k==='friends'||k==='me')){dlg('Inicia sesión para tener amigos y perfil propio.',{},null);return}
+   if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends')go('friends');else irPerfil();app.scrollTop=0};
+  if(view==='home')resumen(app);
+  vacios(app);
+ }
+ function resumen(app){
+  if(app.querySelector('.hsum')||AUTH!=='user')return;
+  try{var p=(progress()[meId()])||{};var men=app.querySelector('.menu');if(!men)return;
+   var nl=(RK.rs||[]).filter(function(r){return rkAct(r).some(function(m){return m.user_id===S.uid})}).length;
+   var d=document.createElement('div');d.className='hsum';
+   d.innerHTML='<div class="elo"><b>'+rkElo(S.uid)+'</b><small>Tu ELO</small></div><div><b>'+(p.w||0)+'</b><small>Victorias</small></div><div><b>'+nl+'</b><small>'+(nl===1?'Liga':'Ligas')+'</small></div>';
+   d.children[0].style.cursor='pointer';d.children[0].onclick=irPerfil;d.children[2].style.cursor='pointer';d.children[2].onclick=function(){go('rankings')};
+   men.insertBefore(d,men.firstChild)}catch(e){}
+ }
+ function vacios(app){
+  app.querySelectorAll('#list .card>span').forEach(function(s){if(s.textContent==='Aún no hay amigos.'){var c=s.parentNode;c.innerHTML='<div class="uxe"><b>Aún no tienes amigos</b><span>Busca a tus compañeros de mus por su nombre o por su Mus ID y envíales una solicitud.</span><button type="button">Buscar jugadores</button></div>';c.querySelector('button').onclick=function(){var q=document.getElementById('sbq');if(q){q.focus();q.scrollIntoView({block:'center'})}}}});
+  if(view==='rankings'){var h=[].find.call(app.querySelectorAll('p,span,div'),function(e){return !e.children.length&&e.textContent.trim()==='Todavía no estás en ninguna liga.'});if(h&&!app.querySelector('.uxe')){var c=document.createElement('div');c.className='card';c.innerHTML='<div class="uxe"><b>Aún no estás en ninguna liga</b><span>Crea una con tus amigos (mínimo 4 jugadores) y llevad la clasificación y el ELO de cada temporada.</span><button type="button">Crear mi primera liga</button></div>';c.querySelector('button').onclick=function(){var b=document.getElementById('rn');if(b)b.click()};h.replaceWith(c)}}
+ }
+ /* Redibujar la barra tras cualquier cambio de pantalla */
+ var _draw=draw;draw=function(){var r=_draw.apply(this,arguments);pintar();return r};
+ var app=document.getElementById('app'),pend=false;window.addEventListener('resize',pintar);
+ new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;pintar()})}).observe(app,{childList:true});
+
+ /* Botón / gesto «atrás» del móvil */
+ try{history.replaceState({mus:'base'},'');history.pushState({mus:'app'},'')}catch(e){}
+ window.addEventListener('popstate',function(){
+  var volver=function(){try{history.pushState({mus:'app'},'')}catch(e){}};
+  var ovs=document.querySelectorAll('.ov');
+  if(ovs.length){var o=ovs[ovs.length-1];var x=o.querySelector('#dc,#cx,.cr2x,[aria-label="Cerrar"],[aria-label="Cancelar"]');if(x)x.click();else o.remove();volver();return}
+  if(!AUTH||view==='welcome'){history.back();return}
+  if(view==='game'){volver();dlg('¿Salir de la partida? Queda guardada y podrás continuarla desde Inicio.',{cancel:1,ok:'Salir'},function(){go('home')});return}
+  if(view==='home'){history.back();return} /* en Inicio, «atrás» sale de la app */
+  var b=document.querySelector('#app .top>#b, #app .rkb');
+  if(b&&!document.getElementById('app').classList.contains('tabroot'))b.click();else go('home');
+  volver();
+ });
+
+ /* Guía de bienvenida (solo la primera vez) */
+ var GUIA=[['🂡','Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
+  ['👥','Juega con tus amigos','En «Amigos» busca a tus compañeros por nombre o Mus ID. Verás vuestras estadísticas y quién es tu mejor pareja.'],
+  ['🏆','Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Cada partida mueve tu ELO y desbloquea medallas.']];
+ function guia(){
+  try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
+  if(document.querySelector('.uxt'))return;
+  var i=0,d=document.createElement('div');d.className='ov c uxt';document.body.appendChild(d);
+  var fin=function(){try{localStorage.setItem('mus_guia_v1','1')}catch(e){}d.remove()};
+  var r=function(){var g=GUIA[i];d.innerHTML='<div class="mp"><div class="uxi">'+g[0]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p><div class="uxd">'+GUIA.map(function(_,k){return'<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="row"><button class="ghost" id="dc">Saltar</button><button class="cr" id="ux1">'+(i<GUIA.length-1?'Siguiente':'¡A jugar!')+'</button></div></div>';
+   d.querySelector('#dc').onclick=fin;d.querySelector('#ux1').onclick=function(){if(i<GUIA.length-1){i++;r()}else fin()}};
+  r();
+ }
+ var _home=home;home=function(){var r=_home.apply(this,arguments);if(AUTH)setTimeout(guia,400);return r};
+ pintar();
+ }catch(e){console.warn('ux-mejoras',e)}
+})();
+</script>
+
 </body>
 </html>
