@@ -1468,7 +1468,7 @@ table.mt .mnl:active{filter:brightness(1.25)}
 <script src="supabase.js"></script>
 <script>
 const ASES=['img/as-oros.webp?v=3','img/as-copas.webp?v=3','img/as-espadas.webp?v=3','img/as-bastos.webp?v=3'];
-const HELP={senda:'Vence rivales. Gana amarracos. Asciende por 10 ligas.',medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.',jpSala:'Con un código o una invitación.'};
+const HELP={medallas:'Premios por tus logros. Suben de nivel según avanzas.',especiales:'Medallas ocultas que se logran con hazañas concretas.',infinita:'Jugad hasta que os canseis.',modoLocal:'Ambos equipos cuentan en ese dispositivo.',modoConectado:'Cada jugador cuenta en su móvil.',jpSala:'Con un código o una invitación.'};
 const help=k=>'<span class="hq" role="button" tabindex="0" data-help="'+k+'" aria-label="Ayuda">?</span>';
 (function(){let pop=null;const close=()=>{if(pop){pop.remove();pop=null}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hq');
@@ -2029,7 +2029,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-55';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-56';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -5183,7 +5183,8 @@ html body #app#app.tabs.home{padding-top:max(24px,calc(3.5*var(--vh)))!important
 .uxe button{all:unset;cursor:pointer;background:#183327;color:#f6efdc;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
 /* Guía de bienvenida */
 .uxt .mp{text-align:center;max-width:340px}
-.uxt .uxi{font-size:52px;line-height:1;margin:6px 0 2px}
+.uxt .uxi{width:84px;height:84px;margin:6px auto 10px;border-radius:24px;background:#dcefd9;color:#2f7a4e;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.uxt .uxi svg{width:46px;height:46px}
 .uxt h3{margin:0;font-size:22px}
 .uxt p{margin:6px 0 4px;line-height:1.4}
 .uxt .uxd{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
@@ -5251,9 +5252,9 @@ html body #app#app.tabs.home{padding-top:max(24px,calc(3.5*var(--vh)))!important
  });
 
  /* Guía de bienvenida (solo la primera vez) */
- var GUIA=[['🂡','Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
-  ['👥','Juega con tus amigos','En «Amigos» busca a tus compañeros por nombre o Mus ID. Verás vuestras estadísticas y quién es tu mejor pareja.'],
-  ['🏆','Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Cada partida mueve tu ELO y desbloquea medallas.']];
+ var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
+  [ICO_FR,'Juega con tus amigos','En «Amigos» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
+  [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO y desbloquean medallas.']];
  function guia(){
   try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
   if(document.querySelector('.uxt'))return;
