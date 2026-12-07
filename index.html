@@ -2029,7 +2029,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-56';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-57';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2283,7 +2283,7 @@ function sdProg(){
 }
 const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.500 2.500 0 0 0 2.600 3.600M17 6h2.500a2.500 2.500 0 0 1-2.600 3.600M12 14v3.500M8.500 20h7M10 17.500h4"/></svg>';
 function home(){
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()+'<div class="menu">'+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold'+(INV.length?' late':'')+'" style="width:100%" id="go">Jugar partida'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>')
+  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu">'+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold'+(INV.length?' late':'')+'" style="width:100%" id="go">Jugar partida'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>')
   +'<button class="ghost'+(rkInv().length||rkAvisos()?' late':'')+'" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Ligas</span>'+(rkInv().length||rkAvisos()?'<span class="mbadge" aria-label="Novedades en ligas"></span>':'')+'</button>'
   +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Amigos'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+mpBadge()+'</button></div></div>';
   if($('#go'))$('#go').onclick=jugarDlg;
@@ -5190,6 +5190,13 @@ html body #app#app.tabs.home{padding-top:max(24px,calc(3.5*var(--vh)))!important
 .uxt .uxd{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
 .uxt .uxd i{width:8px;height:8px;border-radius:50%;background:#d8cfb4}
 .uxt .uxd i.on{background:#2f7a4e;width:22px;border-radius:99px}
+
+/* E-57 · Portada nueva: sin cartas, MUS y palos grandes, bloque más bajo */
+#app.home .fan{display:none!important}
+html body #app#app.tabs.home .logo{font-size:min(36vw,138px)!important;letter-spacing:.12em!important;padding-left:.12em!important;line-height:.9!important;margin-top:calc(8*var(--vh))!important}
+html body #app#app.tabs.home .hsuits{margin-top:calc(2.6*var(--vh))!important;width:96%!important;gap:8px!important}
+html body #app#app.tabs.home .hsuits svg{width:min(15.5vw,62px)!important;height:min(15.5vw,62px)!important;transform:none!important}
+html body #app#app.tabs.home .menu{margin-top:auto!important;margin-bottom:calc(11*var(--vh))!important}
 </style>
 <script id="ux-mejoras-js">
 (function(){
