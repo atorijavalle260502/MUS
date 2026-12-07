@@ -1,0 +1,9 @@
+DM Sans
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+Esta tipografía se distribuye con la licencia SIL Open Font License, versión 1.1.
+Texto completo de la licencia: https://scripts.sil.org/OFL
+
+Archivos incluidos en esta carpeta:
+  - dm-sans.woff2         (normal, pesos 100 a 1000, alfabeto latino: incluye ñ, tildes, ¿ ¡ « » €)
+  - dm-sans-italic.woff2  (cursiva, pesos 100 a 1000, alfabeto latino)
