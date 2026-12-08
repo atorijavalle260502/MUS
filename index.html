@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-67';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-68';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -5468,6 +5468,15 @@ html body #app#app.home.wel .wnote{order:11!important;margin:0 auto!important;ma
 html body #app#app.home.wel .wnote a{white-space:nowrap}
 html body #app#app.home.wel .wnote{text-wrap:balance}
 html body #app#app.home.wel .hsuits svg{width:min(15.5vw,62px)!important;height:min(15.5vw,62px)!important;transform:none!important}
+</style>
+<style id="e67op">
+/* Opción B */
+html body #app#app.home.wel .logo{margin-top:calc(15*var(--vh))!important}
+html body #app#app.home.wel .menu{margin-top:calc(6*var(--vh))!important}
+html body #app#app.home.wel .menu button.gold{padding:21px 14px!important;font-size:22px!important}
+html body #app#app.home.wel .menu button.ghost{padding:17px 14px!important;font-size:17px!important}
+html body #app#app.home.wel .hsuits{margin:calc(9*var(--vh)) auto 0!important}
+html body #app#app.home.wel .wnote{margin:auto auto 0!important}
 </style>
 </body>
 </html>
