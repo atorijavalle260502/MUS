@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-61';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-62';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2735,7 +2735,7 @@ function equipoDlg(fid){
     busy(true);const r=await rpcSala('equipo_guardar',{p_con:fid,p_nombre:v});busy(false);
     if(!r||!r.ok){msg(r&&r.motivo==='nombre'?'Ese nombre no está permitido. Elige otro.':r&&r.motivo==='amistad'?'Solo puedes ponerle nombre a una pareja con un amigo.':(MSG[r&&r.motivo]||MSG.error));return}
     S.eqp=S.eqp||{};if(v)S.eqp[k]=v;else delete S.eqp[k];save();d.remove()}}
-window.fitFx=l=>{const f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');if(el.scrollWidth<=el.clientWidth+0.5)return;const b=parseFloat(getComputedStyle(el).fontSize);let fs=Math.max(9,Math.floor(b*el.clientWidth/el.scrollWidth*2)/2);el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>9){fs-=.5;el.style.fontSize=fs+'px'}});f();requestAnimationFrame(f);setTimeout(f,350);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);if(!window._fitRz){window._fitRz=1;addEventListener('resize',()=>{const x=document.querySelector('#list');if(x&&x.querySelector('.amnm'))window.fitFx(x)})}};
+window.fitFx=l=>{const tw=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width},f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');const bw=()=>el.getBoundingClientRect().width-2;if(tw(el)<=bw())return;const b=parseFloat(getComputedStyle(el).fontSize);let fs=Math.max(9,Math.floor(b*bw()/tw(el)*2)/2);el.style.fontSize=fs+'px';while(tw(el)>bw()&&fs>9){fs-=.5;el.style.fontSize=fs+'px'}});f();requestAnimationFrame(f);setTimeout(f,350);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);if(!window._fitRz){window._fitRz=1;addEventListener('resize',()=>{const x=document.querySelector('#list');if(x&&x.querySelector('.amnm'))window.fitFx(x)})}};
 var AM_OPEN=null;
 const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',AM_IC_EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.7 3.5 5.6"/></svg>';
 function friends(){
@@ -5386,7 +5386,7 @@ html body #app#app #list .card.amc:not(#zz){padding:10px!important;border-radius
 html body #app#app #list .amc .amx{display:flex;align-items:center;gap:12px;margin-top:0;min-height:52px}
 html body #app#app #list .amc .ama{flex:0 0 52px;width:52px;height:52px;position:relative}
 html body #app#app #list .amc .ama .av{position:absolute;margin:0;left:calc(var(--s)*.1 + .2px);top:calc(26px - var(--s)*.55)}
-html body #app#app #list .amc .amn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1 1 auto}
+html body #app#app #list .amc .amn{display:flex;flex-direction:column;align-items:stretch;gap:1px;min-width:0;flex:1 1 auto}
 html body #app#app #list .amc .amnm{display:block;max-width:100%;font-size:22px;font-weight:700;line-height:1.15}
 html body #app#app #list .amc .frid{font:700 13px "DM Sans",sans-serif;letter-spacing:.2px}
 html body #app#app #list .amc .ame:not(#zz){background:none!important;padding:0!important;gap:8px;flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center}
