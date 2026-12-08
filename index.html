@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-62';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-63';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -5412,6 +5412,10 @@ html body .vsr{margin:10px 0}html body .vsr:last-of-type{margin-bottom:6px}
 html body .ov .mp:has(.vsr){padding-bottom:20px}
 html body .vsl u{width:11px;height:11px;margin-right:7px}
 html body .vsl u.vsw{background:#3b7fe6}html body .vsl u.vsd{background:#e5594f}
+/* E-63 · Entrada animada: sin destello de los botones y sin salto lateral de MUS */
+html.ent:not(.etr) #app .logo,html.ent:not(.etr) #app .hsuits,html.ent:not(.etr) #app .hsum>div,html.ent:not(.etr) #app .menu>button,html.ent:not(.etr) #tabbar{transition:none!important}
+html.ent #app .menu>button{animation:none!important}
+html body #app#app.tabs.home .logo{margin-left:-22px!important;margin-right:-22px!important}
 </style>
 </body>
 </html>
