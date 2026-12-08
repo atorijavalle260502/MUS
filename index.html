@@ -2735,7 +2735,7 @@ function equipoDlg(fid){
     busy(true);const r=await rpcSala('equipo_guardar',{p_con:fid,p_nombre:v});busy(false);
     if(!r||!r.ok){msg(r&&r.motivo==='nombre'?'Ese nombre no está permitido. Elige otro.':r&&r.motivo==='amistad'?'Solo puedes ponerle nombre a una pareja con un amigo.':(MSG[r&&r.motivo]||MSG.error));return}
     S.eqp=S.eqp||{};if(v)S.eqp[k]=v;else delete S.eqp[k];save();d.remove()}}
-window.fitFx=l=>{const f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>14){fs-=.5;el.style.fontSize=fs+'px'}});f();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)};
+window.fitFx=l=>{const f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}});f();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)};
 var AM_OPEN=null;
 const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',AM_IC_EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.7 3.5 5.6"/></svg>';
 function friends(){
@@ -5383,7 +5383,7 @@ html body #app#app.friends:not(.rks)>.top h2{flex:0 0 auto;margin:0;font-size:34
 html body #app#app.friends:not(.rks)>.top .sbx{flex:1 1 0;max-width:none;margin-left:0;--sbh:44px;height:44px;border-radius:22px!important}
 html body #app#app.friends:not(.rks)>.top .sbx input#sbq:not(#zz):not(#zz){background:transparent!important;height:44px;padding:0 6px 0 18px;font-size:17px;font-weight:500!important}
 html body #app#app #list .card.amc:not(#zz){padding:10px!important;border-radius:24px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:0}
-html body #app#app #list .amc .amx{display:flex;align-items:center;gap:14px;margin-top:0;min-height:52px}
+html body #app#app #list .amc .amx{display:flex;align-items:center;gap:12px;margin-top:0;min-height:52px}
 html body #app#app #list .amc .ama{flex:0 0 52px;width:52px;height:52px;position:relative}
 html body #app#app #list .amc .ama .av{position:absolute;margin:0;left:calc(var(--s)*.1 + .2px);top:calc(26px - var(--s)*.55)}
 html body #app#app #list .amc .amn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1 1 auto}
@@ -5391,7 +5391,7 @@ html body #app#app #list .amc .amnm{display:block;max-width:100%;font-size:22px;
 html body #app#app #list .amc .frid{font:700 13px "DM Sans",sans-serif;letter-spacing:.2px}
 html body #app#app #list .amc .ame:not(#zz){background:none!important;padding:0!important;gap:8px;flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center}
 html body #app#app #list .amc .ame small:not(#zz){font:800 11px "DM Sans",sans-serif!important;letter-spacing:.5px!important;color:#7c7766!important}
-html body #app#app #list .amc .ame b:not(#zz){display:flex;align-items:center;justify-content:center;width:96px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;box-shadow:0 4px 0 rgba(0,0,0,.12);color:#1f3a2c!important;font:800 36px/1 "DM Sans",sans-serif!important}
+html body #app#app #list .amc .ame b:not(#zz){display:flex;align-items:center;justify-content:center;width:90px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;box-shadow:0 4px 0 rgba(0,0,0,.12);color:#1f3a2c!important;font:800 36px/1 "DM Sans",sans-serif!important}
 html body #app#app #list .amc .amd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
 html body #app#app #list .amc.open .amd{grid-template-rows:1fr}
 html body #app#app #list .amc .amdi{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .3s}
@@ -5399,6 +5399,19 @@ html body #app#app #list .amc.open .amdi{visibility:visible;transition-delay:0s}
 html body #app#app #list .amc .amdb{display:flex;gap:8px;padding-top:11px}
 html body #app#app #list .amc .amb:not(#zz):not(#zz){flex:1 1 0;min-width:0;height:44px;padding:0 6px!important;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font:700 16px/1 "DM Sans",sans-serif!important;border-radius:22px!important;background:#1a3325!important;color:#fff!important;box-shadow:none!important}
 html body #app#app #list .amc .amb svg{width:20px;height:20px;flex:0 0 auto}
+/* E-60 · Estadísticas con amigo: barras planas con relieve */
+html body .vsbar{height:40px;padding:0;gap:4px;overflow:visible;background:none;box-shadow:none;margin-bottom:5px}
+html body .vsbar.vse{background:rgba(31,58,44,.1);border-radius:20px;box-shadow:none}
+html body .vsbar i{font-size:17px;text-shadow:none;border-radius:20px 6px 6px 20px}
+html body .vsbar i:last-child{border-radius:6px 20px 20px 6px}
+html body .vsbar i:only-child{border-radius:20px}
+html body .vsbar i.vsw{background:#3b7fe6;box-shadow:0 4px 0 #2a5db3}
+html body .vsbar i.vsd{background:#e5594f;box-shadow:0 4px 0 #b43c34}
+html body .vsl{margin-top:10px;font-size:15px}
+html body .vsr{margin:10px 0}html body .vsr:last-of-type{margin-bottom:6px}
+html body .ov .mp:has(.vsr){padding-bottom:20px}
+html body .vsl u{width:11px;height:11px;margin-right:7px}
+html body .vsl u.vsw{background:#3b7fe6}html body .vsl u.vsd{background:#e5594f}
 </style>
 </body>
 </html>
