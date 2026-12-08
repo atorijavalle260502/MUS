@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-64';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-65';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -3809,7 +3809,7 @@ ensureClaims(progress());pruebaReclamo();
 draw();
 {const h=location.hash.slice(1);if(h&&!/access_token=|refresh_token=|error=|error_code=|type=(signup|recovery|magiclink|invite|email_change)/.test(h))PEND=h} // el enlace compartido se importa al iniciar sesión
 avisoEnlace();
-entrarUsuario() // sesión recordada en este dispositivo: entra directamente, sin pedir los datos
+entrarUsuario().then(function(){window.__entDone=1;if(window.__entW)window.__entW()}) // sesión recordada en este dispositivo: entra directamente, sin pedir los datos
 {const d1=draw;draw=function(){d1();wakeSync()}}
 </script>
 <script>
@@ -5337,14 +5337,12 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
 <script id="e59-js">
 (function(){
  try{
- var R=document.documentElement,A=document.getElementById('app'),KEY='musEntVista';
+ var R=document.documentElement,A=document.getElementById('app'),HASH0=location.hash;
  var st={on:0,done:0,p:0,dl:0,dp:0,K:260,y0:null,pid:null,rdy:0,mv:0,closing:0,auto:0},cap,hint,ST=[0,.08,.16,.25],timers=[],raf=0;
  var cl=function(v){return Math.max(0,Math.min(1,v))};
- var vista=function(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}};
- var marcar=function(){try{localStorage.setItem(KEY,'1')}catch(e){}};
  var tm=function(f,ms){var t=setTimeout(f,ms);timers.push(t);return t};
  function parts(){var h=A.querySelector('.hsum'),m=A.querySelector('.menu');
-  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>button'):[])),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
+  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>button,:scope>p'):[])),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
  function apply(p){var o=parts(),H=innerHeight;st.p=p;
   if(o.logo)o.logo.style.transform='translateY('+st.dl*(1-p)+'px)';
   if(o.su)o.su.style.transform='translateY('+st.dp*(1-p)+'px)';
@@ -5364,15 +5362,14 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
  /* Cierra con la animación (una sola vez; después ignora cualquier toque) */
  function close(){if(st.closing||st.done)return;st.closing=1;st.y0=null;st.pid=null;
   if(raf){cancelAnimationFrame(raf);raf=0}
-  if(!st.auto)marcar();
   R.classList.add('etr');apply(1);tm(finish,520);tm(finish,1500)}
  /* Entrada automática (de la segunda vez en adelante): los palos bajan solos */
- function auto(){var t0=null,D=950,from=st.p;
+ function auto(){var t0=null,D=1350,from=st.p;
   var step=function(ts){if(st.done||st.closing)return;if(t0===null)t0=ts;
    var u=cl((ts-t0)/D),e=1-Math.pow(1-u,3);apply(from+(1-from)*e);
    if(u<1)raf=requestAnimationFrame(step);else{raf=0;st.closing=1;tm(finish,80)}};
   raf=requestAnimationFrame(step)}
- function start(){if(st.on||st.done)return;st.on=1;st.auto=vista()?1:0;R.classList.add('ent');
+ function start(modo){if(st.on||st.done)return;st.on=1;st.auto=modo==='welcome'?0:1;R.classList.add('ent');
   cap=document.createElement('div');cap.id='entcap';
   document.body.appendChild(cap);
   /* Quita gestos raros (zoom con dos dedos, menú al mantener) mientras dura la entrada */
@@ -5386,7 +5383,7 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
     var w0=Date.now(),esp=function(){if(st.done||st.closing)return;var b=document.getElementById('boot');
      if(!b||b.classList.contains('off')||Date.now()-w0>4500)tm(auto,350);else tm(esp,60)};esp()},250);
   }else{
-   hint=document.createElement('div');hint.id='enthint';hint.innerHTML='Desliza hacia abajo<svg viewBox="0 0 30 18" fill="none" stroke="#f0cd6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l12 12L27 3"/></svg>';
+   hint=document.createElement('div');hint.id='enthint';hint.innerHTML='Desliza hacia abajo para empezar<svg viewBox="0 0 30 18" fill="none" stroke="#f0cd6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l12 12L27 3"/></svg>';
    document.body.appendChild(hint);
    /* Solo se atiende a UN dedo; los demás se ignoran del todo */
    cap.addEventListener('pointerdown',function(e){if(!st.rdy||st.closing||st.y0!==null)return;
@@ -5402,7 +5399,12 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
   new MutationObserver(function(){if(st.on&&!st.done&&!st.closing&&st.y0===null&&st.rdy!==undefined)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing&&st.y0===null)remeasure()})}).observe(A,{childList:true,subtree:true});
   /* Red de seguridad: si algo se queda atascado, a los 25 s se abre solo */
   tm(function(){if(!st.done){st.auto=1;close()}},25000)}
- var _em=enterMode;enterMode=function(m){var r=_em.apply(this,arguments);if(m==='user'&&!window.__entNo)start();return r};
+ var _em=enterMode;enterMode=function(m){var r=_em.apply(this,arguments);if(m==='user'&&!window.__entNo)start('user');return r};
+ /* Sin sesión: antes de «Iniciar sesión / Crear perfil» sale la pantalla de deslizar */
+ var sinTok=/access_token=|refresh_token=|error=|error_code=|type=(signup|recovery|magiclink|invite|email_change)/.test(HASH0);
+ window.__entW=function(){if(!AUTH&&!window.__entNo&&!sinTok&&!st.on&&!st.done&&view==='welcome')start('welcome')};
+ if(window.__entDone)window.__entW();
+ var _w=welcome;welcome=function(){var r=_w.apply(this,arguments);if(st.on&&!st.done&&!st.closing&&st.y0===null)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing)remeasure()});return r};
  var _ad=authDlg;authDlg=function(){window.__entNo=1;return _ad.apply(this,arguments)};
  var _h=home;home=function(){var r=_h.apply(this,arguments);if(st.on&&!st.done&&!st.closing&&st.y0===null)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing)remeasure()});return r};
  }catch(e){console.warn('e59',e)}
