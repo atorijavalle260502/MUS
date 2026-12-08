@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-59';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-60';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2736,6 +2736,8 @@ function equipoDlg(fid){
     if(!r||!r.ok){msg(r&&r.motivo==='nombre'?'Ese nombre no está permitido. Elige otro.':r&&r.motivo==='amistad'?'Solo puedes ponerle nombre a una pareja con un amigo.':(MSG[r&&r.motivo]||MSG.error));return}
     S.eqp=S.eqp||{};if(v)S.eqp[k]=v;else delete S.eqp[k];save();d.remove()}}
 window.fitFx=l=>{const f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>14){fs-=.5;el.style.fontSize=fs+'px'}});f();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)};
+var AM_OPEN=null;
+const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',AM_IC_EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.7 3.5 5.6"/></svg>';
 function friends(){
   if((S.avisoAm||[]).length){app.innerHTML='';avisoAmigos(friends);return}
   const P=progress(),mid=meId();
@@ -2743,11 +2745,12 @@ function friends(){
   +'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Buscar jugadores..." enterkeyhint="search" aria-label="Buscar jugadores"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form></div>'
   +reqBtnHTML()+'<div id="list"></div>';
   const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc"><div class="amt"><button type="button" class="amb" data-st="${f.id}">Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">Equipo</button></div><div class="amx" data-p="${f.id}"><span class="ama">${avatarHTML(V.f,p,62)}</span><span class="amn"><span class="aml"><b class="amnm">${esc(f.name)}</b><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></span><span class="frid" data-mid="${f.id}" role="button" tabindex="0">#${musOf(f)}</span></span></div></div>`}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>';if(window.fitFx)fitFx(l)};
+  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>';if(window.fitFx)fitFx(l)};
   rd('');
   l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
-    const mi=ev.target.closest('[data-mid]');if(mi){ev.stopPropagation();musCopy(S.friends.find(x=>x.id===mi.dataset.mid)||usersAll().find(x=>x.id===mi.dataset.mid),mi);return}const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){profBack='friends';abrirPerfil(pr.dataset.p)}};
+    const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){profBack='friends';abrirPerfil(pr.dataset.p);return}
+    const cd=ev.target.closest('.amc');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
   const go2=async()=>{const q=$('#sbq').value;await buscarMusId(q);rd(q)};
   $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
   $('#sbg').onclick=go2;
@@ -5221,10 +5224,16 @@ html body #app#app.tabs.home .menu{margin-top:auto!important;margin-bottom:calc(
   if(!mostrar){if(bar)bar.remove();return}
   var dots={home:hay(function(){return INV.length}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
   var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['friends','Amigos',ICO_FR],['me','Perfil',ICO_ME]];
-  var html='<div class="tbw">'+it.map(function(x){var bloq=AUTH==='guest'&&(x[0]==='friends'||x[0]==='me');return'<button type="button" data-tab="'+x[0]+'" class="'+(x[0]===t?'on':'')+'"'+(bloq?' style="opacity:.45"':'')+' aria-label="'+x[1]+'"'+(x[0]===t?' aria-current="page"':'')+'>'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]?'<i class="tdot"></i>':'')+'</button>'}).join('')+'</div>';
+  var btns=it.map(function(x){var bloq=AUTH==='guest'&&(x[0]==='friends'||x[0]==='me');return'<button type="button" data-tab="'+x[0]+'"'+(bloq?' style="opacity:.45"':'')+' aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]?'<i class="tdot"></i>':'')+'</button>'}).join('');
   if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
   var rc=app.getBoundingClientRect();bar.style.left=rc.left+'px';bar.style.width=rc.width+'px';bar.style.right='auto';bar.style.display=document.querySelector('.ov')&&view==='game'?'none':''
-  if(bar.innerHTML!==html)bar.innerHTML=html;
+  var w=bar.querySelector('.tbw');
+  if(!w){bar.innerHTML='<div class="tbw"><i class="tbi" aria-hidden="true"></i></div>';w=bar.querySelector('.tbw');bar._sig=''}
+  if(bar._sig!==btns){bar._sig=btns;[].slice.call(w.querySelectorAll('button')).forEach(function(x){x.remove()});w.insertAdjacentHTML('beforeend',btns)}
+  var ab=null;[].forEach.call(w.querySelectorAll('button'),function(x){var on=x.dataset.tab===t;x.classList.toggle('on',on);if(on){x.setAttribute('aria-current','page');ab=x}else x.removeAttribute('aria-current')});
+  /* La sombra de la pestaña activa se desliza hasta la nueva pestaña (un solo elemento que cambia de sitio) */
+  var ind=w.querySelector('.tbi');
+  if(ind&&ab&&ab.offsetWidth){var nuevo=!ind._p;if(nuevo)ind.style.transition='none';ind.style.width=ab.offsetWidth+'px';ind.style.height=ab.offsetHeight+'px';ind.style.top=ab.offsetTop+'px';ind.style.transform='translateX('+ab.offsetLeft+'px)';ind._p=1;if(nuevo){void ind.offsetWidth;requestAnimationFrame(function(){ind.style.transition=''})}}
   bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
    if(AUTH==='guest'&&(k==='friends'||k==='me')){dlg('Inicia sesión para tener amigos y perfil propio.',{},null);return}
    if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends')go('friends');else irPerfil();app.scrollTop=0};
@@ -5361,5 +5370,35 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
  }catch(e){console.warn('e59',e)}
 })();
 </script>
+<style id="e60-amigos-barra">
+/* E-60 · Barra inferior: la sombra de la pestaña activa se desliza */
+html body #tabbar .tbw{position:relative}
+html body #tabbar .tbi{position:absolute;left:0;top:0;width:0;height:0;border-radius:18px;background:rgba(31,90,53,.13);box-shadow:inset 0 2px 5px rgba(31,58,44,.22);z-index:0;pointer-events:none;transition:transform .34s cubic-bezier(.4,0,.2,1),width .34s cubic-bezier(.4,0,.2,1)}
+html body #tabbar button{position:relative;z-index:1;transition:color .25s!important}
+html body #tabbar button.on{background:none!important;box-shadow:none!important}
+/* E-60 · Amigos: tarjetas que se despliegan */
+html body #app#app.friends:not(.rks)>.top>#b{display:none!important}
+html body #app#app.friends:not(.rks)>.top{gap:12px}
+html body #app#app.friends:not(.rks)>.top h2{flex:0 0 auto;margin:0;font-size:34px;font-weight:700;letter-spacing:-.3px;color:#fff}
+html body #app#app.friends:not(.rks)>.top .sbx{flex:1 1 0;max-width:none;margin-left:0;--sbh:44px;height:44px;border-radius:22px!important}
+html body #app#app.friends:not(.rks)>.top .sbx input#sbq:not(#zz):not(#zz){background:transparent!important;height:44px;padding:0 6px 0 18px;font-size:17px;font-weight:500!important}
+html body #app#app #list .card.amc:not(#zz){padding:10px!important;border-radius:24px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:0}
+html body #app#app #list .amc .amx{display:flex;align-items:center;gap:14px;margin-top:0;min-height:52px}
+html body #app#app #list .amc .ama{flex:0 0 52px;width:52px;height:52px;position:relative}
+html body #app#app #list .amc .ama .av{position:absolute;margin:0;left:calc(var(--s)*.1 + .2px);top:calc(26px - var(--s)*.55)}
+html body #app#app #list .amc .amn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1 1 auto}
+html body #app#app #list .amc .amnm{display:block;max-width:100%;font-size:22px;font-weight:700;line-height:1.15}
+html body #app#app #list .amc .frid{font:700 13px "DM Sans",sans-serif;letter-spacing:.2px}
+html body #app#app #list .amc .ame:not(#zz){background:none!important;padding:0!important;gap:8px;flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center}
+html body #app#app #list .amc .ame small:not(#zz){font:800 11px "DM Sans",sans-serif!important;letter-spacing:.5px!important;color:#7c7766!important}
+html body #app#app #list .amc .ame b:not(#zz){display:flex;align-items:center;justify-content:center;width:96px;height:52px;border-radius:18px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;box-shadow:0 4px 0 rgba(0,0,0,.12);color:#1f3a2c!important;font:800 36px/1 "DM Sans",sans-serif!important}
+html body #app#app #list .amc .amd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+html body #app#app #list .amc.open .amd{grid-template-rows:1fr}
+html body #app#app #list .amc .amdi{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .3s}
+html body #app#app #list .amc.open .amdi{visibility:visible;transition-delay:0s}
+html body #app#app #list .amc .amdb{display:flex;gap:8px;padding-top:11px}
+html body #app#app #list .amc .amb:not(#zz):not(#zz){flex:1 1 0;min-width:0;height:44px;padding:0 6px!important;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font:700 16px/1 "DM Sans",sans-serif!important;border-radius:22px!important;background:#1a3325!important;color:#fff!important;box-shadow:none!important}
+html body #app#app #list .amc .amb svg{width:20px;height:20px;flex:0 0 auto}
+</style>
 </body>
 </html>
