@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-66';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-67';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2224,7 +2224,7 @@ function welcome(){
   app.classList.add('wel');
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="li">Iniciar sesión</button><button class="ghost" style="width:100%;background:var(--card)" id="cp">Crear perfil</button>'
-  +'<p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
+  +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
 function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
@@ -5343,7 +5343,7 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
  var cl=function(v){return Math.max(0,Math.min(1,v))};
  var tm=function(f,ms){var t=setTimeout(f,ms);timers.push(t);return t};
  function parts(){var h=A.querySelector('.hsum'),m=A.querySelector('.menu');
-  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>button,:scope>p'):[])),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
+  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>button,:scope>p'):[]).concat([].slice.call(A.querySelectorAll(':scope>.wnote')))),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
  function apply(p){var o=parts(),H=innerHeight;st.p=p;
   if(o.logo)o.logo.style.transform='translateY('+st.dl*(1-p)+'px)';
   if(o.su)o.su.style.transform='translateY('+st.dp*(1-p)+'px)';
@@ -5463,7 +5463,10 @@ html body #app#app.tabs.home .logo{margin-left:-22px!important;margin-right:-22p
 html body #app#app.home.wel{padding-top:max(24px,calc(3.5*var(--vh)))!important;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}
 html body #app#app.home.wel .logo{font-size:min(36vw,138px)!important;letter-spacing:.12em!important;padding-left:.12em!important;line-height:.9!important;margin:calc(8*var(--vh)) -22px 0!important}
 html body #app#app.home.wel .menu{order:9!important;margin-top:calc(5*var(--vh))!important;margin-bottom:0!important;flex:0 0 auto}
-html body #app#app.home.wel .hsuits{order:10!important;width:96%!important;gap:8px!important;margin:auto auto calc(2.5*var(--vh))!important}
+html body #app#app.home.wel .hsuits{order:10!important;width:96%!important;gap:8px!important;margin:auto auto calc(2*var(--vh))!important}
+html body #app#app.home.wel .wnote{order:11!important;margin:0 auto!important;max-width:92%;font-size:12px;line-height:1.4;flex:0 0 auto}
+html body #app#app.home.wel .wnote a{white-space:nowrap}
+html body #app#app.home.wel .wnote{text-wrap:balance}
 html body #app#app.home.wel .hsuits svg{width:min(15.5vw,62px)!important;height:min(15.5vw,62px)!important;transform:none!important}
 </style>
 </body>
