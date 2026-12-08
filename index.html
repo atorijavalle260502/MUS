@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-65';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-66';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2221,6 +2221,7 @@ function enterMode(m){
 }
 const lockMsg=n=>dlg('Inicia sesión para acceder a '+n+'.',{cancel:1,ok:'Iniciar sesión'},login);
 function welcome(){
+  app.classList.add('wel');
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="li">Iniciar sesión</button><button class="ghost" style="width:100%;background:var(--card)" id="cp">Crear perfil</button>'
   +'<p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p></div>';
@@ -5351,7 +5352,7 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
   if(hint)hint.style.opacity=(st.rdy&&!st.auto&&!st.closing)?cl(1-p*3):0}
  function measure(){var o=parts(),H=innerHeight,c=function(e){var r=e.getBoundingClientRect();return r.top+r.height/2};
   if(o.logo)o.logo.style.transform='';if(o.su)o.su.style.transform='';
-  st.dl=o.logo?H*.385-c(o.logo):0;st.dp=o.su?H*.56-c(o.su):0;st.K=H*.3}
+  st.dl=o.logo?H*.385-c(o.logo):0;st.dp=o.su?H*.56-c(o.su):0;st.K=st.wel?Math.max(H*.3,Math.min(Math.abs(st.dp),H*.45)):H*.3}
  function remeasure(){if(!st.on||st.done||st.closing||st.y0!==null)return;measure();apply(st.p)}
  /* Cierre único y a prueba de toques: deja todo en su sitio pase lo que pase */
  function finish(){if(st.done)return;st.done=1;st.on=0;st.y0=null;st.pid=null;
@@ -5369,7 +5370,7 @@ html.etr #app .logo,html.etr #app .hsuits,html.etr #app .hsum>div,html.etr #app 
    var u=cl((ts-t0)/D),e=1-Math.pow(1-u,3);apply(from+(1-from)*e);
    if(u<1)raf=requestAnimationFrame(step);else{raf=0;st.closing=1;tm(finish,80)}};
   raf=requestAnimationFrame(step)}
- function start(modo){if(st.on||st.done)return;st.on=1;st.auto=modo==='welcome'?0:1;R.classList.add('ent');
+ function start(modo){if(st.on||st.done)return;st.on=1;st.wel=modo==='welcome';st.auto=st.wel?0:1;R.classList.add('ent');
   cap=document.createElement('div');cap.id='entcap';
   document.body.appendChild(cap);
   /* Quita gestos raros (zoom con dos dedos, menú al mantener) mientras dura la entrada */
@@ -5456,6 +5457,14 @@ html body .vsl u.vsw{background:#3b7fe6}html body .vsl u.vsd{background:#e5594f}
 html.ent:not(.etr) #app .logo,html.ent:not(.etr) #app .hsuits,html.ent:not(.etr) #app .hsum>div,html.ent:not(.etr) #app .menu>button,html.ent:not(.etr) #tabbar{transition:none!important}
 html.ent #app .menu>button{animation:none!important}
 html body #app#app.tabs.home .logo{margin-left:-22px!important;margin-right:-22px!important}
+</style>
+<style id="e65">
+/* E-65 · Portada sin sesión: mismo MUS que la pantalla de carga; MUS arriba, botones debajo y palos al fondo */
+html body #app#app.home.wel{padding-top:max(24px,calc(3.5*var(--vh)))!important;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}
+html body #app#app.home.wel .logo{font-size:min(36vw,138px)!important;letter-spacing:.12em!important;padding-left:.12em!important;line-height:.9!important;margin:calc(8*var(--vh)) -22px 0!important}
+html body #app#app.home.wel .menu{order:9!important;margin-top:calc(5*var(--vh))!important;margin-bottom:0!important;flex:0 0 auto}
+html body #app#app.home.wel .hsuits{order:10!important;width:96%!important;gap:8px!important;margin:auto auto calc(2.5*var(--vh))!important}
+html body #app#app.home.wel .hsuits svg{width:min(15.5vw,62px)!important;height:min(15.5vw,62px)!important;transform:none!important}
 </style>
 </body>
 </html>
