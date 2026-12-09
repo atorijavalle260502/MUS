@@ -2048,7 +2048,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-71';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-72';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -3041,19 +3041,21 @@ function setup(){
     return '<label class="pl"><select id="p'+i+'" aria-label="Jugador">'+'<option value="" data-ph="1"'+(isYo?'':' selected')+'>Elige jugador</option>'+list.map(f=>'<option value="'+f.id+'"'+(f===d?' data-gen="1"':'')+(yo&&f===yo?' data-tag="Tú"':'')+(f===def?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select><div id="sb'+i+'" class="sbx"></div></label>';
   };
   const c=S.cfg;
-  const tbox=(i,title,k)=>'<div class="card team" style="--c:var(--'+k+');--cf:var(--'+k+'f)"><b class="tt">'+title+'</b><div class="row">'+slot(i*2)+slot(i*2+1)+'</div><label><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="'+(i?'Equipo rojo':'Equipo azul')+'"></label></div>';
+  /* E-72 · «duelo con VS»: bloque por equipo con baldosas de jugador, ajustes con − y + (puntos de 5 en 5) */
+  const tbox=(i,title)=>'<div class="tmB '+(i?'rd':'bl')+'"><b class="tt">'+title+'</b><div class="g">'+slot(i*2)+slot(i*2+1)+'</div><label class="tnb"><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="'+(i?'Equipo rojo':'Equipo azul')+'"></label></div>';
+  const STM='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',STP='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  const stp=(id,lab,v,d,lo,hi)=>'<div class="stB"><small>'+lab+'</small><span class="stv"><button type="button" class="sm" data-a="'+id+'" data-d="-'+d+'" data-lo="'+lo+'" data-hi="'+hi+'" aria-label="Menos">'+STM+'</button><b class="stn" id="'+id+'">'+v+'</b><button type="button" class="sm" data-a="'+id+'" data-d="'+d+'" data-lo="'+lo+'" data-hi="'+hi+'" aria-label="Más">'+STP+'</button></span></div>';
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Nueva partida</h2>'+'</div>'
-  +tbox(0,'Tu equipo','b')+tbox(1,'Equipo rival','a')
-  +'<div class="card"><div class="row cfg"><label>Puntos por juego<input id="meta" type="number" min="5" max="'+META_MAX+'" value="'+c.meta+'" inputmode="numeric"></label>'
-  +'<label>Juegos por vaca<input id="jv" type="number" min="1" value="'+c.juegos+'" inputmode="numeric"></label>'
-  +'<label>Vacas<input id="vc" type="number" min="1" value="'+c.vacas+'" inputmode="numeric"></label></div><label class="amis" for="inf"><input type="checkbox" id="inf"><span style="display:flex;align-items:center"><b>Partida infinita</b>'+help('infinita')+'</span></label></div>'
+  +tbox(0,'Tu equipo')+'<div class="vsB"><i>VS</i></div>'+tbox(1,'Equipo rival')
+  +'<div class="cfgB"><div class="stg">'+stp('meta','Puntos',c.meta,5,5,META_MAX)+stp('jv','Juegos',c.juegos,1,1,99)+stp('vc','Vacas',c.vacas,1,1,99)+'</div>'
+  +'<label class="infB" for="inf"><b>Partida infinita</b><input type="checkbox" id="inf">'+help('infinita')+'</label></div>'
   +'<button class="gold" id="ok" style="margin-top:auto;padding:16px">Aceptar y empezar</button>';
   const pk=p=>'';
   /* E-46: el jugador elegido se ve con su avatar y su nombre dentro del propio botón (sin marco exterior) */
   const GENIC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg>';
   window.musBtn=(sel,bt)=>{const f=S.friends.find(x=>x.id===sel.value);if(!f||!sel.value)return false;
-    bt.innerHTML='<span class="pbav">'+(f.gen?'<span class="pbg">'+GENIC+'</span>':avatarHTML(f,P[f.id]||blank(),32))+'</span><span class="pbn">'+esc(f.name)+'</span>';return true};
-  const fitN=()=>document.querySelectorAll('#app.setup .pbn').forEach(el=>{let fs=16;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>9.5){fs-=.5;el.style.fontSize=fs+'px'}});
+    bt.innerHTML='<span class="pbav">'+(f.gen?'<span class="pbg">'+GENIC+'</span>':avatarHTML(f,P[f.id]||blank(),44))+'</span><span class="pbn">'+esc(f.name)+'</span>';return true};
+  const fitN=()=>document.querySelectorAll('#app.setup .pbn').forEach(el=>{let fs=18;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>9.5){fs-=.5;el.style.fontSize=fs+'px'}});
   const chk=()=>{[0,1,2,3].forEach(i=>{const f=S.friends.find(x=>x.id===$('#p'+i).value);$('#p'+i).closest('label').classList.toggle('has',!!f);$('#sb'+i).innerHTML='';const bt=$('#p'+i).parentNode.querySelector('button.csel');if(bt&&window.musBtn){if(!window.musBtn($('#p'+i),bt)&&f===undefined)bt.textContent=$('#p'+i).options[$('#p'+i).selectedIndex].text}});fitN();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitN)};
   const tkey=i=>{if(G)return'';const a=$('#p'+i*2).value,b=$('#p'+(i*2+1).toString()).value;return a&&b?[a,b].sort().join('|'):''};
   const eqKey=i=>{if(G)return'';const r=x=>x===me?S.uid:x,a=r($('#p'+i*2).value),b=r($('#p'+(i*2+1)).value);return isUuid(a)&&isUuid(b)?[a,b].sort().join('|'):''};
@@ -3090,7 +3092,8 @@ function setup(){
   };
   $('#b').onclick=()=>{SETUP_CONN=false;go('home')};
   if(SETUP_CONN&&!SETUP_SALA)reservarSala();
-  $('#inf').onchange=()=>{const v=$('#inf').checked?'none':'';$('#jv').closest('label').style.display=v;$('#vc').closest('label').style.display=v};
+  app.querySelectorAll('.stB .sm').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.a),d=+b.dataset.d;let v=(parseInt(t.textContent)||+b.dataset.lo)+d;if(b.dataset.a==='meta')v=Math.round(v/5)*5;t.textContent=Math.max(+b.dataset.lo,Math.min(+b.dataset.hi,v))});
+  $('#inf').onchange=()=>{const v=$('#inf').checked?'none':'';$('#jv').closest('.stB').style.display=v;$('#vc').closest('.stB').style.display=v};
   $('#ok').onclick=()=>{
     const p=[0,1,2,3].map(i=>$('#p'+i).value);
     if(p.some(x=>!x)||new Set(p).size<4){dlg('Elige cuatro jugadores distintos.',{});return}
@@ -3098,7 +3101,7 @@ function setup(){
       if(new Set(nm.map(x=>x.toLowerCase())).size<4){dlg('Elige cuatro nombres distintos.',{});return}
 if(nm.some(nombreOfensivo)){dlg('Algún nombre no está permitido. Elige otro.',{});return}
       S.invNames={};nm.forEach((x,i)=>{if(x!=='Jugador '+(i+1))S.invNames['inv'+(i+1)]=x})}
-    const n=k=>Math.max(1,parseInt($(k).value)||1);
+    const n=k=>Math.max(1,parseInt($(k).textContent)||1);
     S.cfg={meta:Math.min(META_MAX,Math.max(5,n('#meta'))),juegos:n('#jv'),vacas:n('#vc')};
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
 S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k&&!$('#tn'+i).readOnly){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
@@ -5529,6 +5532,53 @@ html body #app#app.rks .card .rkcl button.rkdt:not(.on):not(#zz){width:32px!impo
 html body .ov.rkcr2 .cr2pp:not(#zz):not(#zy),html body .ov.rkcr2 .cr2pp.me:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f:not(#zz):not(#zy){background:#d8eddc!important;border:1.5px solid #2f7a4e!important}
 html body .ov.rkcr2 .cr2pp b:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f b:not(#zz):not(#zy){color:#1f3a2c!important}
 html body .ov.rkcr2 .cr2f .cr2c:not(.on):not(#zz):not(#zy){background:#b9e0c3!important;color:#1b5233!important;border:0!important}
+
+/* E-72 · Nueva partida: duelo con VS (paleta pizarra y burdeos) */
+html body #app#app.setup{gap:12px}
+html body #app#app.setup .tmB{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:24px;background:var(--tbg);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+html body #app#app.setup .tmB.bl{--tbg:#4a6a9c;--tf:#d9e1ee;--tb:#33558a}
+html body #app#app.setup .tmB.rd{--tbg:#a8584f;--tf:#f1d9d4;--tb:#8f3f38}
+html body #app#app.setup .tmB>.tt:not(#zz):not(#zy){display:block;text-align:center;color:#fff!important;font:800 19px/1.1 "DM Sans",ui-rounded,sans-serif!important;letter-spacing:1px;text-transform:uppercase;margin:0;text-shadow:none!important}
+html body #app#app.setup .tmB .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #app#app.setup .tmB label.pl:not(#zz):not(#zy){display:block;min-width:0;padding:0!important;margin:0;background:none!important;border:0!important;gap:0}
+html body #app#app.setup .tmB label.pl select{display:none!important}
+html body #app#app.setup .tmB button.csel.csel:not(#zz):not(#zy){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100px;min-height:0;padding:8px 6px!important;border-radius:18px;font:700 18px/1.15 "DM Sans",ui-rounded,sans-serif!important;text-align:center;color:#fff!important;background:rgba(255,255,255,.16)!important;border:2px dashed rgba(255,255,255,.65)!important;box-shadow:none!important;text-shadow:none!important;overflow:hidden}
+html body #app#app.setup .tmB label.pl:not(.has) button.csel:not(#zz):not(#zy)::before{content:"＋";font:500 34px/1 "DM Sans",ui-rounded,sans-serif}
+html body #app#app.setup .tmB label.pl.has button.csel.csel:not(#zz):not(#zy){background:var(--tf)!important;border:2px solid var(--tb)!important;color:#1d2a44!important}
+html body #app#app.setup .tmB .pbav{display:grid;flex:none;position:static;transform:none}
+html body #app#app.setup .tmB .pbn:not(#zz){flex:none;width:100%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3!important;font-weight:700;text-align:center}
+html body #app#app.setup .tmB .pbg{width:44px;height:44px;background:rgba(0,0,0,.08);color:#1d2a44}
+html body #app#app.setup .tmB .pbg svg{width:30px;height:30px}
+html body #app#app.setup .tmB .tnb{display:block;margin:0;gap:0}
+html body #app#app.setup .tmB .tnl{display:none}
+html body #app#app.setup .tmB .tnb:has(input.lk) .tnl{display:block;color:#fff;opacity:.85;font:600 13px "DM Sans",sans-serif;text-align:center;margin-bottom:4px}
+html body #app#app.setup .tmB input:not(#zz):not(#zy){display:block;width:100%;box-sizing:border-box;height:46px;padding:0 12px!important;margin:0;border-radius:14px;border:0!important;background:rgba(0,0,0,.18)!important;color:#fff!important;font:600 17px "DM Sans",ui-rounded,sans-serif!important;text-align:center;box-shadow:none!important}
+html body #app#app.setup .tmB input:not(#zz):not(#zy)::placeholder{color:rgba(255,255,255,.82)!important;-webkit-text-fill-color:rgba(255,255,255,.82)!important;opacity:1!important}
+html body #app#app.setup .tmB input.lk:not(#zz):not(#zy){color:#f6d98a!important}
+html body #app#app.setup .vsB{flex:none;height:0;position:relative;z-index:2;margin:0}
+html body #app#app.setup .vsB i{position:absolute;left:50%;top:-25px;margin-left:-25px;width:50px;height:50px;box-sizing:border-box;border-radius:50%;background:#e0b04a;display:grid;place-items:center;font:800 18px "DM Sans",ui-rounded,sans-serif;font-style:normal;color:#2b2411;border:4px solid #2f7d4f}
+html body #app#app.setup .cfgB{flex:none;background:#f6efdc;border-radius:22px;box-shadow:0 4px 0 rgba(0,0,0,.2);padding:10px;display:flex;flex-direction:column;gap:8px}
+html body #app#app.setup .stg{display:flex;gap:8px}
+html body #app#app.setup .stB{flex:1;min-width:0;background:#ece3c8;border-radius:16px;padding:8px 2px 6px;text-align:center}
+html body #app#app.setup .stB small:not(#zz){display:block;font:700 14px "DM Sans",ui-rounded,sans-serif;color:#6d6a5f!important;margin:0}
+html body #app#app.setup .stB .stv{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 0}
+html body #app#app.setup .stB button.sm:not(#zz):not(#zy){display:grid;place-items:center;width:30px;height:40px;min-height:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#2f7d4f!important;font:800 26px/1 "DM Sans",ui-rounded,sans-serif!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-shadow:none!important}
+html body #app#app.setup .stB .stn{font:800 28px/1 "DM Sans",ui-rounded,sans-serif;color:#1d2a44;min-width:34px;text-align:center}
+html body #app#app.setup .infB:not(#zz){display:flex;flex-direction:row;align-items:center;gap:12px;padding:2px 6px 4px;margin:0;color:#1d2a44!important;font:800 19px "DM Sans",ui-rounded,sans-serif}
+html body #app#app.setup .infB b:not(#zz){display:block;margin:0;font:800 19px "DM Sans",ui-rounded,sans-serif;color:#1d2a44!important}
+html body #app#app.setup .infB input[type=checkbox]:not(#zz):not(#zy){-webkit-appearance:none;appearance:none;order:2;flex:none;width:50px;height:30px;min-height:0;margin:0;padding:0!important;border:0!important;border-radius:16px;box-shadow:none!important;background:radial-gradient(circle,#fff 11px,transparent 12px) 3px 50%/24px 24px no-repeat,#d6ccb0!important}
+html body #app#app.setup .infB input[type=checkbox]:checked:not(#zz):not(#zy){background:radial-gradient(circle,#fff 11px,transparent 12px) 23px 50%/24px 24px no-repeat,#2f7d4f!important}
+html body #app#app.setup .infB .hq:not(#zz):not(#zy){order:3;width:26px;height:26px;border-radius:50%;background:#ece3c8!important;color:#7c7766!important;display:grid;place-items:center;font:800 15px "DM Sans",sans-serif;border:0!important;box-shadow:none!important;margin:0;padding:0}
+@media (max-height:800px){
+html body #app#app.setup .tmB{padding:10px;gap:8px}
+html body #app#app.setup .tmB button.csel.csel:not(#zz):not(#zy){height:88px;gap:4px;padding:5px 6px!important}
+}
+@media (max-height:720px){
+html body #app#app.setup .tmB{padding:9px;gap:7px}
+html body #app#app.setup .tmB button.csel.csel:not(#zz):not(#zy){height:78px;gap:3px}
+html body #app#app.setup .tmB input:not(#zz):not(#zy){height:40px}
+html body #app#app.setup .cfgB{padding:8px}
+}
 </style>
 </body>
 </html>
