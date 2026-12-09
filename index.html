@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-68';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-69';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2378,9 +2378,9 @@ const rkMarc=p=>{if(p.m&&Array.isArray(p.m.g)){if(p.m.u==='vacas'){const l=rkMar
 const rkPartida=p=>{const nm=id=>id===S.uid?'Tú':esc(rkNom(id)),mi=p.gan.includes(S.uid)?'w':p.per.includes(S.uid)?'l':'n',man=String(p.pid).startsWith('man-'),m=man?null:rkMarc(p),
   fe=new Date(p.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
   const dl=RKDEL?'<button type="button" class="rkdel" data-del="'+esc(p.pid)+'" aria-label="Eliminar partida">'+rkSv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.500h7a1.500 1.500 0 0 0 1.500-1.500L18 7M9 7V4.500h6V7"/>',22,1.9)+'</button>':'';
-  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):(man&&!lo&&mi==='n'?' ygold':''))+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(man?(lo?'':'<i class="rkgan">Ganadores</i>'):'<b class="rkgs">'+sc+'</b>')+'</div>';
+  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):(!lo&&mi==='n'?' ygold':''))+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(!lo&&(man||mi==='n')?'<i class="rkgan">Ganadores</i>':'')+(man?'':'<b class="rkgs">'+sc+'</b>')+'</div>';
   if(man)return '<div class="rkgm manual s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+'<div class="rkgr">'+fl(p.gan,'',false)+fl(p.per,'',true)+'<span class="rkmanl">Partida manual</span></div><div class="rkgf"><small>'+fe+'</small></div></div>';
-  return '<div class="rkgm s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+fl(p.gan,m?m.g[0]:'',false)+fl(p.per,m?m.g[1]:'',true)
+  return '<div class="rkgm s-'+mi+(mi==='n'?' nj':'')+(RKDEL?' rkdm':'')+'">'+dl+fl(p.gan,m?m.g[0]:'',false)+fl(p.per,m?m.g[1]:'',true)
    +'<div class="rkgf"><small>'+fe+'</small>'+(m?'<small class="rku">Marcador en '+m.u+'</small>':(mi==='n'?'':'<small class="rku rkres">'+(mi==='w'?'Victoria':'Derrota')+'</small>'))+'</div></div>'};
 const rkAbandonar=r=>dlg('¿Abandonar «'+r.nombre+'»? Tus resultados anteriores se conservan. Si quedan menos de 4 jugadores, la liga se da por finalizada.',{cancel:1,ok:'Abandonar',cr:1},async()=>{document.querySelectorAll('.ov.rkcr2').forEach(e=>e.remove());await rpcSala('liga_abandonar',{p_liga:r.id});await cargarRankings();go('rankings')});
 const rkPos=L=>L.map((m,i)=>Object.assign({},m,{pos:i+1}));
@@ -5238,6 +5238,7 @@ html body #app#app.tabs.home .menu{margin-top:auto!important;margin-bottom:calc(
   bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
    if(AUTH==='guest'&&(k==='friends'||k==='me')){dlg('Inicia sesión para tener amigos y perfil propio.',{},null);return}
    if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends')go('friends');else irPerfil();app.scrollTop=0};
+  try{var th=w.offsetHeight;if(th&&bar.style.display!=='none')document.documentElement.style.setProperty('--tbh',(th+12)+'px')}catch(e){}
   if(view==='home')resumen(app);
   vacios(app);
  }
@@ -5477,6 +5478,26 @@ html body #app#app.home.wel .menu button.gold{padding:21px 14px!important;font-s
 html body #app#app.home.wel .menu button.ghost{padding:17px 14px!important;font-size:17px!important}
 html body #app#app.home.wel .hsuits{margin:calc(9*var(--vh)) auto 0!important}
 html body #app#app.home.wel .wnote{margin:auto auto 0!important}
+</style>
+<style id="e69">
+/* E-69 · 1. Liga: hueco justo entre el marco y la barra inferior (la barra se mide desde el borde de la pantalla; el cuerpo ya empieza sobre la zona segura) */
+html body #app#app.rks.rkfix:not(#zz){padding-bottom:calc(var(--tbh,78px) + 16px)!important}
+/* 2. Partidas en las que no juegas (no manuales): ganador con subrayado dorado hasta las cifras, y cifras doradas */
+html body #app#app.rks .rkgm.nj .rkgl:not(#zz){justify-content:flex-start;gap:8px}
+html body #app#app.rks .rkgm.nj .rkgl .rknm:not(#zz){flex:0 1 auto;min-width:0}
+html body #app#app.rks .rkgm.nj .rkgl .rkgs:not(#zz){margin-left:auto;color:#e3bf5e}
+html body #app#app.rks .rkgm.nj .rkgl.ygold:not(#zz){margin:0 -6px;padding:3px 6px 3px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(227,191,94,.34),rgba(227,191,94,.12))}
+/* 3. Amigos: el hueco entre el nombre y el ELO ya no pertenece al nombre, así que abre el desplegable */
+html body #app#app #list .amc .amnm:not(#zz){align-self:flex-start;width:auto;max-width:100%}
+/* 4. Participantes de la liga: ELO en el dorado de los ELO */
+html body #app#app.rks .rkfp .rkel:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;border-radius:14px;padding:5px 10px;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+html body #app#app.rks .rkfp .rkel small:not(#zz){color:#6b5420!important}
+html body #app#app.rks .rkfp .rkel b:not(#zz){color:#1f3a2c!important;font-size:16px!important;font-weight:800!important}
+/* 5. Crear liga: invitados en verde; «Invitar» en verde claro que pasa a «Invitado» (tick, verde oscuro) */
+html body .ov.rkcr2 .cr2pp:not(#zz){background:#2f7a4e!important;border-color:transparent!important}
+html body .ov.rkcr2 .cr2pp.me:not(#zz){border-color:#e3bf5e!important}
+html body .ov.rkcr2 .cr2pp b:not(#zz){color:#fff!important}
+html body .ov.rkcr2 .cr2f .cr2c:not(.on):not(#zz){background:#cfe9d4!important;color:#1f5a35!important;border:0!important}
 </style>
 </body>
 </html>
