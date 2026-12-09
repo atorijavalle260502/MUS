@@ -2034,7 +2034,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-69';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-70';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2750,7 +2750,7 @@ function friends(){
   rd('');
   l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
-    const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){profBack='friends';abrirPerfil(pr.dataset.p);return}
+    const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
     const cd=ev.target.closest('.amc');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
   const go2=async()=>{const q=$('#sbq').value;await buscarMusId(q);rd(q)};
   $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
@@ -5487,8 +5487,6 @@ html body #app#app.rks .rkgm.nj .rkgl:not(#zz){justify-content:flex-start;gap:8p
 html body #app#app.rks .rkgm.nj .rkgl .rknm:not(#zz){flex:0 1 auto;min-width:0}
 html body #app#app.rks .rkgm.nj .rkgl .rkgs:not(#zz){margin-left:auto;color:#e3bf5e}
 html body #app#app.rks .rkgm.nj .rkgl.ygold:not(#zz){margin:0 -6px;padding:3px 6px 3px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(227,191,94,.34),rgba(227,191,94,.12))}
-/* 3. Amigos: el hueco entre el nombre y el ELO ya no pertenece al nombre, así que abre el desplegable */
-html body #app#app #list .amc .amnm:not(#zz){align-self:flex-start;width:auto;max-width:100%}
 /* 4. Participantes de la liga: ELO en el dorado de los ELO */
 html body #app#app.rks .rkfp .rkel:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;border-radius:14px;padding:5px 10px;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 html body #app#app.rks .rkfp .rkel small:not(#zz){color:#6b5420!important}
