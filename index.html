@@ -1521,7 +1521,7 @@ if(PRUEBA_AMIGOS&&!S.seedAm){
   G.forEach((g,i)=>S.hist.push({id:'seed'+i,t:g.t,w:g.w,cfg:{meta:30,juegos:3,vacas:1},fecha:t0+i*43200000,o:[]}));
   S.seedAm=1;
 }
-S.friends.forEach(f=>{delete f.coins;delete f.cards;if(!Array.isArray(f.medals))f.medals=[]});delete S.bet;delete S.shopBuyer;
+S.friends.forEach(f=>{delete f.coins;delete f.cards;if(!Array.isArray(f.medals))f.medals=[]});if(!S.medV71){S.friends.forEach(f=>{f.medals=[]});S.medV71=1}delete S.bet;delete S.shopBuyer;
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ===== Solicitudes de amistad (simuladas en este dispositivo; con la base de datos se sustituirán por llamadas al servidor) =====
    S.users  = otros jugadores que NO son amigos (id, name, musId, tr)
@@ -1584,6 +1584,20 @@ const lvl=(p,k)=>(p.md[k]||{lvl:0}).lvl;
 const secOk=(f,p,id)=>{if(!p.sec[id])return false;if(f&&f.id===meId())return !!(((S.claim||{})[f.id]||{})[id]);return true};
 const featured=(f,p)=>[...new Set((f.medals||[]).map(id=>String(id).replace(/\d+$/,'')))].map(id=>FAM.find(m=>m.id===id)||SEC.find(m=>m.id===id)).filter(m=>m&&(SEC.includes(m)?secOk(f,p,m.id):effLvl(f,p,m.id)>0)).slice(0,4);
 const fmedal=(f,p,m,s)=>SEC.includes(m)?medal(m,SPEC,s):medal(m,effLvl(f,p,m.id),s);
+/* E-71 · Medalla del perfil: la que el jugador destaca (f.medals[0]) o, si no ha elegido, la más alta que tenga (entre las normales; si no tiene ninguna, una especial) */
+const medAuto=(f,p)=>{let b=null,bl=0;FAM.forEach(m=>{if(m.soon)return;const l=effLvl(f,p,m.id);if(l>bl){bl=l;b=m}});return b||SEC.find(m=>secOk(f,p,m.id))||null};
+const medDest=(f,p)=>{const id=String((f.medals||[])[0]||'').replace(/\d+$/,''),m=id?(FAM.find(x=>x.id===id)||SEC.find(x=>x.id===id)):null;
+  if(m&&!m.soon&&(SEC.includes(m)?secOk(f,p,m.id):effLvl(f,p,m.id)>0))return m;return medAuto(f,p)};
+const medEsDest=(id,p)=>{const yo=S.friends.find(x=>x.id===meId()),d=yo&&medDest(yo,p);return !!d&&d.id===id};
+const medMarcar=id=>{const yo=S.friends.find(x=>x.id===meId());if(!yo)return;yo.medals=[id];save();subirResumen()};
+function medPerfil(f,p,mine){
+  const dm=medDest(f,p),pend=mine&&pendCount(f.id)>0,
+    bd=pend?'<span class="mbadge" style="top:6px;right:auto;left:42px" aria-label="Medallas pendientes"></span>':'',
+    ch='<span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>';
+  if(dm){const sp=SEC.includes(dm),l=sp?SPEC:effLvl(f,p,dm.id),how=String(sp?dm.req:dm.req(dm.goals[l-1])).replace(/\*+$/,'');
+    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b><i class="rkch">'+(sp?'Especial':LV[l-1])+'</i></span><small class="rkts">'+esc(how)+'</small></span>'+ch+bd+'</div>'}
+  if(mine)return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rkb2"><span class="rkt"><b>Todavía no tienes medallas</b></span><small class="rkts">Toca para ver cómo conseguirlas</small></span>'+ch+bd+'</div>';
+  return '<span style="color:var(--mute)">Todavía no tiene medallas.</span>'}
 const blank=()=>({tr:0,floor:0,lg:0,peak:0,streak:0,best:0,bestPair:0,w:0,l:0,g:0,pt:{},op:{},people:new Set(),days:{},ord:0,md:{},sec:{},paz:0,rev:0,soc:0,prev:null,last:null});
 const mx=(o,k)=>Math.max(0,...Object.values(o).map(r=>r[k]));
 const stat=p=>p._st||({w:p.w,best:p.best,pair:p.bestPair,peak:p.peak,people:p.people.size,partners:Object.keys(p.pt).length,oppG:mx(p.op,'g'),oppW:mx(p.op,'w'),pairW:mx(p.pt,'w'),paz:p.paz,rev:p.rev,soc:p.soc,day:Math.max(0,...Object.values(p.days)),ord:p.ord});
@@ -2034,7 +2048,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-70';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-71';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2405,10 +2419,22 @@ function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)
   el.innerHTML=L.length?L.map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
   el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
 function rkInvitarDlg(r,after){
-  const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id));
-  const d=overlay('<h2 style="text-align:center">Invitar amigos</h2>'+(fr.length?fr.map(f=>'<button class="ghost rkr" data-u="'+f.id+'"><b>'+esc(f.name)+'</b></button>').join(''):'<p style="color:var(--mute)">No tienes más amigos a los que invitar.</p>')+'<button class="ghost" id="cx">Cerrar</button>');
-  d.querySelector('#cx').onclick=()=>d.remove();
-  d.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rpcSala('liga_invitar',{p_liga:r.id,p_user:b.dataset.u});await cargarRankings();d.remove();after()})}
+  /* E-71 · mismo menú que «Invitar jugadores» al crear una liga: se marcan los amigos y al pulsar «Listo» se envían las invitaciones */
+  const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id)),sel=[];
+  const CK=rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
+  const e=document.createElement('div');e.className='ov c rkcr2';
+  e.innerHTML='<div class="mp"><div class="mpi"><div class="cr2h"><h2>Invitar jugadores</h2><button type="button" class="cr2x" id="ix" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div></div></div>';
+  document.body.appendChild(e);
+  const pl=()=>{const l=e.querySelector('#il'),st=l.scrollTop;
+    l.innerHTML=fr.length?fr.map(f=>{const on=sel.includes(f.id);return '<div class="cr2f">'+rkAv(f.id,40)+'<b>'+esc(f.name)+'</b><button type="button" class="cr2c'+(on?' on':'')+'" data-i="'+f.id+'">'+(on?CK+'Invitado':'Invitar')+'</button></div>'}).join(''):'<p class="cr2n">No tienes más amigos a los que invitar.</p>';
+    l.scrollTop=st;
+    e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=sel.indexOf(b.dataset.i);if(i>=0)sel.splice(i,1);else sel.push(b.dataset.i);pl()})};
+  pl();
+  e.querySelector('#ix').onclick=()=>e.remove();
+  e.querySelector('#ik').onclick=async()=>{if(!sel.length){e.remove();return}
+    const k=e.querySelector('#ik');k.disabled=true;
+    for(const u of sel)await rpcSala('liga_invitar',{p_liga:r.id,p_user:u});
+    await cargarRankings();e.remove();after()}}
 const rkPerm=ids=>{let s=null;(ids||SETUP_RK).forEach(id=>{const a=new Set(RK.ms.filter(m=>m.liga===id&&m.estado==='activo').map(m=>m.user_id===S.uid?meId():m.user_id));s=s?new Set([...s].filter(x=>a.has(x))):a});return s||new Set()};
 /* Regla única (E-55): solo cuenta (ELO, estadísticas, medallas…) una partida con los 4 jugadores con cuenta; si no, solo se cuenta la partida y no se guarda nada */
 function cuatroCuentas(rec){if(!rec||!Array.isArray(rec.t)||rec.t.length!==2)return false;const m=x=>x===meId()?S.uid:x;return rec.t.every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>isUuid(m(x))))}
@@ -2559,7 +2585,7 @@ function ranking(){
   else if(RKTAB==='p'){const wins={};if(r.meses)rkTs(r).filter(x=>x.fin<=rkNow()).forEach(t=>{const g=rkGan(r,t);if(g)wins[g.id]=(wins[g.id]||0)+1});
     const puede=m=>org&&!r.finalizado&&m.user_id!==S.uid&&m.rol!=='creador'&&(m.estado==='invitado'||m.rol==='jugador'||yo.rol==='creador');
     const rows=ms.map(m=>{const inv=m.estado==='invitado';return '<div class="rkf rkfp'+(inv?' off':'')+'">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span>'+rkRol(m)+'</span>'+(puede(m)?'<button type="button" class="rked" data-ed="'+m.user_id+'" aria-label="Editar jugador">'+rkSv(PENI,18,2)+'</button>':'')+(inv?'':'<span class="rkel"><small>ELO</small><b>'+rkElo(m.user_id)+'</b></span>'+(r.meses?'<span class="rktr rktp"><small>Temp.</small><span class="rkti">'+rkTrI(20)+'<b>'+(wins[m.user_id]||0)+'</b></span></span>':''))+'</div>'}).join('');
-    body=CARD('',rows,(org&&!r.finalizado?'<button class="ghost" id="rki" type="button" style="margin-top:10px;width:100%">Invitar amigos</button>':''))}
+    body=CARD('',rows,(org&&!r.finalizado?'<button class="ghost" id="rki" type="button" style="margin-top:10px;width:100%">Invitar jugadores</button>':''))}
   else{const ps=rkPsT(r).slice().sort((a,b)=>b.t-a.t);
     const hd='<div class="rkcl rkph"><span></span><b>'+(r.meses&&sn.t?'Temporada '+sn.t.n:'Partidas')+'</b>'+(org&&ps.length?'<button type="button" class="rkdt'+(RKDEL?' on':'')+'" id="rkdt" aria-label="Eliminar partidas">'+rkSv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>',20,1.9)+'</button>':'<span></span>')+'</div>';
     body=CARD(hd,ps.length?ps.map(rkPartida).join(''):'<p class="rkn0">'+(sn.e==='sin'?'La temporada aún no ha comenzado.':r.meses?'Aún no hay partidas en esta temporada.':'Aún no hay partidas.')+'</p>')}
@@ -2785,6 +2811,7 @@ function flyMedal(d,hd,html,pend){
   nw.style.animation='none';nw.style.visibility='hidden';
   setTimeout(()=>{f.remove();nw.style.visibility='';nw.style.filter='brightness(1.05) drop-shadow(0 0 9px rgba(255,210,80,.6))';if(pend)hd.classList.add('hp')},2400);
 }
+const destBtn=on=>'<button class="cr" id="dst" type="button"'+(on?' disabled style="opacity:.65"':'')+'>'+(on?'Destacada en tu perfil':'Destacar en mi perfil')+'</button>';
 function medalInfo(m,p,CL){
   let claimed=false;const d=overlay('');
   const draw=anim=>{
@@ -2794,9 +2821,10 @@ function medalInfo(m,p,CL){
     const top=big?'<div class="mtop"><div class="mtl">'+head+'<b>'+medalLbl(m,cl)+'</b></div><div class="mtr"><h2>'+esc(m.name)+'</h2><div class="mph">'+esc(m.desc)+'</div>'+(m.req?'<div class="mhow"><small>Cómo se consigue</small>'+esc(m.req(nx!==undefined?nx:m.goals[m.goals.length-1]))+'</div>':'')+'</div></div>':'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">'+head+'<h2>'+esc(m.name)+'</h2><div style="color:var(--mute)">'+esc(m.desc)+'</div><b>'+medalLbl(m,cl)+'</b></div>';
     d.querySelector('.mpi').classList.add('mdet');d.querySelector('.mpi').innerHTML=top
       +(m.soon?'<div style="color:var(--mute)">Disponible en una próxima versión.</div>':(nx!==undefined?'<div><div class="bar"><i style="width:'+Math.round(100*vv/nx)+'%;background:'+TIERC[Math.max(0,cl-1)][0]+'"></i></div><div style="margin-top:4px">Siguiente nivel ('+LV[cl]+'): '+'<span style="white-space:nowrap">'+fmt(vv)+' / '+fmt(nx)+'</span></div></div>':'<div><b>¡Nivel máximo alcanzado!</b></div>'))
-      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(Math.max(0,cl-1))+'>Reclamar medalla</button>':'')+'<button id="dk" class="cr">Cerrar</button>'+(nt?'<div class="mnota">* '+esc(nt)+'</div>':'');
+      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(Math.max(0,cl-1))+'>Reclamar medalla</button>':'')+(CL&&cl>0&&!m.soon?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr">Cerrar</button>'+(nt?'<div class="mnota">* '+esc(nt)+'</div>':'');
     d.querySelector('#dk').onclick=()=>{if(d._fly)d._fly.remove();d.remove();if(claimed)(view==='medallas'?medallas():profile())};
     if(anim)flyMedal(d,d.querySelector('.mhd'),medal(m,cl,big?d.querySelector('.mhd').offsetWidth:88),pd);
+    const ds=d.querySelector('#dst');if(ds&&!ds.disabled)ds.onclick=()=>{medMarcar(m.id);draw(false)};
     const rc=d.querySelector('[data-rc]');
     if(rc)rc.onclick=()=>{CL[m.id]=cl+1;claimed=true;save();subirReclamos();draw(true)};
   };
@@ -2808,22 +2836,14 @@ function secInfo(m,p,CL){
     const u=p.sec[m.id],pd=!!u&&!!CL&&!CL[m.id],von=!!u&&!pd;
     const head=anim?'<div class="mhd sp lg"><span class="mold">'+medal(m,0,132)+'</span><span class="mnew">'+medal(m,SPEC,132)+'</span></div>':'<div class="mhd sp lg'+(pd?' hp':'')+'">'+medal(m,von?SPEC:0,132)+'</div>';
     d.querySelector('.mpi').classList.add('mdet');d.querySelector('.mpi').innerHTML='<div class="mtop"><div class="mtl">'+head+'<b>Medalla especial</b></div><div class="mtr"><h2>'+esc(m.name)+'</h2><div class="mph">'+esc(m.desc)+'</div><div class="mhow"><small>Cómo se consigue</small>'+(u?esc(m.req):'?')+'</div></div></div>'
-      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(6)+'>Reclamar medalla</button>':'')+'<button id="dk" class="cr">Cerrar</button>'+(m.nota&&u?'<div class="mnota">* '+esc(m.nota)+'</div>':'');
+      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(6)+'>Reclamar medalla</button>':'')+(CL&&von?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr">Cerrar</button>'+(m.nota&&u?'<div class="mnota">* '+esc(m.nota)+'</div>':'');
     d.querySelector('#dk').onclick=()=>{if(d._fly)d._fly.remove();d.remove();if(claimed)(view==='medallas'?medallas():profile())};
     if(anim)flyMedal(d,d.querySelector('.mhd'),medal(m,SPEC,d.querySelector('.mhd').offsetWidth),false);
+    const ds=d.querySelector('#dst');if(ds&&!ds.disabled)ds.onclick=()=>{medMarcar(m.id);draw(false)};
     const rc=d.querySelector('[data-rc]');
     if(rc)rc.onclick=()=>{CL[m.id]=1;claimed=true;save();subirReclamos();draw(true)};
   };
   draw(false);
-}
-function pickSlot(f,p,i){
-  const cur=featured(f,p).map(m=>m.id);
-  const libre=m=>!cur.includes(m.id)||cur[i]===m.id,opts=FAM.filter(m=>effLvl(f,p,m.id)>0&&libre(m)),optsS=SEC.filter(m=>secOk(f,p,m.id)&&libre(m));
-  const d=overlay('<b>Elige una medalla destacada</b>'+(opts.length||optsS.length?'<div class="mg">'+opts.map(m=>'<button class="med" data-a="'+m.id+'">'+medal(m,effLvl(f,p,m.id),54)+'<span>'+esc(m.name)+'</span><small>'+medalLbl(m,effLvl(f,p,m.id))+'</small></button>').join('')+optsS.map(m=>'<button class="med" data-a="'+m.id+'">'+medal(m,SPEC,54)+'<span>'+esc(m.name)+'</span><small>Especial</small></button>').join('')+'</div>':'<span style="color:var(--mute)">Aún no tienes medallas. Gana partidas para conseguirlas.</span>')+'<div class="row">'+(cur[i]?'<button class="ghost cr2" id="rm">Quitar</button>':'')+'<button class="ghost cr2" id="cx">Cancelar</button></div>');
-  const done=n=>{f.medals=n.slice(0,4);save();subirResumen();d.remove();profile()};
-  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=cur.slice();if(i<n.length)n[i]=b.dataset.a;else n.push(b.dataset.a);done(n)});
-  if(d.querySelector('#rm'))d.querySelector('#rm').onclick=()=>{const n=cur.slice();n.splice(i,1);done(n)};
-  d.querySelector('#cx').onclick=()=>d.remove();
 }
 const GLY=[
 '<path d="M24 38V24" stroke="#1d2a44" stroke-width="3" stroke-linecap="round"/><path d="M24 27c-9 0-11-7-11-11 9 0 11 4 11 11z" fill="#bfe6a0" stroke="#1d2a44" stroke-width="1.8"/><path d="M24 24c8 0 10-6 10-10-8 0-10 5-10 10z" fill="#8fd16e" stroke="#1d2a44" stroke-width="1.8"/>',
@@ -2961,7 +2981,6 @@ function lgTapete(i,tr){const l=LEAGUES[i];
 function profile(){
   const V=vistaPerfil(S.profile);if(!V){go('friends');return}
   const f=V.f,p=V.p,lg=p.lg,cur=LEAGUES[lg],nx=LEAGUES[lg+1];
-  const fe=featured(f,p);
   const real=FAM.filter(m=>!m.soon),got=real.filter(m=>effLvl(f,p,m.id)>0).length;
   const mine=f.id===meId();if(mine)ensureClaims();const CL=mine?((S.claim||{})[f.id]||{}):null; // en mi perfil se muestra el nivel reclamado; el pendiente late
   const shown=m=>CL?Math.min(lvl(p,m.id),CL[m.id]||0):lvl(p,m.id),pendF=m=>CL&&!m.soon&&lvl(p,m.id)>(CL[m.id]||0);
@@ -2975,8 +2994,8 @@ function profile(){
   +'<div class="stg"><div class="stt"><small>'+(p.w===1?'Victoria':'Victorias')+'</small><div class="sr"><img src="'+STAT_IMG_V+'" alt="" draggable="false"><b>'+fmt(p.w)+'</b></div></div><div class="stt"><small>Mejor racha</small><div class="sr"><img src="'+STAT_IMG_R+'" alt="" draggable="false"><b>'+fmt(p.best)+'</b></div></div>'
   +'<div class="stt wide"><small>Mejor pareja</small><div class="sr"><img src="'+STAT_IMG_P+'" alt="" draggable="false"><b class="nm">'+(bm?esc(fname(bm.id)):'—')+'</b></div></div></div>'
   +'</div>'
-  +'<div class="card"><div class="fr"><b>Medallas destacadas</b><button class="ghost" id="mm" type="button" style="padding:7px 12px;font-size:14px;position:relative">'+(mine?'Mis medallas':'Medallas')+(mine&&pendCount(f.id)?'<span class="mbadge" aria-label="Medallas pendientes"></span>':'')+'</button></div><div class="slots">'+[0,1,2,3].map(i=>'<button class="slotb" data-slot="'+i+'" aria-label="Elegir medalla"'+(mine?'':' disabled style="opacity:1"')+'>'+(fe[i]?fmedal(f,p,fe[i],54):(mine?'<span>+</span>':''))+'</button>').join('')+'</div></div>'
   +'<div class="card"><b>'+(mine?'Mis ligas':'Ligas')+'</b><div id="pkrl">'+(mine?'':'<span style="color:var(--mute)">Cargando…</span>')+'</div></div>'
+  +'<div class="card"><b>'+(mine?'Mis medallas':'Medallas')+'</b><div id="pkmd">'+medPerfil(f,p,mine)+'</div></div>'
   +'<div class="card"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="ghost" id="ap" style="padding:7px 12px;font-size:14px">Principales parejas</button>':'')+'</div>'+(bm?mtab([bm]):'<span style="color:var(--mute)">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'+(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'');
   if(mine&&profBack==='home'){const bq=document.createElement('button');bq.type='button';bq.id='bq';bq.textContent='Usuarios bloqueados';bq.style.cssText='flex:0 0 auto;border:1.5px solid rgba(200,160,80,.6);color:#eae2cc;background:rgba(0,0,0,.25)';app.appendChild(bq);bq.onclick=bloqueadosDlg;
 const lo=document.createElement('button');lo.type='button';lo.id='lo';lo.textContent='Cerrar sesión';lo.style.cssText='flex:0 0 auto;border:1.5px solid rgba(200,160,80,.6);color:#eae2cc;background:rgba(0,0,0,.25)';app.appendChild(lo);lo.onclick=()=>dlg('¿Cerrar sesión?',{cancel:1,ok:'Cerrar sesión',cr:1},logout);
@@ -3000,7 +3019,7 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
         if(error){pn.value=f.name;msg(nombreMalo(error)?NOMBRE_NO:'No se ha podido guardar. Revisa tu conexión.');return}}
       f.name=v;pn.value=v;save();subirResumen()}}
   if(mine){$('#av').onclick=$('#avc').onclick=()=>pickAvatar(f,p);}
-  {const mm=$('#mm');if(mm)mm.onclick=()=>go('medallas')}
+  {const mr=$('#mdrow');if(mr){mr.onclick=()=>go('medallas');mr.onkeydown=e=>{if(e.key==='Enter')mr.onclick()}}}
   if(AUTH==='user'&&isUuid(mine?S.uid:f.id)){(async()=>{
     if(mine){if(!RK.raw)await cargarRankings();if(view==='profile')rkPerfilPinta(RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)).map(r=>r.id),true)}
     else{const ids=await rkDe(f.id);if(view==='profile'&&S.profile===f.id)rkPerfilPinta(ids,false)}})()}
@@ -3008,7 +3027,6 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
   app.querySelectorAll('.mt [data-pid]').forEach(b=>goP(b));
   const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
   const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
-  if(mine)app.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>pickSlot(f,p,+b.dataset.slot));
 }
 
 function setup(){
@@ -5496,6 +5514,21 @@ html body .ov.rkcr2 .cr2pp:not(#zz){background:#2f7a4e!important;border-color:tr
 html body .ov.rkcr2 .cr2pp.me:not(#zz){border-color:#e3bf5e!important}
 html body .ov.rkcr2 .cr2pp b:not(#zz){color:#fff!important}
 html body .ov.rkcr2 .cr2f .cr2c:not(.on):not(#zz){background:#cfe9d4!important;color:#1f5a35!important;border:0!important}
+</style>
+<style id="e71">
+/* E-71 · 1. Perfil: marcos finos en Victorias, Mejor racha y Mejor pareja; fila de «Mis medallas» como las de «Mis ligas» */
+html body #app#app.profile .stt:not(#zz){border:1.5px solid #c9a24e!important}
+html body #app#app.profile .rkp2.mdp .rkb2:not(#zz){min-width:0;flex:1 1 auto}
+html body #app#app.profile .rkp2.mdp .rkts:not(#zz){white-space:normal;line-height:1.25;font-size:14px}
+/* 2. Amarillo tostado: cabecera, nombre y % de la tabla de parejas y «Partida manual»; papelera como el lápiz de participantes */
+html body table.mt th:not(#zz){color:#ad770a!important;border-bottom-color:rgba(173,119,10,.55)!important}
+html body table.mt td.mpc:not(#zz),html body table.mt .mnl:not(#zz){color:#ad770a!important}
+html body #app.rks .rkmanl:not(#zz){color:#ad770a!important}
+html body #app#app.rks .card .rkcl button.rkdt:not(.on):not(#zz){width:32px!important;height:32px!important;background:#183327!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
+/* 3. Crear liga / invitar jugadores: verde suave con borde fino de verde más oscuro */
+html body .ov.rkcr2 .cr2pp:not(#zz):not(#zy),html body .ov.rkcr2 .cr2pp.me:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f:not(#zz):not(#zy){background:#d8eddc!important;border:1.5px solid #2f7a4e!important}
+html body .ov.rkcr2 .cr2pp b:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f b:not(#zz):not(#zy){color:#1f3a2c!important}
+html body .ov.rkcr2 .cr2f .cr2c:not(.on):not(#zz):not(#zy){background:#b9e0c3!important;color:#1b5233!important;border:0!important}
 </style>
 </body>
 </html>
