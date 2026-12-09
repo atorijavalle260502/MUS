@@ -3044,7 +3044,7 @@ function setup(){
   /* E-72 · «duelo con VS»: bloque por equipo con baldosas de jugador, ajustes con − y + (puntos de 5 en 5) */
   const tbox=(i,title)=>'<div class="tmB '+(i?'rd':'bl')+'"><b class="tt">'+title+'</b><div class="g">'+slot(i*2)+slot(i*2+1)+'</div><label class="tnb"><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="'+(i?'Equipo rojo':'Equipo azul')+'"></label></div>';
   const STM='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',STP='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
-  const stp=(id,lab,v,d,lo,hi)=>'<div class="stB"><small>'+lab+'</small><span class="stv"><button type="button" class="sm" data-a="'+id+'" data-d="-'+d+'" data-lo="'+lo+'" data-hi="'+hi+'" aria-label="Menos">'+STM+'</button><b class="stn" id="'+id+'">'+v+'</b><button type="button" class="sm" data-a="'+id+'" data-d="'+d+'" data-lo="'+lo+'" data-hi="'+hi+'" aria-label="Más">'+STP+'</button></span></div>';
+  const stp=(id,lab,v,d,lo,hi)=>{const at=sg=>' class="sm" data-a="'+id+'" data-d="'+sg+d+'" data-lo="'+lo+'" data-hi="'+hi+'"';return '<div class="stB"><button type="button"'+at('-')+' aria-label="Menos">'+STM+'</button><span class="mid"><small>'+lab+'</small><b class="stn" id="'+id+'">'+v+'</b></span><button type="button"'+at('')+' aria-label="Más">'+STP+'</button></div>'};
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Nueva partida</h2>'+'</div>'
   +tbox(0,'Tu equipo')+'<div class="vsB"><i>VS</i></div>'+tbox(1,'Equipo rival')
   +'<div class="cfgB"><div class="stg">'+stp('meta','Puntos',c.meta,5,5,META_MAX)+stp('jv','Juegos',c.juegos,1,1,99)+stp('vc','Vacas',c.vacas,1,1,99)+'</div>'
@@ -3092,7 +3092,8 @@ function setup(){
   };
   $('#b').onclick=()=>{SETUP_CONN=false;go('home')};
   if(SETUP_CONN&&!SETUP_SALA)reservarSala();
-  app.querySelectorAll('.stB .sm').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.a),d=+b.dataset.d;let v=(parseInt(t.textContent)||+b.dataset.lo)+d;if(b.dataset.a==='meta')v=Math.round(v/5)*5;t.textContent=Math.max(+b.dataset.lo,Math.min(+b.dataset.hi,v))});
+  const stLim=()=>app.querySelectorAll('.stB .sm').forEach(b=>{const v=parseInt($('#'+b.dataset.a).textContent)||0;b.disabled=+b.dataset.d<0?v<=+b.dataset.lo:v>=+b.dataset.hi});
+  app.querySelectorAll('.stB .sm').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.a),d=+b.dataset.d;let v=(parseInt(t.textContent)||+b.dataset.lo)+d;if(b.dataset.a==='meta')v=Math.round(v/5)*5;t.textContent=Math.max(+b.dataset.lo,Math.min(+b.dataset.hi,v));stLim()});stLim();
   $('#inf').onchange=()=>{const v=$('#inf').checked?'none':'';$('#jv').closest('.stB').style.display=v;$('#vc').closest('.stB').style.display=v};
   $('#ok').onclick=()=>{
     const p=[0,1,2,3].map(i=>$('#p'+i).value);
@@ -5605,6 +5606,19 @@ html body #app#app.setup .stB button.sm:not(#zz):not(#zy){width:28px;height:28px
 html body #app#app.setup .stB button.sm svg{width:15px;height:15px}
 html body #app#app.setup .stB .stv{gap:0;padding:2px 4px 0}
 html body #app#app.setup .stB .stn{font-size:26px}
+/* E-72c · Puntos/Juegos/Vacas: laterales sombreados a todo el alto (el sombreado es el botón) */
+html body #app#app.setup .stB:not(#zz){display:grid;grid-template-columns:32px 1fr 32px;align-items:stretch;height:62px;padding:0;overflow:hidden;background:#ece3c8;border-radius:16px;text-align:center}
+html body #app#app.setup .stB .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+html body #app#app.setup .stB .mid small:not(#zz){font:700 13px/1.1 "DM Sans",ui-rounded,sans-serif;color:#6d6a5f!important;margin:0}
+html body #app#app.setup .stB .stn:not(#zz){flex:none;min-width:0;font:800 28px/1 "DM Sans",ui-rounded,sans-serif;color:#1d2a44}
+html body #app#app.setup .stB button.sm:not(#zz):not(#zy){display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0!important;border:0!important;border-radius:0;box-shadow:none!important;line-height:0;color:#2f7d4f!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:linear-gradient(90deg,rgba(60,50,20,.18),rgba(60,50,20,0))!important}
+html body #app#app.setup .stB button.sm[data-d^="-"]:not(#zz):not(#zy){background:linear-gradient(90deg,rgba(60,50,20,.18),rgba(60,50,20,0))!important}
+html body #app#app.setup .stB button.sm:not([data-d^="-"]):not(#zz):not(#zy){background:linear-gradient(270deg,rgba(60,50,20,.18),rgba(60,50,20,0))!important}
+html body #app#app.setup .stB button.sm[data-d^="-"]:active:not(:disabled):not(#zz):not(#zy){background:linear-gradient(90deg,rgba(47,125,79,.42),rgba(47,125,79,0))!important}
+html body #app#app.setup .stB button.sm:not([data-d^="-"]):active:not(:disabled):not(#zz):not(#zy){background:linear-gradient(270deg,rgba(47,125,79,.42),rgba(47,125,79,0))!important}
+html body #app#app.setup .stB button.sm:disabled:not(#zz):not(#zy){color:rgba(47,125,79,.35)!important;opacity:1}
+html body #app#app.setup .stB button.sm svg{width:16px;height:16px}
+@media (max-height:800px){html body #app#app.setup .stB:not(#zz){height:60px}}
 </style>
 </body>
 </html>
