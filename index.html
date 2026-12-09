@@ -1471,46 +1471,41 @@ table.mt .mnl:active{filter:brightness(1.25)}
 .pnerr:empty{display:none}
 </style>
 <style id="e73">
-html body #app#app:is(.torneos,.torneo,.torform){color:#fff;overflow-y:auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
-#app .ttl{text-align:center;color:#fff;margin:6px 0 12px}
-#app .th3{margin:18px 0 8px;font-size:17px}
-#app .tc,.tov .mp{display:flex;flex-direction:column;gap:10px;background:#f6efdc!important;color:#183327!important;border:0;border-radius:20px;padding:14px!important;margin:0 0 10px;box-sizing:border-box;width:100%;flex:none;text-align:left}
-.tov .mp{width:min(340px,92vw);max-height:85vh;overflow:auto}
-#app button.tcard,#app .tbtn,.tov .tbtn,#app .tchip,.tov .tchip,#app .tfold,#app .ttabs button{font:700 15px "DM Sans",sans-serif;border:0;cursor:pointer}
-#app .tbtn,.tov .tbtn{display:block;width:100%;flex:none;padding:14px;border-radius:999px;background:#e2b24a!important;color:#183327!important;margin:4px 0}
-#app .tdel,.tov .tdel{background:#a4473c!important;color:#fff!important}
-#app .tchip,.tov .tchip{padding:8px 13px;border-radius:999px;background:#e8dec1!important;color:#183327!important}
-#app .tchip.on{background:#1f5a35!important;color:#fff!important}
-:is(#app,.tov) button:disabled{opacity:.4}
-:is(#app,.tov) .trow{display:flex;align-items:center;gap:8px}
-#app .tw{flex-wrap:wrap}
-#app .tc input:not([type=checkbox]),#app #tsy{min-width:0;flex:1;padding:10px;border-radius:12px;border:1.5px solid #d9ceb4;background:#fff!important;color:#183327!important;font-size:16px}
-#app #tsy{flex:0 0 70px}
-:is(#app,.tov) .tmute,#app .tc small{color:#7c7766;font-size:13px;font-weight:600}
-#app .tfold{background:none!important;color:#183327!important;padding:0;text-align:left}
-#app .ttag{display:flex;align-items:center;gap:5px;font-weight:700}
-#app .ttag button{border:0;background:none!important;color:#a4473c!important}
-#app .tsw{flex-direction:row;font-weight:700}
-#app .tnote{text-align:center;margin:4px 0;font-weight:700}
-:is(#app,.tov) .tline{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:700}
-:is(#app,.tov) .tline>span:not(.tduo){flex:1;min-width:0;overflow-wrap:anywhere}
-#app .tline small,#app .tel,#app .tel b{display:block}
-#app .twn{background:rgba(226,178,74,.3);border-radius:12px}
-#app .tduo,.tov .tduo{display:inline-flex;flex:none}
-.tduo>*+*{margin-left:-10px}
+/* E-74 · Torneos: usa las clases de Ligas; aquí solo lo propio */
+html body #app#app.torneos .tbtn,html body #app#app .tbtn,html body .ov.rkcr2 .tbtn{display:block;width:100%;flex:none;padding:13px;border:0;border-radius:999px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#183327!important;font:800 17px "DM Sans",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
+html body .ov.rkcr2 .tdel{background:#a4473c!important;color:#fff!important}
+#app.torneos .th3{color:#fff;margin:14px 0 4px;font-size:17px}
+html body #app#app.torneos .card{background:#f6efdc!important;color:#183327!important;border:0!important;border-radius:22px;padding:14px;text-align:left;width:100%;box-sizing:border-box;flex:none}
+#app .tcard b{display:block;font-size:18px;margin-bottom:8px}
+.trow{display:flex;align-items:center;gap:8px}.tw{flex-wrap:wrap}
+.tduo{display:inline-flex;flex:none}html body #app#app.torneo .rkf>.tduo{flex:0 0 auto!important;width:auto!important;min-width:0}.tduo>*+*{margin-left:-12px}
 .tg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--h),55%,72%);color:#183327;font-weight:800;border:2px solid #fff;box-sizing:border-box}
 #app .trow em{font-style:normal;font-weight:800}
-#app .tpill{text-align:center;font-weight:700;margin:0 0 10px}
-#app .twin{align-items:center;text-align:center}
-#app .twin>div{display:flex;flex-direction:column;align-items:center;gap:4px}
-#app .ttabs{display:flex;gap:6px;margin-bottom:10px;flex:none;width:100%}
-#app .ttabs button{flex:1;padding:9px 2px;border-radius:14px;background:#f6efdc!important;color:#7c7766!important;font-size:12px}
-#app .ttabs button.on{background:#183327!important;color:#f1cf78!important}
-#app .tnav{flex-direction:row;justify-content:space-between;text-align:center}
-#app .tnav b,#app .tnav small{display:block}
-:is(#app,.tov) .tpos{min-width:44px}
-.tov .tstep{justify-content:center;font-size:28px}
-.tov .tstep strong{min-width:50px;text-align:center}
+.tmute{margin:0;color:#7c7766;font-size:13px;font-weight:700}
+.tsym{font-size:34px}
+#app .tnav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;padding:0 0 10px;color:#183327}
+#app .tnav b{display:block;font-size:19px}#app .tnav small{display:block;color:#7c7766;font-weight:700;font-size:13px}
+html body #app#app .tnav button:not(#zz){width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid #e0d4b0!important;background:#f1e7ca!important;color:#183327!important;font-size:24px;padding:0}
+#app .tnav button:disabled{opacity:.35}
+#app .tm{border:1.5px solid #e5d9b6;border-radius:16px;background:#fbf7ea;overflow:hidden;margin-bottom:10px;color:#183327}
+#app .tl{display:flex;align-items:center;gap:10px;padding:9px 12px;font-weight:800}
+#app .tl+.tl{border-top:1px solid #e5d9b6}
+#app .tl>span:not(.tduo),.tpar>span:not(.tduo){flex:1;min-width:0;overflow-wrap:anywhere}
+#app .tl.win{background:#f5e8c4}#app .tl.win strong{color:#a67814;font-size:20px}
+#app .tl.out>*{opacity:.42}
+html body #app#app .tm button.tres:not(#zz){display:block;width:100%;border:0!important;border-top:1px solid #e5d9b6!important;border-radius:0;background:#ece2c6!important;color:#1f5a35!important;font:800 14px "DM Sans",sans-serif;padding:9px;box-shadow:none!important}
+html body #app#app.torneo .rkscr .rkf{height:auto;min-height:68px;padding:8px 4px}
+#app.torneo .tjug{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+#app.torneo .rkn2>small{display:block;color:#7c7766;font-weight:700}
+#app.torneo .tpos{min-width:34px;font-size:17px;color:#7c7766}#app.torneo .tpos.p1{color:#a67814}
+html body #app#app.torneo .twin{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:none;padding:10px}
+#app .twin>div{display:flex;align-items:center;gap:8px}
+.tpar{display:flex;align-items:center;gap:10px;color:#1f3a2c;font-weight:800;padding:3px 0}
+.tpar button{border:0;background:none!important;color:#a4473c!important;font-size:16px}
+html body .ov.rkcr2 .tfold{border:0;background:none!important;color:#1f3a2c!important;font:800 15px "DM Sans",sans-serif;padding:4px 0;box-shadow:none!important}
+.ov.rkcr2 .tstep{display:flex;justify-content:center;align-items:center;gap:18px;color:#1f3a2c;font-size:30px}
+.ov.rkcr2 .tstep .cr2c{flex:0 0 56px;font-size:22px}.ov.rkcr2 .tstep strong{min-width:46px;text-align:center}
+.ov.rkcr2 button:disabled{opacity:.45}
 </style>
 <script src="supabase.js"></script>
 <script id="e73-js">
@@ -1557,93 +1552,116 @@ function tRank(t){
   if(t.el&&t.ct!=null){const w=tRes(t,t.ct);if(w!=null&&(tDone(t)||t.c.length&&t.c.at(-1)[0].r))set(w,3,3,'Ganan el torneo de eliminados')}
   return R.sort((x,y)=>x.a-y.a)
 }
-const tHead=(ti,r)=>'<div class="top"><button id="b">‹ Atrás</button><h2>'+ti+'</h2>'+(r||'')+'</div>';
+const tShuffle=()=>{const a=tMix(TF.pl.map(p=>p.id));TF.pr=[];while(a.length>1)TF.pr.push([a.pop(),a.pop()])};
+const tMe=()=>meId(),tSv=p=>rkSv(p,28,1.6);
+const T_X='<path d="M6 6l12 12M18 6L6 18"/>',T_PLUS='<path d="M12 5.5v13M5.5 12h13"/>';
+const tCk=()=>rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8);
+const tChip=(t,on,a)=>'<button type="button" class="cr2c'+(on?' on':'')+'" '+a+'>'+(on?tCk():'')+t+'</button>';
+const tCab=(t,id)=>'<div class="cr2h">'+rkSv(RKG.tr,30,1.8)+'<h2>'+t+'</h2><button type="button" class="cr2x" id="'+id+'" aria-label="Cerrar">'+rkSv(T_X,18,2.6)+'</button></div>';
+const tIco=p=>p.g||p.id!==tMe()?tNm(p):'Tú';
 function torneos(){
   const n=Math.max(2,Math.floor((Math.min(innerWidth,480)-120)/52));
-  const card=t=>{const k=t.pr.length>n?n:t.pr.length,rest=(t.pr.length-k)*2;return'<button type="button" class="tc tcard" data-t="'+t.id+'"><b><span>'+t.sy+'</span> '+esc(t.n)+'</b><span class="trow">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,30)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span></button>'};
-  const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(card).join('')||'<div class="tc tmute">'+v+'</div>');
-  app.innerHTML='<h2 class="ttl">Mis torneos</h2><button type="button" class="tbtn" id="tn">+ Crear torneo</button>'+sec('Torneos en curso',tL().filter(t=>!tDone(t)),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(tDone),'Aún no ha terminado ninguno.');
-  $('#tn').onclick=()=>{tNew();go('torform')};
+  const card=t=>{const k=Math.min(n,t.pr.length),rest=(t.pr.length-k)*2;return'<button type="button" class="card tcard" data-t="'+t.id+'"><b>'+t.sy+' '+esc(t.n)+'</b><span class="trow">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,30)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span></button>'};
+  const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(card).join('')||'<div class="card tmute">'+v+'</div>');
+  app.innerHTML='<div class="top"><h2>Mis torneos</h2></div><button type="button" class="tbtn" id="tn">+ Crear torneo</button>'+sec('Torneos en curso',tL().filter(t=>!tDone(t)),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(tDone),'Aún no ha terminado ninguno.');
+  $('#tn').onclick=()=>tForm();
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TID=b.dataset.t;TTAB='p';TRD={};go('torneo')});
 }
-function tNew(t){TF=t?{id:t.id,n:t.n,sy:t.sy,mode:t.mode,el:t.el,pl:[...t.pl],pr:t.pr.map(p=>[...p]),open:false,sel:null}:{id:null,n:'',sy:'🏆',mode:'mano',el:false,pl:[],pr:[],open:true,sel:null}}
-const tShuffle=()=>{const a=tMix(TF.pl.map(p=>p.id));TF.pr=[];while(a.length>1)TF.pr.push([a.pop(),a.pop()])};
-function torform(){
-  if(!TF)return go('torneos');
-  const F=TF,old=tL().find(t=>t.id===F.id),lock=!!old&&tPl(old),dis=lock?' disabled':'';
-  const mid=(live().find(f=>f.id===meId())||{}).id,fr=live().filter(f=>!f.gen&&f.id!==mid),has=id=>F.pl.some(p=>p.id===id);
-  const chip=(id,t)=>'<button type="button" class="tchip'+(has(id)?' on':'')+'" data-f="'+id+'">'+t+'</button>';
-  const used=new Set(F.pr.flat()),free=F.pl.filter(p=>!used.has(p.id));
-  const seg=(k,v,t)=>'<button type="button" class="tchip'+(F[k]===v?' on':'')+'" data-k="'+k+'" data-v="'+v+'"'+dis+'>'+t+'</button>';
-  let h=tHead(old?'Ajustes':'Crear torneo')+'<div class="tc"><b>Nombre y símbolo</b><div class="trow"><select id="tsy" data-cs="1" aria-label="Símbolo">'+RK_EMO.map(e=>'<option'+(e===F.sy?' selected':'')+'>'+e+'</option>').join('')+'</select><input id="tnm" maxlength="30" placeholder="Nombre del torneo" value="'+esc(F.n)+'"></div></div>';
-  h+='<div class="tc"><button type="button" class="tfold" id="tver">Ver jugadores ('+F.pl.length+') '+(F.open?'▴':'▾')+'</button>';
-  if(F.open){
-    if(!lock)h+=(mid?'<div class="trow tw">'+chip(mid,'Yo')+'</div>':'')+'<b>Amigos</b><div class="trow tw">'+(fr.map(f=>chip(f.id,esc(f.name))).join('')||'<span class="tmute">Aún no tienes amigos…</span>')+'</div><b>Otra persona</b><div class="trow"><input id="tg" maxlength="'+NAME_MAX+'" placeholder="Nombre"><button type="button" class="tchip on" id="tga">Añadir</button></div>';
-    h+='<div class="trow tw">'+F.pl.map(p=>'<span class="ttag">'+tAv(p,24)+esc(tNm(p))+(lock?'':'<button type="button" data-x="'+p.id+'" aria-label="Quitar">✕</button>')+'</span>').join('')+'</div>';
-  }
-  h+='</div><div class="tc"><b>Parejas</b><div class="trow">'+seg('mode','mano','A mano')+seg('mode','azar','Aleatorias')+'</div>';
-  if(F.mode==='mano'&&!lock&&free.length)h+='<span class="tmute">Toca dos jugadores para emparejarlos</span><div class="trow tw">'+free.map(p=>'<button type="button" class="tchip'+(F.sel===p.id?' on':'')+'" data-s="'+p.id+'">'+esc(tNm(p))+'</button>').join('')+'</div>';
-  h+=F.pr.map((p,i)=>'<div class="tline">'+tDuo(F,i,28)+'<span>'+tPN(F,i)+'</span>'+(!lock&&F.mode==='mano'?'<button type="button" class="tchip" data-u="'+i+'" aria-label="Deshacer pareja">✕</button>':'')+'</div>').join('');
-  if(F.mode==='azar'&&!lock)h+='<button type="button" class="tchip" id="tsh">Sortear de nuevo</button>';
-  h+='</div><label class="tc tsw"><input type="checkbox" id="tel"'+(F.el?' checked':'')+dis+'> Generar torneo entre eliminados</label>'+(lock?'<p class="tnote">Ya hay partidas jugadas: solo puedes cambiar nombre y símbolo.</p>':'')+'<p class="tnote" id="terr" role="alert"></p><button type="button" class="tbtn" id="tok">'+(old?'Guardar':'Crear torneo')+'</button>'+(old?'<button type="button" class="tbtn tdel" id="tdel">Eliminar torneo</button>':'');
-  const sc=app.scrollTop;app.innerHTML=h;app.scrollTop=sc;
-  const on=(s,fn)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>{fn(e.dataset);torform()});
-  const chg=()=>{F.sel=null;if(F.mode==='azar')tShuffle()};
-  const drop=id=>{F.pl=F.pl.filter(p=>p.id!==id);F.pr=F.pr.filter(p=>!p.includes(id));chg()};
-  $('#tnm').oninput=e=>F.n=e.target.value;$('#tsy').onchange=e=>F.sy=e.target.value;
-  $('#tel').onchange=e=>F.el=e.target.checked;
-  on('#tver',()=>F.open=!F.open);
-  on('[data-f]',d=>{if(has(d.f))drop(d.f);else{F.pl.push({id:d.f,n:fname(d.f)});chg()}});
-  on('[data-x]',d=>drop(d.x));
-  on('#tga',()=>{const v=$('#tg').value.trim();if(v){F.pl.push({id:'g'+uid(),n:v,g:1});chg()}});
-  on('[data-k]',d=>{if(F[d.k]!==d.v){F[d.k]=d.v;F.pr=[];chg()}});
-  on('[data-s]',d=>{if(F.sel&&F.sel!==d.s){F.pr.push([F.sel,d.s]);F.sel=null}else F.sel=F.sel?null:d.s});
-  on('[data-u]',d=>F.pr.splice(+d.u,1));
-  on('#tsh',tShuffle);
-  $('#b').onclick=()=>go(old?'torneo':'torneos');
-  $('#tok').onclick=()=>{
-    const err=t=>$('#terr').textContent=t,n=F.n.trim();
-    if(!n)return err('Pon un nombre al torneo.');
-    if(!lock){if(F.pl.length<4)return err('Hacen falta al menos 4 jugadores.');if(F.pl.length%2)return err('Los jugadores tienen que ser un número par.');if(F.pr.length*2!==F.pl.length)return err('Quedan jugadores sin pareja.')}
-    const base={n,sy:F.sy};
-    if(old){const same=JSON.stringify([old.pl,old.pr,old.el])===JSON.stringify([F.pl,F.pr,F.el]);Object.assign(old,base);if(!lock){Object.assign(old,{mode:F.mode,el:F.el,pl:F.pl,pr:F.pr});if(!same)Object.assign(old,tBuild(F.pr.length,F.el));TRD={}}}
-    else{const t={id:'t'+uid(),...base,mode:F.mode,el:F.el,pl:F.pl,pr:F.pr,...tBuild(F.pr.length,F.el)};tL().unshift(t);TID=t.id;TTAB='p';TRD={}}
-    save();go('torneo')};
-  if(old)$('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar'},()=>{S.tor=tL().filter(t=>t!==old);save();go('torneos')});
+/* Crear / Ajustes: mismo menú que «Crear liga» */
+function tForm(old){
+  const me={id:tMe(),n:fname(tMe())},lock=!!old&&tPl(old);
+  const F=TF=old?{n:old.n,sy:old.sy,mode:old.mode,el:old.el,pl:[...old.pl],pr:old.pr.map(p=>[...p]),open:false,sel:null}:{n:'',sy:'🏆',mode:'mano',el:false,pl:[me],pr:[],open:true,sel:null};
+  const d=rkOv(tCab(old?'Ajustes':'Crear torneo','cx')+'<div class="cr2b" id="tfb"></div>'),q=x=>d.querySelector(x);
+  const has=id=>F.pl.some(p=>p.id===id),chg=()=>{F.sel=null;F.pr=F.pr.filter(p=>p.every(has));if(F.mode==='azar')tShuffle()};
+  const tit=(ic,t,x)=>'<div class="cr2t">'+rkSv(ic,22,1.9)+'<b>'+t+'</b>'+(x||'')+'</div>';
+  const av=p=>p.g?tAv(p,36):rkAv(p.id===me.id?S.uid:p.id,36);
+  const pinta=()=>{
+    const used=new Set(F.pr.flat()),free=F.pl.filter(p=>!used.has(p.id)),body=q('#tfb'),sc=body.scrollTop;
+    body.innerHTML='<div class="cr2s">'+tit('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>','Nombre del torneo')+'<div class="cr2n1"><button type="button" class="cr2sy" id="tsy" aria-label="Cambiar símbolo">'+F.sy+'</button><input id="rkn" maxlength="30" placeholder="Ej. Torneo de Navidad" autocomplete="off" value="'+esc(F.n)+'"></div></div>'
+    +'<div class="cr2s">'+tit(RKG.pe,'Participantes','<small>(mínimo 4)</small>')+(old?'<button type="button" class="tfold" id="tver">Ver jugadores ('+F.pl.length+') '+(F.open?'▴':'▾')+'</button>':'')+(F.open?'<div class="cr2pl">'+F.pl.map(p=>'<div class="cr2pp'+(p.id===me.id?' me':'')+'">'+av(p)+'<b>'+esc(tIco(p))+'</b></div>').join('')+'</div>':'')+(lock?'':'<button type="button" class="cr2inv" id="tinv">'+rkSv(T_PLUS,18,2.5)+'Invitar jugadores</button>')+'</div>'
+    +'<div class="cr2s">'+tit(RKG.pe,'Parejas')+'<div class="cr2r">'+tChip('A mano',F.mode==='mano','data-md="mano"'+(lock?' disabled':''))+tChip('Aleatorias',F.mode==='azar','data-md="azar"'+(lock?' disabled':''))+'</div>'
+    +(F.mode==='mano'&&!lock&&free.length>1?'<p class="tmute">Toca dos jugadores para emparejarlos</p><div class="trow tw">'+free.map(p=>tChip(esc(tIco(p)),F.sel===p.id,'data-s="'+p.id+'"')).join('')+'</div>':'')
+    +F.pr.map((p,i)=>'<div class="tpar">'+tDuo(F,i,28)+'<span>'+tPN(F,i)+'</span>'+(!lock&&F.mode==='mano'?'<button type="button" data-u="'+i+'" aria-label="Deshacer pareja">✕</button>':'')+'</div>').join('')
+    +(F.mode==='azar'&&!lock&&F.pr.length?'<button type="button" class="cr2inv" id="tsh">Sortear de nuevo</button>':'')+'</div>'
+    +'<div class="cr2s">'+tit(RKG.tr,'Torneo entre eliminados')+'<div class="cr2r">'+tChip('Sin él',!F.el,'data-el="0"'+(lock?' disabled':''))+tChip('Generarlo',F.el,'data-el="1"'+(lock?' disabled':''))+'</div></div>'
+    +(lock?'<p class="tmute">Ya hay partidas jugadas: solo puedes cambiar nombre y símbolo.</p>':'')+'<p class="cr2e" id="terr" role="alert"></p><button type="button" class="cr2ok" id="tok">'+(old?'Guardar':'Crear torneo')+'</button>'+(old?'<button type="button" class="tbtn tdel" id="tdel">Eliminar torneo</button>':'');
+    body.scrollTop=sc;
+    const on=(s,fn)=>d.querySelectorAll(s).forEach(e=>e.onclick=()=>{fn(e.dataset);pinta()});
+    q('#rkn').oninput=e=>F.n=e.target.value;
+    on('#tver',()=>F.open=!F.open);
+    on('[data-md]',x=>{if(F.mode!==x.md){F.mode=x.md;F.pr=[];chg()}});
+    on('[data-el]',x=>F.el=x.el==='1');
+    on('[data-s]',x=>{if(F.sel&&F.sel!==x.s){F.pr.push([F.sel,x.s]);F.sel=null}else F.sel=F.sel?null:x.s});
+    on('[data-u]',x=>F.pr.splice(+x.u,1));
+    on('#tsh',tShuffle);
+    q('#tsy').onclick=()=>{const e=rkOv(tCab('Elige un símbolo','ex')+'<div class="cr2b"><div class="cr2eg">'+RK_EMO.map(m=>'<button type="button" class="cr2em'+(m===F.sy?' on':'')+'" data-sy="'+m+'">'+m+'</button>').join('')+'</div></div>');e.querySelector('#ex').onclick=()=>e.remove();e.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{F.sy=b.dataset.sy;e.remove();pinta()})};
+    if(q('#tinv'))q('#tinv').onclick=invitar;
+    q('#tok').onclick=guardar;
+    if(old)q('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},()=>{S.tor=tL().filter(t=>t!==old);save();d.remove();go('torneos')});
+  };
+  const invitar=()=>{
+    const fr=live().filter(f=>!f.gen&&f.id!==me.id);
+    const e=rkOv(tCab('Invitar jugadores','ix')+'<div class="cr2b"><div class="cr2n1"><input id="rkn" class="tg-in" maxlength="'+NAME_MAX+'" placeholder="Escribe un nombre" autocomplete="off"><button type="button" class="cr2c on" id="tga">Añadir</button></div><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div>');
+    const fila=(av,n,on,id)=>'<div class="cr2f">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
+    const lista=()=>{e.querySelector('#il').innerHTML=F.pl.filter(p=>p.g).map(p=>fila(tAv(p,40),p.n,true,p.id)).join('')+(fr.map(f=>fila(rkAv(f.id,40),f.name,has(f.id),f.id)).join('')||'<p class="cr2n">Aún no tienes amigos…</p>');
+      e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()})};
+    e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
+    lista();e.querySelector('#ix').onclick=e.querySelector('#ik').onclick=()=>e.remove();
+  };
+  const guardar=()=>{
+    const err=t=>q('#terr').textContent=t,n=F.n.trim();
+    if(!n)return err('Ponle un nombre al torneo.');
+    if(!lock){if(F.pl.length<4)return err('Hacen falta al menos 4 jugadores, contándote a ti.');if(F.pl.length%2)return err('Los jugadores tienen que ser un número par.');if(F.pr.length*2!==F.pl.length)return err('Quedan jugadores sin pareja.')}
+    if(old){const same=JSON.stringify([old.pl,old.pr,old.el])===JSON.stringify([F.pl,F.pr,F.el]);Object.assign(old,{n,sy:F.sy});if(!lock){Object.assign(old,{mode:F.mode,el:F.el,pl:F.pl,pr:F.pr});if(!same){Object.assign(old,tBuild(F.pr.length,F.el));TRD={}}}}
+    else{const t={id:'t'+uid(),n,sy:F.sy,mode:F.mode,el:F.el,pl:F.pl,pr:F.pr,...tBuild(F.pr.length,F.el)};tL().unshift(t);TID=t.id;TTAB='p';TRD={}}
+    save();d.remove();go('torneo')};
+  q('#cx').onclick=()=>d.remove();pinta();
+}
+/* Partidas del torneo con 4 cuentas: cuentan como partida sin liga (ELO y estadísticas) */
+const tRec=(t,x)=>({id:x.h||(x.h=uid()),t:x.s.map(s=>[...t.pr[tRes(t,s)]]),w:x.r[0]>x.r[1]?0:1,cfg:{...S.cfg},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[...x.r],am:1,tn:['',''],inv:0,rk:[]});
+const tValen=t=>tAll(t).filter(x=>x.r).map(x=>tRec(t,x)).filter(cuatroCuentas);
+function tSumar(t){
+  const L=tValen(t);
+  dlg('Se sumarán '+L.length+(L.length===1?' partida':' partidas')+' al ELO y a las estadísticas. Después ya no podrás cambiar los resultados.',{cancel:1,ok:'Sumar'},()=>{
+    L.forEach(rec=>{if(!S.hist.some(h=>h.id===rec.id)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}});t.closed=1;subirResumen();save();torneo()});
 }
 function torneo(){
   const t=tG();if(!t)return go('torneos');
   if(!t.el&&TTAB==='e')TTAB='p';
-  const all=tAll(t),done=tDone(t);
-  let h=tHead(t.sy+' '+esc(t.n),'<button id="tcfg" aria-label="Ajustes">'+ICO_GEAR+'</button>')+'<p class="tpill">'+(done?'Terminado':'En curso')+' · '+all.filter(x=>x.r).length+' de '+all.length+' partidos</p>';
-  if(done){const R=tRank(t);h+='<div class="tc twin">'+R.slice(0,3).map(r=>'<div>'+['🥇','🥈','🥉'][r.a-1]+tDuo(t,r.i,r.a===1?48:32)+'<b>'+tPN(t,r.i)+'</b></div>').join('')+'</div>'}
-  h+='<div class="ttabs">'+[['p','Torneo principal'],t.el&&['e','Torneo de eliminados'],['j','Parejas'],['c','Clasificación']].filter(Boolean).map(a=>'<button type="button" data-tab2="'+a[0]+'" class="'+(TTAB===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>';
+  const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
+  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(done?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
+  if(done){const R=tRank(t);h+='<div class="card twin">'+R.slice(0,3).map(r=>'<div>'+['🥇','🥈','🥉'][r.a-1]+tDuo(t,r.i,r.a===1?44:30)+'<b>'+tPN(t,r.i)+'</b></div>').join('')+(t.closed?'<small>Sumado al ELO y estadísticas</small>':tValen(t).length?'<button type="button" class="tbtn" id="tsum">Sumar al ELO y estadísticas</button>':'')+'</div>'}
+  else h+='<div class="rkst"><div class="card"><b>'+t.pr.length+'</b><small>Parejas</small></div><div class="card"><b>'+n+'</b><small>Partidos jugados</small></div></div>';
+  const tabs=[['p',tSv(RKG.tr),'Principal'],t.el&&['e',tSv('<path d="M5 5l14 14M19 5 5 19M4 15l5 5M20 15l-5 5"/>'),'Eliminados'],['j',tSv(RKG.pe),'Parejas'],['c',tSv(RKG.pa),'Clasificación']].filter(Boolean);
+  h+='<div class="rktabs">'+tabs.map(a=>'<button type="button" data-tab2="'+a[0]+'" class="'+(TTAB===a[0]?'on':'')+'"><span>'+a[1]+'</span>'+a[2]+'</button>').join('')+'</div>';
+  let head='',body='';
   if(TTAB==='p'||TTAB==='e'){
-    const L=TTAB==='p'?t.m:t.c;
-    if(!L.length)h+='<div class="tc tmute">Con estas parejas no hace falta jugar eliminados.</div>';
+    const L=TTAB==='p'?t.m:t.c;head=TTAB==='p'?'Torneo principal':'Torneo de eliminados';
+    if(!L.length)body='<p class="rkn0">Con estas parejas no hace falta jugar eliminados.</p>';
     else{
       let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
       const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
-      h+='<div class="tc trow tnav"><button type="button" class="tchip" data-r="-1"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" class="tchip" data-r="1"'+(k<L.length-1?'':' disabled')+'>›</button></div>';
-      h+=L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tc">'+q.map((p,i)=>'<div class="tline'+(x.r&&x.r[i]>x.r[1-i]?' twn':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)?'':'<button type="button" class="tchip'+(x.r?'':' on')+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'}).join('');
+      body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.closed?'':'<button type="button" class="tres" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'}).join('');
     }
-  }else if(TTAB==='j')h+=t.pr.map((p,i)=>'<div class="tc tline">'+tDuo(t,i,38)+'<span>'+p.map(id=>{const j=tP(t,id);return'<span class="tel"><b>'+esc(tNm(j))+'</b><small>'+(j.g?'Sin cuenta':'ELO '+rkElo(id))+'</small></span>'}).join('')+'</span></div>').join('');
-  else h+='<div class="tc">'+tRank(t).map(r=>'<div class="tline"><strong class="tpos">'+(r.a?r.a+'º'+(r.b>r.a?'–'+r.b+'º':''):'–')+'</strong>'+tDuo(t,r.i,30)+'<span>'+tPN(t,r.i)+'<small>'+r.s+'</small></span></div>').join('')+'</div>';
-  const sc=app.scrollTop;app.innerHTML=h;app.scrollTop=sc;
-  $('#b').onclick=()=>go('torneos');$('#tcfg').onclick=()=>{tNew(t);go('torform')};
+  }else if(TTAB==='j'){head='Parejas';body=t.pr.map((p,i)=>'<div class="rkf rkfp">'+tDuo(t,i,38)+'<span class="rkn2">'+p.map(id=>{const j=tP(t,id);return'<span class="tjug"><span class="rknm">'+esc(tIco(j))+'</span>'+(j.g?'<small>Sin cuenta</small>':'<span class="rkel"><small>ELO</small><b>'+rkElo(id===tMe()?S.uid:id)+'</b></span>')+'</span>'}).join('')+'</span></div>').join('')}
+  else{head='Clasificación';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'">'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span><small>'+r.s+'</small></span></div>').join('')}
+  const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
+  app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
+  app.querySelector('.rkscr').scrollTop=sc;
+  $('#b').onclick=()=>go('torneos');$('#tcfg').onclick=()=>tForm(t);
+  if($('#tsum'))$('#tsum').onclick=()=>tSumar(t);
   app.querySelectorAll('[data-tab2]').forEach(b=>b.onclick=()=>{TTAB=b.dataset.tab2;torneo()});
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{TRD[TTAB]+=+b.dataset.r;torneo()});
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tScore(t,b.dataset.m));
 }
 function tScore(t,mid){
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[...x.r]:[0,0];
-  const d=document.createElement('div');d.className='ov c tov';
-  d.innerHTML='<div class="mp">'+q.map((p,i)=>'<div class="tline">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="trow tstep"><button type="button" class="tchip" data-d="-1" data-i="'+i+'">−</button><strong id="tv'+i+'">'+v[i]+'</strong><button type="button" class="tchip" data-d="1" data-i="'+i+'">+</button></div>').join('')+'<button type="button" class="tbtn" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'<button type="button" class="tchip" id="tvno">Cancelar</button></div>';
-  document.body.appendChild(d);
+  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="tstep">'+tChip('−',false,'data-d="-1" data-i="'+i+'"')+'<strong id="tv'+i+'">'+v[i]+'</strong>'+tChip('+',false,'data-d="1" data-i="'+i+'"')+'</div>').join('')+'<button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
   const ok=d.querySelector('#tvok'),chk=()=>ok.disabled=v[0]===v[1];chk();
   d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('#tv'+i).textContent=v[i];chk()});
   const apply=r=>{ /* prueba en una copia y avisa si se borran resultados posteriores */
-    const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q}else delete y.r;tClean(c);
+    const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;tClean(c);
     const lost=tAll(t).filter(z=>z.i!==mid&&z.r).length-tAll(c).filter(z=>z.i!==mid&&z.r).length;
     const done=()=>{t.m=c.m;t.c=c.c;save();d.remove();torneo()};
     if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
@@ -2229,7 +2247,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-73';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-74';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2422,7 +2440,7 @@ function welcome(){
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
-function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({torneos,torneo,torform,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
+function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({torneos,torneo,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
