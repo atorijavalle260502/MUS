@@ -1552,6 +1552,15 @@ html body #app#app .tm button.tres:not(#zz){width:auto;margin:2px auto 8px;paddi
 html body #app#app .tpage .cr2t small{color:#7c7766!important}html body #app#app .tpage button.tpj:not(#zz){height:38px;flex:none}#app .tcols{align-content:start}html body #app#app .tm button.tres.tres:not(#zz){width:auto!important;min-width:0!important;margin:2px auto 8px!important;display:block!important}
 html body #app#app .tpage .cr2s{margin:0 0 4px}html body #app#app .tpage>*{margin-bottom:4px}html body #app#app .tpage>.tmute{color:#fff!important;text-align:center}html body #app#app .tpage button.tbtn.tdel:not(#zz){background:#a4473c!important;color:#fff!important;margin-top:8px}
 #app .tm .tval{display:block;text-align:center;color:#2f7a4e;font-weight:800;font-size:12px;padding:3px 0 7px}
+
+html body #app#app.torneo .tcamp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;text-align:center;padding:16px 14px 14px;margin-bottom:12px;border-radius:22px;background:linear-gradient(135deg,#f5dc8e,#e2b24a);box-shadow:0 5px 0 rgba(0,0,0,.12);color:#1f3a2c}
+html body #app#app.torneo .tcamp b{font-size:21px;font-weight:800;line-height:1.25}
+html body #app#app.torneo .tcamp>span{font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#6b5420}
+html body #app#app.torneo .tpos i{font-style:normal;font-weight:900}
+html body #app#app.torneo .tpos.p1 i,html body #app#app.torneo .tpos.p2 i,html body #app#app.torneo .tpos.p3 i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+html body #app#app.torneo .tpos.p1 i{background-image:linear-gradient(180deg,#fff3b8,#f4c542 48%,#b98412)}
+html body #app#app.torneo .tpos.p2 i{background-image:linear-gradient(180deg,#fff,#cdd5df 50%,#8b96a4)}
+html body #app#app.torneo .tpos.p3 i{background-image:linear-gradient(180deg,#f7c493,#cd7f32 50%,#8a4f1d)}
 </style>
 
 <script src="supabase.js"></script>
@@ -1713,7 +1722,7 @@ function torneo(){
   if(!t.el&&TTAB==='e')TTAB='p';
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
   let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
-  if(t.fin){const R=tRank(t);h+='<div class="card twin">'+R.slice(0,3).map(r=>'<div>'+['🥇','🥈','🥉'][r.a-1]+tDuo(t,r.i,r.a===1?44:30)+'<b>'+tPN(t,r.i)+'</b></div>').join('')+'</div>'}
+  if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<b>'+tPN(t,r.i)+'</b><span>Ganadores</span></div>').join('')}
   else if(done&&!t.ro)h+='<button type="button" class="tbtn" id="tfin">Finalizar torneo</button>';
   else h+='<div class="rkst"><div class="card"><b>'+t.pr.length+'</b><small>Parejas</small></div><div class="card"><b>'+n+'</b><small>Partidos jugados</small></div></div>';
   const tabs=[['p',tSv(RKG.tr),'Principal'],t.el&&['e',tSv('<path d="M5 5l14 14M19 5 5 19M4 15l5 5M20 15l-5 5"/>'),'Eliminados'],['j',tSv(RKG.pe),'Parejas'],['c',tSv(RKG.pa),'Clasificación']].filter(Boolean);
@@ -1729,7 +1738,7 @@ function torneo(){
       +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.ro||t.fin?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<button type="button" class="tres" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
-  else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'">'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span><small>'+r.s+'</small></span></div>').join('')}
+  else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span><small>'+r.s+'</small></span></div>').join('')}
   const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   app.querySelector('.rkscr').scrollTop=sc;
@@ -2332,7 +2341,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-76';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-77';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
