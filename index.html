@@ -1691,9 +1691,28 @@ const tCk=()=>rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8);
 const tChip=(t,on,a)=>'<button type="button" class="cr2c'+(on?' on':'')+'" '+a+'>'+(on?tCk():'')+t+'</button>';
 const tCab=(t,id)=>'<div class="cr2h">'+rkSv(RKG.tr,30,1.8)+'<h2>'+t+'</h2><button type="button" class="cr2x" id="'+id+'" aria-label="Cerrar">'+rkSv(T_X,18,2.6)+'</button></div>';
 const tIco=p=>p.g||p.id!==tMe()?tNm(p):'Tú';
+/* E-79 · En qué ronda estás (torneo en curso) o dónde caíste (torneo terminado) */
+function tMy(t){
+  const mia=t.pr.findIndex(p=>p.some(id=>id===meId()||id===S.uid)),F=t.m.at(-1)[0];
+  const corta=k=>{const r=tRName(t,k);return r==='Final'?'la final':r.startsWith('Ronda')?'la '+r.toLowerCase():r.split(' ')[0].toLowerCase()};
+  if(mia>=0){
+    if(F.r&&tRes(t,{w:F.i})===mia)return{gana:1};
+    const juega=x=>x.s.some(s=>tRes(t,s)===mia);
+    const k=t.m.findIndex(r=>r.some(x=>!x.r&&juega(x)));
+    if(!t.fin&&k>=0)return{a:tRName(t,k),b:'ronda actual'};
+    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:tCName(t,c),b:'de eliminados'}}
+    const out=t.m.findIndex(r=>r.some(x=>x.r&&juega(x)&&tRes(t,{l:x.i})===mia));
+    if(out>=0)return{a:'Eliminado en '+corta(out),b:''};
+  }
+  if(t.fin)return{a:'Terminado',b:''};
+  const k=t.m.findIndex(r=>r.some(x=>!x.r));
+  return k<0?{a:'Cuadro completo',b:'falta finalizar'}:{a:tRName(t,k),b:'ronda actual'};
+}
 function torneos(){
-  const n=Math.max(2,Math.floor((Math.min(innerWidth,480)-120)/52));
-  const card=t=>{const k=Math.min(n,t.pr.length),rest=(t.pr.length-k)*2;return'<button type="button" class="card tcard" data-t="'+t.id+'"><b>'+t.sy+' '+esc(t.n)+'</b><span class="trow">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,30)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span></button>'};
+  const card=t=>{const k=Math.min(2,t.pr.length),rest=(t.pr.length-k)*2,my=tMy(t),R=t.m.length;
+    return'<button type="button" class="card tcard" data-t="'+t.id+'">'
+    +'<span class="tch"><span class="tcem">'+t.sy+'</span><span class="tcin"><span class="tct"><b>'+esc(t.n)+'</b><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+'</i></span><small>'+R+(R>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></span>'
+    +'<span class="tcf"><span class="tcavs">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,34)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">GANADOR</strong>':'<b>'+my.a+'</b>'+(my.b?'<small>'+my.b+'</small>':''))+'</span></span></button>'};
   const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(card).join('')||'<div class="card tmute">'+v+'</div>');
   app.innerHTML='<div class="top"><h2>Mis torneos</h2></div><button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+sec('Torneos en curso',tL().filter(t=>!t.fin),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(t=>t.fin),'Aún no ha terminado ninguno.');
   $('#tn').onclick=()=>tForm();
@@ -1701,7 +1720,7 @@ function torneos(){
   tCargar();
 }
 /* Crear / Ajustes: mismo menú que «Crear liga» */
-function tForm(old){TFO=old||null;go('torform')}
+function tForm(old){TFO=old||null;go('torform');app.scrollTop=0}
 function torform(){
   const old=TFO;
   const me={id:tMe(),n:fname(tMe())},lock=!!old&&tPl(old);
@@ -1797,7 +1816,7 @@ function torneo(){
   if(!t.el&&TTAB==='e')TTAB='p';
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
   let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
-  if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<b>'+tPN(t,r.i)+'</b><span>Ganadores</span></div>').join('')}
+  if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<span class="tcamt"><b>'+tPN(t,r.i)+'</b><span>Ganadores</span></span></div>').join('')}
   else if(done&&!t.ro)h+='<button type="button" class="tbtn" id="tfin">Finalizar torneo</button>';
   else h+='<div class="rkst"><div class="card"><b>'+t.pr.length+'</b><small>Parejas</small></div><div class="card"><b>'+n+'</b><small>Partidos jugados</small></div></div>';
   const tabs=[['p',tSv(RKG.tr),'Principal'],t.el&&['e',tSv('<path d="M5 5l14 14M19 5 5 19M4 15l5 5M20 15l-5 5"/>'),'Eliminados'],['j',tSv(RKG.pe),'Parejas'],['c',tSv(RKG.pa),'Clasificación']].filter(Boolean);
@@ -2416,7 +2435,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-78';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-79';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -5978,6 +5997,53 @@ html body #app#app.setup .stB button.sm:not([data-d^="-"]):active:not(:disabled)
 html body #app#app.setup .stB button.sm:disabled:not(#zz):not(#zy){color:rgba(47,125,79,.35)!important;opacity:1}
 html body #app#app.setup .stB button.sm svg{width:16px;height:16px}
 @media (max-height:800px){html body #app#app.setup .stB:not(#zz){height:60px}}
+</style>
+<style id="e79">
+/* E-79 · 1. Mis torneos: tarjeta como la de las ligas */
+html body #app#app.torneos .card.tcard:not(#zz){display:flex;flex-direction:column;align-items:stretch;gap:12px;flex:none;padding:16px 14px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+html body #app#app.torneos .tch{display:flex;align-items:center;gap:12px;min-width:0}
+html body #app#app.torneos .tcem{flex:none;width:60px;text-align:center;font-size:52px;line-height:1.15}
+html body #app#app.torneos .tcin{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+html body #app#app.torneos .tct{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+html body #app#app.torneos .tct b{font:800 19px/1.25 "DM Sans",sans-serif;color:#1f3a2c;overflow-wrap:anywhere}
+html body #app#app.torneos .tcst{font:800 12px "DM Sans",sans-serif;font-style:normal;padding:3px 10px;border-radius:999px;background:#dcefd9;color:#1f5a35}
+html body #app#app.torneos .tcst.off{background:#e8e0c8;color:#6d6a5f}
+html body #app#app.torneos .tcin small{font:700 14px "DM Sans",sans-serif;color:#7c7766}
+html body #app#app.torneos .tcgo{flex:none;display:grid;color:#e0b04a}
+html body #app#app.torneos .tcf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body #app#app.torneos .tcavs{flex:none;display:flex;align-items:center;gap:5px}
+html body #app#app.torneos .tcavs em{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f3e9c8;box-shadow:0 2px 5px rgba(0,0,0,.2);font:800 13px "DM Sans",sans-serif;font-style:normal;color:#1f3a2c}
+html body #app#app.torneos .tcpos{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:1.5px solid #e0d4b0;padding-left:10px;text-align:center}
+html body #app#app.torneos .tcpos b{font:800 17px/1.2 "DM Sans",sans-serif;color:#1f3a2c}
+html body #app#app.torneos .tcpos small{font:700 12px "DM Sans",sans-serif;color:#7c7766}
+html body #app#app.torneos .tcwin{font:800 17px "DM Sans",sans-serif;letter-spacing:.06em;color:#1f3a2c;background:linear-gradient(135deg,#f5dc8e,#e2b24a);border-radius:14px;padding:7px 14px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+/* 2. Cuadro de ganadores: compacto, en una fila */
+html body #app#app.torneo .tcamp:not(#zz){flex-direction:row;justify-content:center;gap:12px;padding:8px 14px;margin-bottom:8px;border-radius:18px;text-align:left}
+html body #app#app.torneo .tcamp .tduo>*{zoom:.58}
+html body #app#app.torneo .tcamp>span.tcamt{display:flex;flex-direction:column;gap:1px;min-width:0;letter-spacing:0;text-transform:none;color:#1f3a2c}
+html body #app#app.torneo .tcamp b:not(#zz){font-size:16px}
+html body #app#app.torneo .tcamp .tcamt>span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6b5420}
+/* 3. Crear / Ajustes: título centrado y cuadros más separados */
+html body #app#app.torform .top:not(#zz){position:sticky;justify-content:center;min-height:62px}
+html body #app#app.torform .top button:not(#zz){position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+html body #app#app.torform .top h2:not(#zz){flex:1;width:100%;margin:0;text-align:center}
+html body #app#app.torform .ov.c.rkcr2.tpage:not(#zz){display:flex!important;flex-direction:column;gap:18px;padding-top:6px}
+html body #app#app.torform .tpage>.cr2s:not(#zz){display:flex;flex-direction:column;gap:14px;flex:none;margin:0;padding:18px 16px}
+html body #app#app.torform .tpage .cr2s>*:not(#zz){margin-top:0;margin-bottom:0}
+html body #app#app.torform .tpage .tpares{gap:10px;margin:0}
+html body #app#app.torform .tpage .tpb{padding:10px 8px}
+html body #app#app.torform .tpage .tdel:not(#zz){margin-top:10px}
+/* 4. Parejas: ELO en el dorado de los ELO */
+html body #app#app.torneo .tpe .rkel:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;border-radius:14px;padding:5px 10px;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+html body #app#app.torneo .tpe .rkel small:not(#zz){color:#6b5420!important}
+html body #app#app.torneo .tpe .rkel b:not(#zz){color:#1f3a2c!important;font-size:16px!important;font-weight:800!important}
+/* 5. Podio con brillo de fondo, como en las ligas */
+html body #app#app.torneo .tpos{position:relative;text-align:center;min-width:44px}
+html body #app#app.torneo .tpos i{position:relative;z-index:1;font-size:20px}
+html body #app#app.torneo .tpos.p1::before,html body #app#app.torneo .tpos.p2::before,html body #app#app.torneo .tpos.p3::before{content:'';position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+html body #app#app.torneo .tpos.p1::before{background:radial-gradient(closest-side,rgba(255,206,70,.7),rgba(255,206,70,.3) 55%,rgba(255,206,70,0))}
+html body #app#app.torneo .tpos.p2::before{background:radial-gradient(closest-side,rgba(160,178,205,.65),rgba(160,178,205,.28) 55%,rgba(160,178,205,0))}
+html body #app#app.torneo .tpos.p3::before{background:radial-gradient(closest-side,rgba(226,140,70,.6),rgba(226,140,70,.25) 55%,rgba(226,140,70,0))}
 </style>
 </body>
 </html>
