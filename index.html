@@ -1571,7 +1571,7 @@ html body #app#app.torneo .tpos.p3 i{background-image:linear-gradient(180deg,#f7
 .nvs .nv-p{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:9px}
 .nvs .nv-p>:first-child{border:3px solid rgba(255,255,255,.9);border-radius:50%}
 .nvs .nv-p b{font-size:19px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nvs .nv-p span{background:linear-gradient(135deg,#f5dc8e,#e2b24a);color:#1f3a2c;font-weight:800;font-size:23px;border-radius:14px;padding:6px 22px}
+.nvs .nv-p>span:not(.av){background:linear-gradient(135deg,#f5dc8e,#e2b24a);color:#1f3a2c;font-weight:800;font-size:23px;border-radius:14px;padding:6px 22px}
 .nvs .nv-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#f6efdc;color:#1d2a44;font:700 24px Literata,Georgia,serif;font-style:normal;box-shadow:0 0 0 7px rgba(255,255,255,.2)}
 html body #app#app .table.nt{background:radial-gradient(circle at 50% 50%,#2f8556,#1f5a3c)}
 html body #app#app .half.nh{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:6px 16px 10px;border:0!important;background:none!important;box-shadow:none!important}
@@ -1638,11 +1638,32 @@ html body #app#app .sl-team strong:not(#z1):not(#z2):not(#z3):not(#z4),html body
 }
 </style>
 
+<style id="e80">
+/* Perfil: la flecha tiene su propia zona de toque */
+#pkrl .rkg,#pktr .rkg{align-self:stretch;display:grid;place-items:center;min-width:48px;margin:-8px -10px -8px 0}
+html body #app#app.plist .top h2{font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+/* Escoger jugador: nombres en claro sobre verde, azul y rojo */
+html body .ov.c .mp .psr .psn:not(#zz):not(#zy),html body .ov.c .mp .psr .psn *:not(#zz):not(#zy),
+html body .ov.c .mp button.csopt:not(.on) :is(b,small,span,strong,p):not(#zz):not(#zy){color:#fff!important;text-shadow:none!important}
+/* VS: avatar redondo */
+html body .ov.nvs .nv-p>.av{border:0!important;border-radius:0!important;overflow:visible!important}
+html body .ov.nvs .nv-p .av .ct{box-sizing:border-box;border:3px solid rgba(255,255,255,.92)}
+/* Un solo verde en toda la pantalla (igual que las franjas de arriba y abajo) */
+html body .ov.nvs:not(#z1):not(#z2),html body .ov.gpn.bet:not(#z1):not(#z2):not(#z3):not(#z4),
+html body #app#app .table.nt:not(#z1){background:#2f7a4e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Botones G C P J más pequeños */
+html body #app#app .table .slot.ns:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){min-height:70px;padding-top:2px;padding-bottom:2px}
+html body #app#app .table .ns .cn:not(#z1):not(#z2):not(#z3):not(#z4){font-size:16px;line-height:1.15}
+html body #app#app .table .ns .plus svg:not(#z1){width:30px;height:30px}
+html body #app#app .table .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){width:36px;height:36px}
+/* Fin de partida: sin barra de pestañas */
+body:has(>.ov.vic) #tabbar{display:none!important}
+</style>
 <script src="supabase.js"></script>
 <script id="e73-js">
 /* E-73 · Torneos (eliminación directa). Se guardan en S.tor, en este móvil */
 let TID=null,TTAB='p',TRD={},TF=null;
-const tL=()=>S.tor||(S.tor=[]),tG=()=>tL().find(t=>t.id===TID);
+const tL=()=>S.tor||(S.tor=[]),tG=()=>tL().find(t=>t.id===TID)||PTOR.find(t=>t.id===TID);
 const tAll=t=>[...t.m,...t.c].flat(),tPl=t=>tAll(t).some(x=>x.r),tDone=t=>tAll(t).every(x=>x.r);
 const tMix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function tBuild(n,el){
@@ -1692,8 +1713,8 @@ const tChip=(t,on,a)=>'<button type="button" class="cr2c'+(on?' on':'')+'" '+a+'
 const tCab=(t,id)=>'<div class="cr2h">'+rkSv(RKG.tr,30,1.8)+'<h2>'+t+'</h2><button type="button" class="cr2x" id="'+id+'" aria-label="Cerrar">'+rkSv(T_X,18,2.6)+'</button></div>';
 const tIco=p=>p.g||p.id!==tMe()?tNm(p):'Tú';
 /* E-79 · En qué ronda estás (torneo en curso) o dónde caíste (torneo terminado) */
-function tMy(t){
-  const mia=t.pr.findIndex(p=>p.some(id=>id===meId()||id===S.uid)),F=t.m.at(-1)[0];
+function tMy(t,ids){
+  const mia=t.pr.findIndex(p=>p.some(id=>(ids||[meId(),S.uid]).includes(id))),F=t.m.at(-1)[0];
   const corta=k=>{const r=tRName(t,k);return r==='Final'?'la final':r.startsWith('Ronda')?'la '+r.toLowerCase():r.split(' ')[0].toLowerCase()};
   if(mia>=0){
     if(F.r&&tRes(t,{w:F.i})===mia)return{gana:1};
@@ -1708,15 +1729,15 @@ function tMy(t){
   const k=t.m.findIndex(r=>r.some(x=>!x.r));
   return k<0?{a:'Cuadro completo',b:'falta finalizar'}:{a:tRName(t,k),b:'ronda actual'};
 }
-function torneos(){
-  const card=t=>{const k=Math.min(2,t.pr.length),rest=(t.pr.length-k)*2,my=tMy(t),R=t.m.length;
+const tCard=(t,ids)=>{const k=Math.min(2,t.pr.length),rest=(t.pr.length-k)*2,my=tMy(t,ids),R=t.m.length;
     return'<button type="button" class="card tcard" data-t="'+t.id+'">'
     +'<span class="tch"><span class="tcem">'+t.sy+'</span><span class="tcin"><span class="tct"><b>'+esc(t.n)+'</b><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+'</i></span><small>'+R+(R>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></span>'
     +'<span class="tcf"><span class="tcavs">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,34)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">GANADOR</strong>':'<b>'+my.a+'</b>'+(my.b?'<small>'+my.b+'</small>':''))+'</span></span></button>'};
-  const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(card).join('')||'<div class="card tmute">'+v+'</div>');
+function torneos(){
+  const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(t=>tCard(t)).join('')||'<div class="card tmute">'+v+'</div>');
   app.innerHTML='<div class="top"><h2>Mis torneos</h2></div><button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+sec('Torneos en curso',tL().filter(t=>!t.fin),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(t=>t.fin),'Aún no ha terminado ninguno.');
   $('#tn').onclick=()=>tForm();
-  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TID=b.dataset.t;TTAB='p';TRD={};go('torneo')});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAbrir(b.dataset.t,'torneos')});
   tCargar();
 }
 /* Crear / Ajustes: mismo menú que «Crear liga» */
@@ -1836,7 +1857,7 @@ function torneo(){
   const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   app.querySelector('.rkscr').scrollTop=sc;
-  $('#b').onclick=()=>go('torneos');$('#tcfg').onclick=()=>tForm(t);
+  $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>tForm(t);
   if(t.ro)$('#tcfg').style.visibility='hidden';
   if($('#tfin'))$('#tfin').onclick=()=>dlg('¿Finalizar el torneo? Se cerrará la clasificación, se sumará el ELO y ya no se podrán cambiar resultados.',{cancel:1,ok:'Finalizar',cr:1},()=>tFinal(t));
   app.querySelectorAll('[data-tab2]').forEach(b=>b.onclick=()=>{TTAB=b.dataset.tab2;torneo()});
@@ -2435,7 +2456,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-79';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-80';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -2628,7 +2649,7 @@ function welcome(){
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
-function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({torneos,torneo,torform,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
+function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
@@ -2804,7 +2825,7 @@ const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
 const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
 function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)return;const L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
   el.innerHTML=L.length?L.map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
-  el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
+  el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg')){plAbrir('l',L.map(r=>r.id));return}RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
 function rkInvitarDlg(r,after){
   /* E-71 · mismo menú que «Invitar jugadores» al crear una liga: se marcan los amigos y al pulsar «Listo» se envían las invitaciones */
   const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id)),sel=[];
@@ -2852,14 +2873,43 @@ async function rkElegir(cb){
   d.querySelector('#ok').onclick=()=>{if(!sel.size){aviso('Elige al menos una liga.');return}
     if(rkPerm([...sel]).size<4){aviso('No puedes seleccionar esas ligas juntas.');return}
     SETUP_RK=[...sel];d.remove();cb()}}
-const rkMio=r=>{const L=rkPts(r),i=L.findIndex(x=>x.id===S.uid),m=L[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+rkF(m.pts)+' pts</b><small>'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
+const rkMio=(r,u=S.uid)=>{const L=rkPts(r),i=L.findIndex(x=>x.id===u),m=L[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+rkF(m.pts)+' pts</b><small>'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
 let RKTAB='c';
+const rkCard=(r,u=S.uid)=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r,u)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>';
+/* E-80 · Ligas y torneos de un jugador */
+let PL=null,PTOR=[],TBACK='torneos';
+function tAbrir(id,back){TID=id;TTAB='p';TRD={};TBACK=back;go('torneo');app.scrollTop=0}
+function plAbrir(tipo,lista){const mine=S.profile===S.me||S.profile===meId(),f=S.friends.find(x=>x.id===S.profile)||{};
+  PL={tipo,lista,mine,nom:f.name||'',ids:mine?[meId(),S.uid]:[S.profile]};go('plist');app.scrollTop=0}
+async function torDe(uid){
+  const fila=r=>({...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0});
+  try{const q=await sb.rpc('torneos_de',{p_user:uid});if(!q.error&&q.data)return q.data.map(fila);
+    /* sin la función en Supabase: solo los torneos que yo ya puedo ver */
+    const d=await sb.from('torneos').select('id,creador,datos,finalizado');
+    return (d.data||[]).filter(r=>r.creador===uid||(r.datos.pl||[]).some(p=>p.id===uid)).map(fila)}catch(e){return[]}}
+async function torPerfil(f,mine){
+  let L;if(mine){try{await tCargar()}catch(e){}L=tL()}else L=AUTH==='user'&&isUuid(f.id)?await torDe(f.id):[];
+  const el=document.getElementById('pktr');if(!el||view!=='profile'||(!mine&&S.profile!==f.id))return;
+  if(!mine)PTOR=L;
+  L=[...L].sort((a,b)=>!!a.fin-!!b.fin);
+  el.innerHTML=L.length?L.map(t=>'<div class="rkp2" data-pt="'+t.id+'"><span class="rki"><span class="rkem">'+t.sy+'</span></span><span class="rkb2"><span class="rkt"><b>'+esc(t.n)+'</b><i class="rkch'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+'</i></span><small class="rkts">'+t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>').join('')
+    :'<span style="color:var(--mute)">'+(mine?'Todavía no estás en ningún torneo.':'No hay torneos que mostrar.')+'</span>';
+  el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg'))plAbrir('t',L);else tAbrir(b.dataset.pt,'profile')})}
+function plist(){
+  if(!PL)return go('home');
+  const T=PL.tipo==='t',tit=(T?'Torneos':'Ligas'),L=T?(PL.mine?tL():PL.lista):PL.lista.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
+  const sec=(h,l)=>l.length?'<h3 class="th3">'+h+'</h3>'+l.map(t=>tCard(t,PL.ids)).join(''):'';
+  app.innerHTML='<div class="top"><button id="b">‹ Atrás</button><h2>'+(PL.mine?'Mis '+tit.toLowerCase():tit+' de '+esc(PL.nom))+'</h2></div>'
+    +(T?sec('Torneos en curso',L.filter(t=>!t.fin))+sec('Torneos pasados',L.filter(t=>t.fin)):L.map(r=>rkCard(r,PL.mine?S.uid:PL.ids[0])).join(''));
+  $('#b').onclick=()=>go('profile');
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tAbrir(b.dataset.t,'plist'));
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='plist';go('ranking')})}
 function rankings(){
   const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Mis ligas</h2></div><button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nueva liga</button>'
   +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar las ligas. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +inv.map(m=>{const r=RK.rs.find(x=>x.id===m.liga)||{};return '<div class="card"><p style="margin:0 0 8px">Te han invitado a la liga <b>'+esc(r.nombre||'')+'</b></p><div class="row"><button class="ghost cr2" data-no="'+m.liga+'">Rechazar</button><button class="cr" data-si="'+m.liga+'">Aceptar</button></div></div>'}).join('')
-  +(mine.length?mine.map(r=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>').join(''):'<p class="rkn">Todavía no estás en ninguna liga.</p>');
+  +(mine.length?mine.map(r=>rkCard(r)).join(''):'<p class="rkn">Todavía no estás en ninguna liga.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='rankings';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('liga_responder',{p_liga:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
@@ -2981,7 +3031,7 @@ function ranking(){
   +(yo&&!r.finalizado?'<button id="rkman" type="button" class="rkman"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Introducir partida manual</button>':'')
   +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body;
   {const t=$('#rktt');if(t){let fs=30;t.style.fontSize=fs+'px';while(t.scrollWidth>t.clientWidth+0.5&&fs>17){fs-=1;t.style.fontSize=fs+'px'}}}
-  $('#b').onclick=()=>go(RKBACK==='profile'?'profile':'rankings');
+  $('#b').onclick=()=>go(RKBACK==='profile'||RKBACK==='plist'?RKBACK:'rankings');
   if($('#rkdt'))$('#rkdt').onclick=()=>{RKDEL=!RKDEL;ranking()};
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>dlg('¿Eliminar esta partida? Se quitarán sus puntos de la liga y se recalcularán los ELO.',{cancel:1,ok:'Eliminar',cr:1},async()=>{
     const x=await rpcSala('liga_partida_eliminar',{p_liga:r.id,p_pid:b.dataset.del});
@@ -3382,6 +3432,7 @@ function profile(){
   +'<div class="stt wide"><small>Mejor pareja</small><div class="sr"><img src="'+STAT_IMG_P+'" alt="" draggable="false"><b class="nm">'+(bm?esc(fname(bm.id)):'—')+'</b></div></div></div>'
   +'</div>'
   +'<div class="card"><b>'+(mine?'Mis ligas':'Ligas')+'</b><div id="pkrl">'+(mine?'':'<span style="color:var(--mute)">Cargando…</span>')+'</div></div>'
+  +'<div class="card"><b>'+(mine?'Mis torneos':'Torneos')+'</b><div id="pktr"><span style="color:var(--mute)">Cargando…</span></div></div>'
   +'<div class="card"><b>'+(mine?'Mis medallas':'Medallas')+'</b><div id="pkmd">'+medPerfil(f,p,mine)+'</div></div>'
   +'<div class="card"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="ghost" id="ap" style="padding:7px 12px;font-size:14px">Principales parejas</button>':'')+'</div>'+(bm?mtab([bm]):'<span style="color:var(--mute)">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'+(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'');
   if(mine&&profBack==='home'){const bq=document.createElement('button');bq.type='button';bq.id='bq';bq.textContent='Usuarios bloqueados';bq.style.cssText='flex:0 0 auto;border:1.5px solid rgba(200,160,80,.6);color:#eae2cc;background:rgba(0,0,0,.25)';app.appendChild(bq);bq.onclick=bloqueadosDlg;
@@ -3407,6 +3458,7 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
       f.name=v;pn.value=v;save();subirResumen()}}
   if(mine){$('#av').onclick=$('#avc').onclick=()=>pickAvatar(f,p);}
   {const mr=$('#mdrow');if(mr){mr.onclick=()=>go('medallas');mr.onkeydown=e=>{if(e.key==='Enter')mr.onclick()}}}
+   torPerfil(f,mine);
   if(AUTH==='user'&&isUuid(mine?S.uid:f.id)){(async()=>{
     if(mine){if(!RK.raw)await cargarRankings();if(view==='profile')rkPerfilPinta(RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)).map(r=>r.id),true)}
     else{const ids=await rkDe(f.id);if(view==='profile'&&S.profile===f.id)rkPerfilPinta(ids,false)}})()}
@@ -5613,7 +5665,7 @@ html body #app#app.tabs.home .menu{margin-top:auto!important;margin-bottom:calc(
  var ROOT={home:'home',rankings:'rankings',friends:'friends'};
  var ICOH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>';
  function esMio(){try{return view==='profile'&&(S.profile===S.me||S.profile===meId())}catch(e){return false}}
- function tabDe(v){if(v==='home')return'home';if(v==='rankings'||v==='ranking'||v==='rkajustes')return'rankings';if(v==='torneos'||v==='torneo'||v==='torform')return'torneos';if(v==='friends')return'friends';if(v==='profile')return esMio()?'me':'friends';if(v==='medallas')return'me';return null}
+ function tabDe(v){if(v==='plist')return PL&&PL.mine?'me':'friends';if(v==='home')return'home';if(v==='rankings'||v==='ranking'||v==='rkajustes')return'rankings';if(v==='torneos'||v==='torneo'||v==='torform')return'torneos';if(v==='friends')return'friends';if(v==='profile')return esMio()?'me':'friends';if(v==='medallas')return'me';return null}
  function esRaiz(){return view==='home'||view==='rankings'||view==='torneos'||view==='friends'||(view==='profile'&&esMio()&&(typeof profPila==='undefined'||!profPila.length))}
  function hay(f){try{return!!f()}catch(e){return false}}
  function irPerfil(){ensureMe(function(){S.profile=S.me;profBack='home';profPila.length=0;go('profile')})}
