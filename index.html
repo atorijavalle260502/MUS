@@ -1853,7 +1853,7 @@ function torneo(){
       +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.ro||t.fin?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<button type="button" class="tres" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
-  else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span><small>'+r.s+'</small></span></div>').join('')}
+  else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
   const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   app.querySelector('.rkscr').scrollTop=sc;
@@ -2003,7 +2003,7 @@ function medPerfil(f,p,mine){
     bd=pend?'<span class="mbadge" style="top:6px;right:auto;left:42px" aria-label="Medallas pendientes"></span>':'',
     ch='<span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>';
   if(dm){const sp=SEC.includes(dm),l=sp?SPEC:effLvl(f,p,dm.id),how=String(sp?dm.req:dm.req(dm.goals[l-1])).replace(/\*+$/,'');
-    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b><i class="rkch">'+(sp?'Especial':LV[l-1])+'</i></span><small class="rkts">'+esc(how)+'</small></span>'+ch+bd+'</div>'}
+    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b></span><small class="rkts">'+esc(how)+'</small></span>'+ch+bd+'</div>'}
   if(mine)return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rkb2"><span class="rkt"><b>Todavía no tienes medallas</b></span><small class="rkts">Toca para ver cómo conseguirlas</small></span>'+ch+bd+'</div>';
   return '<span style="color:var(--mute)">Todavía no tiene medallas.</span>'}
 const blank=()=>({tr:0,floor:0,lg:0,peak:0,streak:0,best:0,bestPair:0,w:0,l:0,g:0,pt:{},op:{},people:new Set(),days:{},ord:0,md:{},sec:{},paz:0,rev:0,soc:0,prev:null,last:null});
@@ -2456,7 +2456,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-80';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-81';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -3517,7 +3517,7 @@ function setup(){
     const placed=pool.filter(f=>where(f.id)>=0).sort((a,b)=>where(a.id)-where(b.id)),free=pool.filter(f=>where(f.id)<0);
     const mine=yo?[yo]:[],rest=pl=>pl.filter(f=>f!==yo);
     let h='';
-    if(gen)h+='<button type="button" class="psr psg'+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
+    if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
     h+=mine.map(f=>row(f,where(f.id)===i)).join('')+rest(placed).map(f=>row(f,where(f.id)===i)).join('')+rest(free).map(f=>row(f,false)).join('');
     const d=document.createElement('div');d.className='ov c';
     d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>Escoger jugador</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
@@ -4108,7 +4108,7 @@ function pintar(){
     +(SL.pick?pickSala():'')+(SL.menu?menuSala():'')+(SL.logO?logSala(des):'')+(SL.plO?jugSala():'')+(SL.ordO?ordSala():'')+(SL.esperaO?esperaSala():'');
   ligar(des)}
 const pickSala=()=>{const l=SL.pick,n=SL.betTmp==null?2:SL.betTmp;
-  return '<div class="ov gpn bet"><div style="flex:1 1 0"></div><div class="mp bp"><h3>'+lanceIcon(l,28)+'<span>'+LAN_NM[l]+'</span></h3><div class="num">'+ul(n)+'</div><div class="row3"><button class="neg" data-bet="-1">−1</button><button data-bet="1">+1</button><button data-bet="5">+5</button></div><div class="row2b"><button class="back" data-bet="back">‹ Atrás</button><button class="ok" data-bet="x">Listo</button></div></div></div>'};
+  return '<div class="ov gpn bet sala"><div class="mp bp"><h3>'+lanceIcon(l,28)+'<span>'+LAN_NM[l]+'</span></h3><div class="num">'+ul(n)+'</div><div class="row3"><button class="neg" data-bet="-1">−1</button><button data-bet="1">+1</button><button data-bet="5">+5</button></div><div class="row2b"><button class="back" data-bet="back">‹ Atrás</button><button class="ok" data-bet="x">Listo</button></div></div></div>'};
 const menuSala=()=>'<div class="ov gpn sl1"><div class="mp"><b>Partida</b><div class="opts g1">'+(esJug()?'<button data-menu="r">Reiniciar partida</button><button data-menu="t">Terminar partida</button>':'<button data-menu="s">Dejar de ver la partida</button>')+'<button data-menu="q">Salir al inicio</button><button class="ghost" data-menu="x">Seguir '+(esJug()?'jugando':'viendo')+'</button></div></div></div>';
 const ordSala=()=>'<div class="ov gpn sl1"><div class="mp"><b>¿Quién ha ganado el órdago?</b><div class="opts g1 odo">'+[0,1].map(i=>'<button data-od="'+i+'">'+esc(nomPuesto(2*i))+' y '+esc(nomPuesto(2*i+1))+'</button>').join('')+'<button class="ghost odb" data-od="x">‹ Atrás</button></div></div></div>';
 const esperaSala=()=>'<div class="ov c"><div class="mp"><b>Esperando el OK de los demás jugadores…</b><div class="row"><button class="ghost" id="sles">Cerrar</button></div></div></div>';
@@ -6096,6 +6096,50 @@ html body #app#app.torneo .tpos.p1::before,html body #app#app.torneo .tpos.p2::b
 html body #app#app.torneo .tpos.p1::before{background:radial-gradient(closest-side,rgba(255,206,70,.7),rgba(255,206,70,.3) 55%,rgba(255,206,70,0))}
 html body #app#app.torneo .tpos.p2::before{background:radial-gradient(closest-side,rgba(160,178,205,.65),rgba(160,178,205,.28) 55%,rgba(160,178,205,0))}
 html body #app#app.torneo .tpos.p3::before{background:radial-gradient(closest-side,rgba(226,140,70,.6),rgba(226,140,70,.25) 55%,rgba(226,140,70,0))}
+</style>
+<style id="e81">
+/* E-81 · 1. «Jugador N» como opción del equipo rojo */
+html body .ov.c .psg.psgr:not(#zz){background:linear-gradient(180deg,#8d4a46,#63302d)!important;border-color:#e2a199!important}
+html body .ov.c .psg.psgr.on:not(#zz){border-color:#e2a199!important}
+/* 2. Un solo verde: sin sombras difuminadas que oscurezcan los huecos, y la capa llega hasta los bordes */
+html body .ov.nvs .nv-c:not(#z1):not(#z2){box-shadow:0 4px 0 rgba(0,0,0,.14)}
+html body .ov.gpn:not(#z1):not(#z2):not(#z3):not(#z4){top:0;bottom:0;padding-top:calc(env(safe-area-inset-top,0px) + 13px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 13px)}
+html body .ov.gpn.bet .mp.bp:not(#z1):not(#z2):not(#z3):not(#z4){box-shadow:0 4px 0 rgba(0,0,0,.14)}
+/* 3. Conteo local: aprovechar la pantalla */
+html body #app#app.game:not(.sl):not(#z1):not(#z2){top:calc(env(safe-area-inset-top,0px) + 2px);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);padding:0}
+html body #app#app .table.nt:not(#z1):not(#z2){gap:8px}
+html body #app#app .table .half.nh:not(#z1):not(#z2):not(#z3):not(#z4){justify-content:flex-start;gap:8px;padding:2px 8px}
+html body #app#app .table .nsc:not(#z1):not(#z2):not(#z3):not(#z4){flex:1 1 auto;min-height:0}
+html body #app#app .table .nsc>div:not(#z1):not(#z2):not(#z3):not(#z4){justify-content:center;gap:2px}
+html body #app#app .table .nsc span:not(#z1):not(#z2):not(#z3):not(#z4){font-size:16px;line-height:1.15}
+html body #app#app .table .nsc strong:not(#z1):not(#z2):not(#z3):not(#z4){font-size:clamp(34px,6.6vh,60px);line-height:1.05}
+html body #app#app .table .nsc small:not(#z1):not(#z2):not(#z3):not(#z4){font-size:13px}
+html body #app#app .table .nb:not(#z1):not(#z2):not(#z3):not(#z4){gap:8px}
+html body #app#app .table .nb button:not(#z1):not(#z2):not(#z3):not(#z4){height:clamp(44px,6.5vh,58px);font-size:24px}
+html body #app#app .table .mesa:not(#z1):not(#z2):not(#z3){padding:0 8px}
+@media (max-height:720px){
+html body #app#app .table .nsc span:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){font-size:14px}
+html body #app#app .table .nsc small:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){font-size:12px}
+html body #app#app .table .nb button:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){font-size:20px}
+}
+/* 4. Conectado: el marcador se ve de fondo y el menú de apuesta va centrado */
+html body .ov.gpn.bet.sala:not(#z1):not(#z2):not(#z3):not(#z4){background:rgba(6,22,14,.68)!important;justify-content:center}
+html body .ov.gpn.bet.sala .mp.bp:not(#z1):not(#z2):not(#z3):not(#z4){flex:0 0 auto;width:100%;padding:24px 16px}
+html:has(.ov.gpn.bet.sala)::before,html:has(.ov.gpn.bet.sala)::after{background:#133622!important}
+/* 5a. Mi perfil: el scroll termina justo bajo la versión */
+html body #app#app.profile.tabs:not(#z1):not(#z2){padding-bottom:calc(var(--tbh,78px) - 1px)!important}
+html body #app#app.profile.tabs #vpie:not(#z1){margin:4px 16px 0!important}
+/* 5c. «Tu avatar»: As / Imagen en azul legible; Galería y Tomar foto dentro de Imagen */
+html body .ov.c .mp .apt button:not(#zz):not(#zy){background:#fff!important;border:2px solid #3d649b!important;color:#2c5288!important;box-shadow:0 3px 0 rgba(44,82,136,.25)!important;text-shadow:none!important;opacity:1}
+html body .ov.c .mp .apt button.on:not(#zz):not(#zy){background:#3d649b!important;color:#fff!important}
+html body .ov.c .mp #apn:has(.api):not(#zz){position:relative;min-height:0;margin-top:14px;padding:14px 10px;border-radius:20px;background:#d5e2f4}
+html body .ov.c .mp #apn:has(.api):not(#zz)::before{content:'';position:absolute;top:-9px;left:calc(75% - 7px);border:10px solid transparent;border-top:0;border-bottom-color:#d5e2f4}
+html body .ov.c .mp .api button:not(#zz):not(#zy){flex:1 1 0;justify-content:center;padding:11px 8px;background:#fff!important;border:1.5px solid #8ba9d3!important;color:#2c5288!important;font-size:15px;box-shadow:0 3px 0 rgba(44,82,136,.18)!important;text-shadow:none!important}
+html body .ov.c .mp .api button:disabled:not(#zz):not(#zy){opacity:.45}
+/* 5d. «Mis ligas / Mis torneos»: título centrado en la pantalla */
+html body #app#app.plist .top:not(#z1){position:sticky;justify-content:center;min-height:62px}
+html body #app#app.plist .top button:not(#z1){position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+html body #app#app.plist .top h2:not(#z1){flex:1;margin:0;padding:0 76px;text-align:center}
 </style>
 </body>
 </html>
