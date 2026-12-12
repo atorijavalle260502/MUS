@@ -2456,7 +2456,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-81';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-82';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -3631,7 +3631,7 @@ function game(){
   if(S.game&&S.game.sala){game_sala();return}
   const g=S.game;g.mesa=g.mesa||{};
   const cells=LAN.map(([l])=>'<div class="slot ns"><b class="cn" data-pick="'+l+'">'+l+'</b><b class="cn r" data-pick="'+l+'">'+l+'</b>'+(g.mesa[l]?chipHTML(l,g.mesa[l]):'<span class="plus" data-pick="'+l+'">'+lanceIcon(l,40)+'</span>')+'</div>').join('');
-  app.innerHTML='<div class="table nt">'+half(1)+'<div class="mid">'+strip(1)+'<div class="mesa"><button class="sm" id="b" aria-label="Menú de la partida">'+EXIT+'</button>'+cells+'</div>'+strip(0)+'</div>'+half(0)+'</div>'+(pick?'<div class="ov gpn bet">'+betPanel(1)+betPanel(0)+'</div>':'')+(menu?'<div class="ov gpn">'+menuPanel(1)+menuPanel(0)+'</div>':'')+(ordOpen?'<div class="ov gpn">'+ordPanel(1)+ordPanel(0)+'</div>':'');
+  app.innerHTML='<div class="table nt">'+half(1)+'<div class="mid"><div class="mesa"><button class="sm" id="b" aria-label="Menú de la partida">'+EXIT+'</button>'+cells+'</div></div>'+half(0)+'</div>'+(pick?'<div class="ov gpn bet">'+betPanel(1)+betPanel(0)+'</div>':'')+(menu?'<div class="ov gpn">'+menuPanel(1)+menuPanel(0)+'</div>':'')+(ordOpen?'<div class="ov gpn">'+ordPanel(1)+ordPanel(0)+'</div>':'');
   wire();
   $('#b').onclick=()=>{menu=true;pick=null;sel=null;game()};
 }
@@ -3715,7 +3715,7 @@ function victory(rec,i,A,B){
     +((rec.am||rec.inv||rec.inc)?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const pn=r=>{const ids=rec.t[r],won=r===i;
-    return '<div class="mp vp'+(won?'':' def')+(r?' rot':'')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+'</div></div>'};
+    return '<div class="mp vp'+(won?'':' def')+(r?' rot tjr':' taz')+'"><div class="vc-fit"><small>'+(won?lanceIcon('G',20)+'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+'</div></div>'};
   d.innerHTML=pn(1)+'<div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>'+pn(0);
   document.body.appendChild(d);rain(d,34,true,i===1);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
@@ -4064,8 +4064,8 @@ function victoriaSala(rec,mi,A,B,sinTr,sinMed){
     +(sinTr?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const won=r===rec.w;
-  d.innerHTML='<div class="mp vp'+(won?'':' def')+'"><div class="vc-fit"><small>'+(won?'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
-    +'</div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div></div>';
+  d.innerHTML='<div class="mp vp'+(won?'':' def')+(r?' tjr':' taz')+'"><div class="vc-fit"><small>'+(won?lanceIcon('G',20)+'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
+    +'</div></div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>';
   document.body.appendChild(d);if(won)rain(d,34,true,false);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -6140,6 +6140,61 @@ html body .ov.c .mp .api button:disabled:not(#zz):not(#zy){opacity:.45}
 html body #app#app.plist .top:not(#z1){position:sticky;justify-content:center;min-height:62px}
 html body #app#app.plist .top button:not(#z1){position:absolute;left:16px;top:50%;transform:translateY(-50%)}
 html body #app#app.plist .top h2:not(#z1){flex:1;margin:0;padding:0 76px;text-align:center}
+</style>
+<style id="e82">
+/* E-82 · Norma: ninguna franja. Las franjas de la zona segura quedan por debajo de cualquier capa y todas las capas llegan a los bordes */
+html:has(.ov)::before,html:has(.ov)::after{z-index:-1!important}
+html:has(.ov.gpn.bet.sala)::before,html:has(.ov.gpn.bet.sala)::after,html:has(.ov.gpn.sl1)::before,html:has(.ov.gpn.sl1)::after{background:#2f7a4e!important}
+html body .ov:not(#z1):not(#z2){top:0;bottom:0}
+/* Pantalla VS: «VS» centrado en la costura entre equipos y nombres de equipo algo mayores */
+html body .ov.nvs .nv-vs:not(#z1):not(#z2){position:relative!important;left:auto!important;top:auto!important;transform:none!important;flex:0 0 66px;align-self:center;margin:-51px 0!important}
+html body .ov.nvs h3:not(#z1):not(#z2){font-size:19px;opacity:.92}
+/* Contador local: sin circulitos, algo más de margen y sombras planas (un solo verde) */
+html body #app#app.game:not(.sl):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){top:calc(env(safe-area-inset-top,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);background:#2f7a4e!important;box-shadow:none!important}
+html body #app#app.game:not(.sl) .table.nt:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){gap:10px}
+html body #app#app.game:not(.sl) .table .half.nh:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){padding:2px 14px;gap:10px}
+html body #app#app.game:not(.sl) .table .mesa:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){padding:0 14px}
+html body #app#app.game:not(.sl) .table .slot.ns:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){min-height:80px}
+html body #app#app.game:not(.sl) .table .nsc:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
+html body #app#app.game:not(.sl) .table .nb button:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){box-shadow:0 4px 0 rgba(0,0,0,.16)!important}
+html body #app#app.game:not(.sl) .table .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){box-shadow:0 3px 0 rgba(0,0,0,.2)!important}
+/* Menú de la partida (local y conectado): estilo moderno, mismo verde en toda la pantalla */
+html body .ov.gpn:not(.bet):not(.sl1):not(#z1):not(#z2){background:#2f7a4e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);gap:14px}
+html body .ov.gpn.sl1:not(#z1):not(#z2){background:rgba(6,22,14,.68)!important;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px)}
+html body .ov.gpn:not(.bet) .mp:not(#z1):not(#z2){position:relative;background:#2f8555!important;border:0!important;border-image:none!important;border-radius:28px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important;color:#fff;padding:20px 18px!important;gap:12px!important;justify-content:center;align-items:stretch;min-height:0}
+html body .ov.gpn:not(.bet) .mp:not(#z1):not(#z2)::before,html body .ov.gpn:not(.bet) .mp:not(#z1):not(#z2)::after{display:none!important}
+html body .ov.gpn:not(.bet) .mp>b:not(#z1):not(#z2){display:block;margin:0 0 4px;text-align:center;color:#fff!important;font:900 22px/1.15 'DM Sans',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;text-shadow:none!important}
+html body .ov.gpn:not(.bet) .mp .opts.g1:not(#z1):not(#z2){display:flex;flex-direction:column;gap:12px}
+html body .ov.gpn:not(.bet) .mp .opts.g1>button:not(.ghost):not(#z1):not(#z2){height:52px;padding:0 14px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;background:linear-gradient(180deg,#fffaf0,#ece0c0)!important;color:#1d2a44!important;font:700 20px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
+html body .ov.gpn:not(.bet) .mp .opts.g1>button.ghost:not(.odb):not(#z1):not(#z2){height:52px;padding:0 14px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;background:linear-gradient(180deg,#f7d372,#e0a92e)!important;color:#1d2a44!important;font:800 20px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
+html body .ov.gpn:not(.bet) .mp .opts.g1>button.odb:not(#z1):not(#z2){height:48px;border:2px solid rgba(255,255,255,.85)!important;border-radius:999px!important;background:none!important;color:#fff!important;font:800 18px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:none!important}
+html body .ov.gpn:not(.bet) .mp .opts.g1>button:active:not(#z1):not(#z2){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important}
+/* Pantalla de victoria / derrota (local y conectado): mismo lenguaje que la pantalla VS */
+html body .ov.vic:not(#z1):not(#z2){background:#2f7a4e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);gap:14px;justify-content:center}
+html body .ov.vic .mp.vp:not(#z1):not(#z2){position:relative;border:1px solid rgba(255,255,255,.35)!important;border-image:none!important;border-radius:30px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important;overflow:hidden}
+html body .ov.vic .mp.vp::before,html body .ov.vic .mp.vp::after{display:none!important}
+html body .ov.vic .mp.vp.taz:not(#z1):not(#z2){background:linear-gradient(160deg,#5576ae,#3f5f95)!important}
+html body .ov.vic .mp.vp.tjr:not(#z1):not(#z2){background:linear-gradient(160deg,#a4544a,#b65d50)!important}
+html body .ov.vic .mp.vp.def.taz:not(#z1):not(#z2){background:linear-gradient(160deg,#6a7b99,#56667f)!important}
+html body .ov.vic .mp.vp.def.tjr:not(#z1):not(#z2){background:linear-gradient(160deg,#94716c,#7f5f5a)!important}
+html body .ov.vic .vp:not(#z1):not(#z2){gap:14px;padding:22px 16px!important}
+html body .ov.vic .vp small:not(#z1):not(#z2){display:inline-flex!important;align-items:center;gap:8px;align-self:center;padding:8px 22px!important;border:0!important;border-radius:999px;clip-path:none!important;filter:none!important;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;font:900 16px 'DM Sans',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;text-shadow:none!important;box-shadow:0 3px 0 rgba(0,0,0,.16)!important}
+html body .ov.vic .vp small svg{width:20px;height:20px;color:#1f3a2c}
+html body .ov.vic .vp.def small:not(#z1):not(#z2){background:rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
+html body .ov.vic .vg:not(#z1):not(#z2){gap:12px;max-width:none}
+html body .ov.vic .vk:not(#z1):not(#z2){border:0!important;background:none!important;box-shadow:none!important;padding:4px 0;gap:8px}
+html body .ov.vic .vk-av .av .ct{box-sizing:border-box;border:3px solid rgba(255,255,255,.92)}
+html body .ov.vic .vk-nm:not(#z1):not(#z2){color:#fff!important;font:800 clamp(15px,4.8vw,19px)/1.12 'DM Sans',sans-serif!important;text-shadow:none!important}
+html body .ov.vic .vk-d:not(#z1):not(#z2){padding:3px 12px;border-radius:14px;background:rgba(0,0,0,.2);color:#fff}
+html body .ov.vic .vk-d b{font-family:'DM Sans',sans-serif!important;text-shadow:none!important}
+html body .ov.vic .vk-d.up b{color:#b8f5c4}html body .ov.vic .vk-d.dn b{color:#ffd2cb}
+html body .ov.vic .vk-md:not(#z1):not(#z2){border:0!important;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;font:800 12px/1.2 'DM Sans',sans-serif!important;box-shadow:none!important;text-shadow:none!important}
+html body .ov.vic .vk-md::before{color:#1f3a2c}
+html body .ov.vic .vrow:not(#z1):not(#z2){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;justify-content:center;flex:0 0 auto}
+html body .ov.vic .vrow #vx:not(#z1):not(#z2):not(#z3){min-width:210px;height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px;background:linear-gradient(180deg,#fffaf0,#ece0c0)!important;color:#1d2a44!important;-webkit-text-fill-color:#1d2a44!important;font:700 20px 'DM Sans',ui-rounded,sans-serif;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
+html body .ov.vic .vrow #vx:active:not(#z1):not(#z2):not(#z3){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important}
+html body .ov.vic.one .mp.vp:not(#z1):not(#z2){flex:0 0 auto;min-height:min(46vh,380px);justify-content:center}
+
 </style>
 </body>
 </html>
