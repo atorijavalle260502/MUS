@@ -23,7 +23,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const $=s=>document.querySelector(s), app=$('#app');
 const PUB={}; // perfiles de otras personas traídos de la nube (no se guardan)
 const SLNOM={}; // nombres de los jugadores de una sala conectada (id → nombre)
-const fname=id=>{const f=S.friends.find(x=>x.id===id);if(f)return f.name;if(SLNOM[id])return SLNOM[id];{const sg=/^sg([1-4])$/.exec(id);if(sg)return 'Jugador '+sg[1]}if(S.ext&&S.ext[id])return S.ext[id];if(PUB[id]&&PUB[id].name)return PUB[id].name;const m=/^inv([1-4])$/.exec(id);return m?((S.invNames&&S.invNames[id])||'Jugador '+m[1]):'(borrado)'}; // inv1..inv4: jugadores del modo invitado (no son amigos)
+const fname=id=>(S.game&&S.game.nm&&S.game.nm[id])||fname0(id),fname0=id=>{const f=S.friends.find(x=>x.id===id);if(f)return f.name;if(SLNOM[id])return SLNOM[id];{const sg=/^sg([1-4])$/.exec(id);if(sg)return 'Jugador '+sg[1]}if(S.ext&&S.ext[id])return S.ext[id];if(PUB[id]&&PUB[id].name)return PUB[id].name;const m=/^inv([1-4])$/.exec(id);return m?((S.invNames&&S.invNames[id])||'Jugador '+m[1]):'(borrado)'}; // inv1..inv4: jugadores del modo invitado (no son amigos)
 const live=()=>S.friends.filter(f=>!f.deleted);
 {const c=S.cfg||{};if(!S.cfg||(+c.meta===40&&+c.juegos===3&&+c.vacas===3))S.cfg={meta:30,juegos:3,vacas:1};
 {let t=S.friends.find(f=>!f.deleted&&f.id===S.me)||S.friends.find(f=>!f.deleted&&f.name==='Yo');

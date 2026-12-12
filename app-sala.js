@@ -414,11 +414,12 @@ IC_TROFEO='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-wid
 IC_PUERTA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="4" width="17" height="24" rx="1.5" fill="rgba(0,0,0,.35)"/><path d="M6 4l11 3.6v16.8L6 28z" fill="rgba(255,255,255,.2)"/><circle cx="14" cy="16" r="1.2" fill="currentColor" stroke="none"/><path d="M3 28.5h26"/></svg>';
 function jugarDlg(){
   const d=document.createElement('div');d.className='ov c sl-modo jp';
-  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
+  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${rkSv(RKG.tr,32,2)}</span><span class="slt">Partida de torneo</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>d.remove();
   d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
   d.querySelector('#j2').onclick=()=>{d.remove();modoDlg('rank')};
+  d.querySelector('#j4').onclick=()=>{d.remove();tElige()};
   d.querySelector('#j3').onclick=()=>{d.remove();conectarDlg()}}
 function modoDlg(tipo){
   const d=document.createElement('div');d.className='ov c sl-modo';

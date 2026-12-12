@@ -83,6 +83,7 @@ function finish(i,inc){
   const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:g.guest?1:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
+  if(g.tor){const t=tL().find(t=>t.id===g.tor.t),m=rkMarcRec(rec),A=progress();S.game=null;save();go('home');victory(rec,i,A,A);if(!inc&&t&&m)tPon(t,g.tor.mid,i?[m.g[1],m.g[0]]:[...m.g],g.tor.q);return}
   const A=progress();ensureClaims(A);if(!g.guest&&cuatroCuentas(rec)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
   S.game=null;save();go('home');victory(rec,i,A,B);
 }
