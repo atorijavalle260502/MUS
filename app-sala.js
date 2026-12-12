@@ -280,6 +280,7 @@ async function terminarYa(natural,jFinal){
     const rec={id:SL.id,t:[[ids[0],ids[1]],[ids[2],ids[3]]],w,cfg:{meta:c.meta,juegos:c.juegos,vacas:c.vacas},fecha:Date.now(),o:j.ord||[],pl:g.pal,rs:g.rs,pz:g.pz,jt:g.jt,vc:[...g.vc],am:c.am?1:0,rk:c.rk||[],tn:c.tn||['',''],inv:0,nn:{sg1:'Jugador 1',sg2:'Jugador 2',sg3:'Jugador 3',sg4:'Jugador 4'}};
     if(c.inf){rec.inf=1;rec.jg=[...g.jg]}
     if(!natural&&!c.inf)rec.inc=1;
+    if(c.tor)rec.tor=1;
     for(let k=0;k<3;k++){
       const r=await rpcSala('sala_terminar',{p_sala:SL.id,p_rec:rec});if(!SL)return;
       if(r.ok||r.motivo==='cerrada'){esperarEco(SL.srv.seq+1);setTimeout(()=>{if(SL&&!SL.fin)resync()},1500);return}
@@ -292,6 +293,9 @@ function onFin(d){
   if(!SL||SL.fin||!d||!d.rec)return;SL.fin=true;
   const rec=d.rec,mi=miEq(),guest=AUTH==='guest',sinTr=guest||!d.guardada||!!rec.am||!!rec.inc,sinMed=guest||!d.guardada||!!rec.inc;
   let A=progress(),B=A;
+  rpcSala('partida_cerrar',{p_j:SL.id});
+  const tr=SL.cfg.tor;if(tr){const m=rkMarcRec(rec),jug=esJug();SL.cerrado=true;salaSoltar();S.game=null;save();go('home');victoriaSala(rec,mi,A,A,true,true);
+    if(jug&&!rec.inc&&m){tAt=0;tCargar().then(()=>{const t=tL().find(t=>t.id===tr.t);if(t)tPon(t,tr.mid,rec.w?[m.g[1],m.g[0]]:[...m.g],tr.q)})}return}
   if(AUTH==='user'&&d.guardada&&esJug()&&cuatroCuentas(rec)){
     ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;S.hist.push(h);rkPend(h);B=progress();
     try{subirResumen()}catch(e){}cargarPub(idsJug(h).filter(isUuid)).then(()=>{try{save()}catch(e){}})}
@@ -414,7 +418,7 @@ IC_TROFEO='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-wid
 IC_PUERTA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="4" width="17" height="24" rx="1.5" fill="rgba(0,0,0,.35)"/><path d="M6 4l11 3.6v16.8L6 28z" fill="rgba(255,255,255,.2)"/><circle cx="14" cy="16" r="1.2" fill="currentColor" stroke="none"/><path d="M3 28.5h26"/></svg>';
 function jugarDlg(){
   const d=document.createElement('div');d.className='ov c sl-modo jp';
-  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${rkSv(RKG.tr,32,2)}</span><span class="slt">Partida de torneo</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
+  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${rkSv(RKG.tr,32,2)}</span><span class="slt">Partida de torneo</span>${INV.length?'<span class="mbadge"></span>':''}</button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>d.remove();
   d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
@@ -488,6 +492,7 @@ async function activarSala(p,tn){
   const r=await rpcSala('sala_activar',{p_sala:SETUP_SALA.id,p_cfg:cfg,p_juego:juegoVacio(),p_puestos:p.map(id=>isUuid(id)?id:null)});
   if(!r.ok){ok.disabled=false;dlg(r.motivo==='no_config'?'La sala ha caducado. Vuelve a elegir «Conectando varios dispositivos».':(MSG[r.motivo]||MSG.red),{});return}
   const info={id:SETUP_SALA.id,codigo:SETUP_SALA.codigo,rol:'jugador',puesto:p.indexOf(me)};SETUP_CONN=false;SETUP_SALA=null;
+  if(cfg.rk.length)pAbrir(info.id,p,null,info.id);
   const ok2=await salaEntrar(info);
   if(!ok2){ok.disabled=false;dlg(MSG.red,{});return}
   go('game');vsIntro()}

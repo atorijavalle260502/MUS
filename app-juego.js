@@ -80,6 +80,7 @@ function game(){
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
 function finish(i,inc){
   const g=S.game,c=S.cfg;
+  if(g.lk&&!g.okk){if(inc)rpcSala('partida_cerrar',{p_j:g.lk});else{rpcSala('partida_cerrar',{p_j:g.lk}).then(r=>{if(r.ok||r.motivo==='red'){g.okk=1;finish(i,inc)}else{S.game=null;save();go('home');tAviso('Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.')}});return}}
   const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:g.guest?1:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;

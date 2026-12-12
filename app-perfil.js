@@ -424,7 +424,7 @@ if(nm.some(nombreOfensivo)){dlg('Algún nombre no está permitido. Elige otro.',
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
 S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k&&!$('#tn'+i).readOnly){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
     if(SETUP_CONN){activarSala(p,tn);return}
-    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),guest:G?1:0,inf:$('#inf').checked?1:0};save();go('game');vsIntro();
+    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),guest:G?1:0,inf:$('#inf').checked?1:0};if(SETUP_RK.length){S.game.lk=S.game.id;pAbrir(S.game.id,p)}save();go('game');vsIntro();
   };
 }
 
