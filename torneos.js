@@ -1,0 +1,225 @@
+/* E-73 · Torneos (eliminación directa). Se guardan en S.tor, en este móvil */
+let TID=null,TTAB='p',TRD={},TF=null;
+const tL=()=>S.tor||(S.tor=[]),tG=()=>tL().find(t=>t.id===TID)||PTOR.find(t=>t.id===TID);
+const tAll=t=>[...t.m,...t.c].flat(),tPl=t=>tAll(t).some(x=>x.r),tDone=t=>tAll(t).every(x=>x.r);
+const tMix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function tBuild(n,el){
+  let P=1;while(P<n)P*=2;let o=[0];while(o.length<P/2){const L=o.length;o=o.flatMap(x=>[x,x+L])}
+  const byes=new Set(o.slice(0,P-n)),seq=tMix([...Array(n).keys()]),m=[],c=[];let car=[],r1=[];
+  for(let k=0;k<P/2;k++){if(byes.has(k))car.push(seq.pop());else{const x={i:'m0_'+k,s:[seq.pop(),seq.pop()]};r1.push(x);car.push({w:x.i})}}
+  m.push(r1);
+  while(car.length>1){const r=[];for(let i=0;i<car.length;i+=2)r.push({i:'m'+m.length+'_'+i/2,s:[car[i],car[i+1]]});m.push(r);car=r.map(x=>({w:x.i}))}
+  let ct=null;
+  if(el){let pool=[];const R=m.length;
+    for(let k=0;k<R-1||pool.length>1;k++){
+      if(k<R-1){const nw=m[k].map(x=>({l:x.i}));if(k)nw.reverse();const z=[];for(let i=0;i<Math.max(pool.length,nw.length);i++){if(pool[i])z.push(pool[i]);if(nw[i])z.push(nw[i])}pool=z}
+      const r=[],next=[];if(pool.length%2)next.push(pool.pop());
+      for(let i=0;i<pool.length;i+=2){const x={i:'c'+c.length+'_'+i/2,s:[pool[i],pool[i+1]]};r.push(x);next.push({w:x.i})}
+      if(r.length)c.push(r);pool=next}
+    ct=pool[0]??null}
+  return{m,c,ct}
+}
+function tRes(t,s){if(typeof s==='number')return s;const x=tAll(t).find(y=>y.i===(s.w||s.l));if(!x||!x.r)return null;const w=x.r[0]>x.r[1]?0:1;return tRes(t,x.s[s.w?w:1-w])}
+function tClean(t){tAll(t).forEach(x=>{if(x.r&&x.s.some((s,i)=>tRes(t,s)!==x.q[i]))delete x.r})}
+const tRName=(t,k)=>{const n=1<<(t.m.length-1-k);return({1:'Final',2:'Semifinales',4:'Cuartos de final',8:'Octavos de final',16:'Dieciseisavos de final',32:'Treintaidosavos de final'})[n]||'Ronda '+(k+1)};
+const tCName=(t,k)=>k===t.c.length-1?'Final de eliminados':'Ronda '+(k+1);
+const tP=(t,id)=>t.pl.find(p=>p.id===id)||{id,n:'?'};
+const tNm=p=>p.g||!S.friends.some(f=>f.id===p.id)?p.n:fname(p.id);
+const tAv=(p,s)=>p.g?'<span class="tg" style="--s:'+s+'px;--h:'+([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360)+'">'+esc([...p.n][0].toUpperCase())+'</span>':avatarHTML(S.friends.find(f=>f.id===p.id)||{id:p.id},null,s);
+const tDuo=(t,i,s)=>'<span class="tduo">'+t.pr[i].map(id=>tAv(tP(t,id),s)).join('')+'</span>';
+const tPN=(t,i)=>t.pr[i].map(id=>esc(tNm(tP(t,id)))).join(' y ');
+/* Clasificación: puesto fijado por la ronda en la que cae cada pareja */
+function tRank(t){
+  const R=t.pr.map((_,i)=>({i,a:0,b:0,s:'Sigue en el cuadro'}));
+  const set=(i,a,b,s)=>{if(i!=null)Object.assign(R[i],{a,b,s})};
+  const lose=x=>tRes(t,{l:x.i}),after=(l,k)=>l.slice(k+1).reduce((n,r)=>n+r.length,0);
+  t.m.forEach((r,k)=>r.forEach(x=>{if(!x.r)return;const fin=k===t.m.length-1;
+    if(fin){set(tRes(t,{w:x.i}),1,1,'Campeones');set(lose(x),2,2,'Finalistas')}
+    else if(t.el)set(lose(x),0,0,'En el torneo de eliminados');
+    else{const a=2+after(t.m,k);set(lose(x),a,a+r.length-1,'Cayeron en '+tRName(t,k).toLowerCase())}}));
+  t.c.forEach((r,k)=>r.forEach(x=>{if(!x.r)return;const a=4+after(t.c,k);set(lose(x),a,a+r.length-1,'Eliminados · '+tCName(t,k).toLowerCase())}));
+  if(t.el&&t.ct!=null){const w=tRes(t,t.ct);if(w!=null&&(tDone(t)||t.c.length&&t.c.at(-1)[0].r))set(w,3,3,'Ganan el torneo de eliminados')}
+  return R.sort((x,y)=>x.a-y.a)
+}
+let TFO=null;
+const tShuffle=()=>{const a=tMix(TF.pl.map(p=>p.id));TF.pr=[];while(a.length>1)TF.pr.push([a.pop(),a.pop()])};
+const tMe=()=>meId(),tSv=p=>rkSv(p,28,1.6);
+const T_X='<path d="M6 6l12 12M18 6L6 18"/>',T_PLUS='<path d="M12 5.5v13M5.5 12h13"/>';
+const tCk=()=>rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8);
+const tChip=(t,on,a)=>'<button type="button" class="cr2c'+(on?' on':'')+'" '+a+'>'+(on?tCk():'')+t+'</button>';
+const tCab=(t,id)=>'<div class="cr2h">'+rkSv(RKG.tr,30,1.8)+'<h2>'+t+'</h2><button type="button" class="cr2x" id="'+id+'" aria-label="Cerrar">'+rkSv(T_X,18,2.6)+'</button></div>';
+const tIco=p=>p.g||p.id!==tMe()?tNm(p):'Tú';
+/* E-79 · En qué ronda estás (torneo en curso) o dónde caíste (torneo terminado) */
+function tMy(t,ids){
+  const mia=t.pr.findIndex(p=>p.some(id=>(ids||[meId(),S.uid]).includes(id))),F=t.m.at(-1)[0];
+  const corta=k=>{const r=tRName(t,k);return r==='Final'?'la final':r.startsWith('Ronda')?'la '+r.toLowerCase():r.split(' ')[0].toLowerCase()};
+  if(mia>=0){
+    if(F.r&&tRes(t,{w:F.i})===mia)return{gana:1};
+    const juega=x=>x.s.some(s=>tRes(t,s)===mia);
+    const k=t.m.findIndex(r=>r.some(x=>!x.r&&juega(x)));
+    if(!t.fin&&k>=0)return{a:tRName(t,k),b:'ronda actual'};
+    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:tCName(t,c),b:'de eliminados'}}
+    const out=t.m.findIndex(r=>r.some(x=>x.r&&juega(x)&&tRes(t,{l:x.i})===mia));
+    if(out>=0)return{a:'Eliminado en '+corta(out),b:''};
+  }
+  if(t.fin)return{a:'Terminado',b:''};
+  const k=t.m.findIndex(r=>r.some(x=>!x.r));
+  return k<0?{a:'Cuadro completo',b:'falta finalizar'}:{a:tRName(t,k),b:'ronda actual'};
+}
+const tCard=(t,ids)=>{const k=Math.min(2,t.pr.length),rest=(t.pr.length-k)*2,my=tMy(t,ids),R=t.m.length;
+    return'<button type="button" class="card tcard" data-t="'+t.id+'">'
+    +'<span class="tch"><span class="tcem">'+t.sy+'</span><span class="tcin"><span class="tct"><b>'+esc(t.n)+'</b>'+(t.fin?'':'<i class="tcst">Activo</i>')+'</span><small>'+R+(R>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></span>'
+    +'<span class="tcf"><span class="tcavs">'+t.pr.slice(0,k).map((_,i)=>tDuo(t,i,34)).join('')+(rest?'<em>+'+rest+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">GANADOR</strong>':'<b>'+my.a+'</b>'+(my.b?'<small>'+my.b+'</small>':''))+'</span></span></button>'};
+function torneos(){
+  const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(t=>tPend(t)?invCard(t.sy,t.n,t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas',t.pl.slice(0,3).map(p=>p.g?tAv(p,28):rkAv(p.id,28)),t.pl.length,t.id):tCard(t)).join('')||'<div class="card tmute">'+v+'</div>');
+  app.innerHTML='<div class="top"><h2>Mis torneos</h2></div><button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+sec('Torneos en curso',tL().filter(t=>!t.fin&&(tPend(t)||tVis(t))),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(t=>t.fin&&tVis(t)),'Aún no ha terminado ninguno.');
+  $('#tn').onclick=()=>tForm();
+  app.querySelectorAll('.inv [data-si],.inv [data-no]').forEach(b=>b.onclick=()=>tResp(b.dataset.si||b.dataset.no,!!b.dataset.si));
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAbrir(b.dataset.t,'torneos')});
+  tCargar();
+}
+/* Crear / Ajustes: mismo menú que «Crear liga» */
+function tForm(old){TFO=old||null;go('torform');app.scrollTop=0}
+function torform(){
+  const old=TFO;
+  const me={id:tMe(),n:fname(tMe())},lock=!!old&&tPl(old);
+  const CF={p:30,j:3,v:1,...(old&&old.cfg)};
+  const F=TF=old?{perfil:old.perfil!==false,cfg:CF,n:old.n,sy:old.sy,mode:old.mode,el:old.el,pl:[...old.pl],pr:old.pr.map(p=>[...p]),open:false,sel:null}:{perfil:true,cfg:CF,n:'',sy:'🏆',mode:'mano',el:false,pl:[me],pr:[],open:true,sel:null};
+  app.innerHTML='<div class="top"><button id="b">‹ Atrás</button><h2>'+(old?'Ajustes':'Crear torneo')+'</h2></div><div class="ov c rkcr2 tpage" id="tfb"></div>';
+  const d=app.querySelector('#tfb'),q=x=>d.querySelector(x),fin=v=>{if(view==='torform')go(v)};
+  $('#b').onclick=()=>fin(old?'torneo':'torneos');
+  const has=id=>F.pl.some(p=>p.id===id),chg=()=>{F.sel=null;F.pr=F.mode==='azar'?[]:F.pr.filter(p=>p.every(has))};
+  const tit=(ic,t,x)=>'<div class="cr2t">'+rkSv(ic,22,1.9)+'<b>'+t+'</b>'+(x||'')+'</div>';
+  const av=p=>p.g?tAv(p,36):rkAv(p.id===me.id?S.uid:p.id,36);
+  const pinta=()=>{
+    const used=new Set(F.pr.flat()),free=F.pl.filter(p=>!used.has(p.id)),body=d,sc=app.scrollTop;
+    body.innerHTML='<div class="cr2s">'+tit('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>','Nombre del torneo')+'<div class="cr2n1"><button type="button" class="cr2sy" id="tsy" aria-label="Cambiar símbolo">'+F.sy+'</button><input id="rkn" maxlength="30" placeholder="Ej. Torneo de Navidad" autocomplete="off" value="'+esc(F.n)+'"></div></div>'
+    +'<div class="cr2s">'+tit(RKG.pe,'Participantes','<small>(mínimo 4)</small>')+(old?'<button type="button" class="tfold" id="tver">Ver jugadores ('+F.pl.length+') '+(F.open?'▴':'▾')+'</button>':'')+(F.open?'<div class="cr2pl">'+F.pl.map(p=>'<div class="cr2pp'+(p.id===me.id?' me':'')+'">'+av(p)+'<b>'+esc(tIco(p))+'</b></div>').join('')+'</div>':'')+(lock?'':'<button type="button" class="cr2inv" id="tinv">'+rkSv(T_PLUS,18,2.5)+'Invitar jugadores</button>')+'</div>'
+    +'<div class="cr2s">'+tit(RKG.pe,'Parejas')+'<div class="cr2r">'+tChip('A mano',F.mode==='mano','data-md="mano"'+(lock?' disabled':''))+tChip('Aleatorias',F.mode==='azar','data-md="azar"'+(lock?' disabled':''))+'</div>'
+    +(F.mode==='azar'?'<p class="tmute">Las parejas se sortean al crear el torneo.</p>':
+      (!lock&&free.length?'<p class="tmute">Toca dos jugadores para emparejarlos</p><div class="tcols">'+free.map(p=>'<button type="button" class="tpj'+(F.sel===p.id?' on':'')+'" data-s="'+p.id+'">'+(p.g?tAv(p,24):rkAv(p.id===me.id?S.uid:p.id,24))+'<b>'+esc(tIco(p))+'</b></button>').join('')+'</div>':'')
+      +(F.pr.length?'<div class="tpares">'+F.pr.map((p,i)=>'<div class="tpb">'+tDuo(F,i,24)+'<span>'+p.map(id=>'<b>'+esc(tIco(tP(F,id)))+'</b>').join('')+'</span>'+(lock?'':'<button type="button" data-u="'+i+'" aria-label="Deshacer pareja">✕</button>')+'</div>').join('')+'</div>':''))+'</div>'
+    +'<div class="cr2s">'+tit(RKG.tr,'Torneo entre eliminados')+'<div class="cr2r">'+tChip('Sin él',!F.el,'data-el="0"'+(lock?' disabled':''))+tChip('Generarlo',F.el,'data-el="1"'+(lock?' disabled':''))+'</div></div>'
+    +'<div class="cr2s">'+tit(RKG.pe,'Mostrar en mi perfil')+'<div class="cr2r">'+tChip('Sí',F.perfil,'data-pf="1"')+tChip('No',!F.perfil,'data-pf="0"')+'</div></div>'
+    +'<div class="cr2s">'+tit(RKG.tr,'Puntos')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-c="'+k+'" data-d="'+-st+'">−</button><b>'+F.cfg[k]+'</b><button type="button" data-c="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div></div>'
+    +(lock?'<p class="tmute">Ya hay partidas jugadas: solo puedes cambiar nombre y símbolo.</p>':'')+'<p class="cr2e" id="terr" role="alert"></p><button type="button" class="cr2ok" id="tok">'+(old?'Guardar':'Crear torneo')+'</button>'+(old?'<button type="button" class="tbtn tdel" id="tdel">Eliminar torneo</button>':'');
+    app.scrollTop=sc;
+    const on=(s,fn)=>d.querySelectorAll(s).forEach(e=>e.onclick=()=>{fn(e.dataset);pinta()});
+    q('#rkn').oninput=e=>F.n=e.target.value;
+    on('[data-pf]',x=>F.perfil=x.pf==='1');
+    on('[data-c]',x=>F.cfg[x.c]=Math.max(x.c==='p'?5:1,F.cfg[x.c]+Number(x.d)));
+    on('#tver',()=>F.open=!F.open);
+    on('[data-md]',x=>{if(F.mode!==x.md){F.mode=x.md;F.pr=[];chg()}});
+    on('[data-el]',x=>F.el=x.el==='1');
+    on('[data-s]',x=>{if(F.sel&&F.sel!==x.s){F.pr.push([F.sel,x.s]);F.sel=null}else F.sel=F.sel?null:x.s});
+    on('[data-u]',x=>F.pr.splice(+x.u,1));
+    q('#tsy').onclick=()=>{const e=rkOv(tCab('Elige un símbolo','ex')+'<div class="cr2b"><div class="cr2eg">'+RK_EMO.map(m=>'<button type="button" class="cr2em'+(m===F.sy?' on':'')+'" data-sy="'+m+'">'+m+'</button>').join('')+'</div></div>');e.querySelector('#ex').onclick=()=>e.remove();e.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{F.sy=b.dataset.sy;e.remove();pinta()})};
+    if(q('#tinv'))q('#tinv').onclick=invitar;
+    q('#tok').onclick=guardar;
+    if(old)q('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(old.up&&!(await rpcSala('torneo_borrar',{p_id:old.id})).ok)return tAviso('No se ha podido eliminar. Revisa la conexión.');S.tor=tL().filter(t=>t.id!==old.id);save();fin('torneos')});
+  };
+  const invitar=()=>{
+    const fr=live().filter(f=>!f.gen&&f.id!==me.id);
+    const e=rkOv(tCab('Invitar jugadores','ix')+'<div class="cr2b"><div class="cr2n1"><input id="rkn" class="tg-in" maxlength="'+NAME_MAX+'" placeholder="Escribe un nombre" autocomplete="off"><button type="button" class="cr2c on" id="tga">Añadir</button></div><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div>');
+    const fila=(av,n,on,id)=>'<div class="cr2f">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
+    const lista=()=>{e.querySelector('#il').innerHTML=F.pl.filter(p=>p.g).map(p=>fila(tAv(p,40),p.n,true,p.id)).join('')+(fr.map(f=>fila(rkAv(f.id,40),f.name,has(f.id),f.id)).join('')||'<p class="cr2n">Aún no tienes amigos…</p>');
+      e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()})};
+    e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
+    lista();e.querySelector('#ix').onclick=e.querySelector('#ik').onclick=()=>e.remove();
+  };
+  const guardar=()=>{
+    const err=t=>q('#terr').textContent=t,n=F.n.trim();
+    if(!n)return err('Ponle un nombre al torneo.');
+    if(nombreOfensivo(n)||F.pl.some(p=>p.g&&nombreOfensivo(p.n)))return err('Ese nombre no está permitido.');
+    if(!lock){if(F.pl.length<4)return err('Hacen falta al menos 4 jugadores, contándote a ti.');if(F.pl.length%2)return err('Los jugadores tienen que ser un número par.');if(F.pr.length*2!==F.pl.length){if(F.mode==='azar')tShuffle();else return err('Quedan jugadores sin pareja.')}}
+    if(old){const same=JSON.stringify([old.pl,old.pr,old.el])===JSON.stringify([F.pl,F.pr,F.el]);Object.assign(old,{n,sy:F.sy,perfil:F.perfil,cfg:F.cfg});if(!lock){Object.assign(old,{mode:F.mode,el:F.el,pl:F.pl,pr:F.pr});if(!same){Object.assign(old,tBuild(F.pr.length,F.el));TRD={}}}}
+    else{const t={id:'t'+uid(),n,sy:F.sy,mode:F.mode,el:F.el,pl:F.pl,pr:F.pr,perfil:F.perfil,cfg:F.cfg,...tBuild(F.pr.length,F.el)};tL().unshift(t);TID=t.id;TTAB='p';TRD={}}
+    save();tPush(tL().find(t=>t.id===TID));fin('torneo')};
+  pinta();
+}
+/* Partidas con 4 cuentas: cuentan al validar como partida sin liga (ELO y estadísticas) */
+const tHash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
+const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{...S.cfg},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[...x.r],am:1,tn:['',''],inv:0,rk:[]}};
+const tValen=t=>tAll(t).filter(x=>x.r).map(x=>tRec(t,x)).filter(cuatroCuentas);
+/* Supabase: el creador guarda; los jugadores con cuenta lo ven */
+const tNube=()=>AUTH==='user'&&isUuid(S.uid),tMio=x=>x===meId()?S.uid:x;
+const tAviso=m=>dlg(m,{ok:'Vale',cr:1},()=>{});
+async function tPush(t){
+  if(!tNube()||t.ro)return false;t.dirty=1;
+  const datos={...t};['ro','up','dirty','fin'].forEach(k=>delete datos[k]);
+  let j=JSON.stringify(datos);if(meId()!==S.uid)j=j.split('"'+meId()+'"').join('"'+S.uid+'"');
+  const r=await rpcSala('torneo_guardar',{p_id:t.id,p_datos:JSON.parse(j),p_jugadores:t.pl.filter(p=>!p.g).map(p=>tMio(p.id)).filter(isUuid)});
+  if(r.ok){delete t.dirty;t.up=1;save()}return !!r.ok;
+}
+let tAt=0;
+async function tCargar(){
+  if(!tNube()||Date.now()-tAt<5000)return;tAt=Date.now();
+  for(const t of tL())if(!t.ro&&(t.dirty||!t.up))await tPush(t);
+  const{data,error}=await sb.from('torneos').select('id,creador,datos,finalizado');if(error||!data)return;
+  const q=await sb.from('torneos_resp').select('torneo_id,acepta').eq('user_id',S.uid),trs=JSON.stringify(S.trs);
+  if(!q.error)S.trs=Object.fromEntries(q.data.map(r=>[r.torneo_id,r.acepta]));
+  const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
+  data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
+  S.tor=L;if(JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs){save();if(view==='torneos'&&!document.querySelector('.ov'))torneos()}
+}
+let tCerrando=false;
+async function tFinal(t){
+  if(tCerrando)return;tCerrando=true;
+  try{
+    const L=tValen(t),mal='No se ha podido finalizar. Revisa la conexión y vuelve a intentarlo.';
+    if(!await tPush(t))return tAviso(mal);
+    const r=await rpcSala('torneo_finalizar',{p_id:t.id,p_partidas:L.map(x=>({...x,t:x.t.map(e=>e.map(tMio))}))});
+    if(!r.ok)return tAviso(mal);
+    const ids=new Set(L.map(x=>x.id));S.rkp=(S.rkp||[]).filter(y=>!ids.has(y.pid));
+    S.hist=S.hist.filter(h=>!ids.has(String(h.id))).concat(L);
+    t.fin=Date.now();subirResumen();save();cargarRankings();if(view==='torneo')torneo();
+  }finally{tCerrando=false}
+}
+/* Un resultado queda validado cuando ya se ha metido el del partido que depende de él */
+const tLock=(t,x)=>tAll(t).some(y=>y.r&&y.s.some(s=>typeof s==='object'&&s&&(s.w===x.i||s.l===x.i)));
+function torneo(){
+  const t=tG();if(!t)return go('torneos');
+  if(!t.el&&TTAB==='e')TTAB='p';
+  const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
+  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
+  if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<span class="tcamt"><b>'+tPN(t,r.i)+'</b><span>Ganadores</span></span></div>').join('')}
+  else if(done&&!t.ro)h+='<button type="button" class="tbtn" id="tfin">Finalizar torneo</button>';
+  else h+='<div class="rkst"><div class="card"><b>'+t.pr.length+'</b><small>Parejas</small></div><div class="card"><b>'+n+'</b><small>Partidos jugados</small></div></div>';
+  const tabs=[['p',tSv(RKG.tr),'Principal'],t.el&&['e',tSv('<path d="M5 5l14 14M19 5 5 19M4 15l5 5M20 15l-5 5"/>'),'Eliminados'],['j',tSv(RKG.pe),'Parejas'],['c',tSv(RKG.pa),'Clasificación']].filter(Boolean);
+  h+='<div class="rktabs">'+tabs.map(a=>'<button type="button" data-tab2="'+a[0]+'" class="'+(TTAB===a[0]?'on':'')+'"><span>'+a[1]+'</span>'+a[2]+'</button>').join('')+'</div>';
+  let head='',body='';
+  if(TTAB==='p'||TTAB==='e'){
+    const L=TTAB==='p'?t.m:t.c;head=TTAB==='p'?'Torneo principal':'Torneo de eliminados';
+    if(!L.length)body='<p class="rkn0">Con estas parejas no hace falta jugar eliminados.</p>';
+    else{
+      let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
+      const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
+      body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.ro||t.fin?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<button type="button" class="tres" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'}).join('');
+    }
+  }else if(TTAB==='j'){head='Parejas';body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
+  else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
+  const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
+  app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
+  app.querySelector('.rkscr').scrollTop=sc;
+  $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>tForm(t);
+  if(t.ro)$('#tcfg').style.visibility='hidden';
+  if($('#tfin'))$('#tfin').onclick=()=>dlg('¿Finalizar el torneo? Se cerrará la clasificación, se sumará el ELO y ya no se podrán cambiar resultados.',{cancel:1,ok:'Finalizar',cr:1},()=>tFinal(t));
+  app.querySelectorAll('[data-tab2]').forEach(b=>b.onclick=()=>{TTAB=b.dataset.tab2;torneo()});
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{TRD[TTAB]+=+b.dataset.r;torneo()});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tScore(t,b.dataset.m));
+}
+function tScore(t,mid){
+  const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[...x.r]:[0,0];
+  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="tstep">'+tChip('−',false,'data-d="-1" data-i="'+i+'"')+'<strong id="tv'+i+'">'+v[i]+'</strong>'+tChip('+',false,'data-d="1" data-i="'+i+'"')+'</div>').join('')+'<button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
+  const ok=d.querySelector('#tvok'),chk=()=>ok.disabled=v[0]===v[1];chk();
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('#tv'+i).textContent=v[i];chk()});
+  const apply=r=>{ /* prueba en una copia y avisa si se borran resultados posteriores */
+    const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;tClean(c);
+    const lost=tAll(t).filter(z=>z.i!==mid&&z.r).length-tAll(c).filter(z=>z.i!==mid&&z.r).length;
+    const done=()=>{t.m=c.m;t.c=c.c;save();tPush(t);d.remove();torneo()};
+    if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
+  ok.onclick=()=>apply([...v]);
+  d.querySelector('#tvno').onclick=()=>d.remove();
+  if(x.r)d.querySelector('#tvdel').onclick=()=>apply(null);
+}
