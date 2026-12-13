@@ -211,8 +211,8 @@ async function drain(){
 function esperarEco(seq){setTimeout(()=>{if(SL&&SL.srv.seq<seq)resync()},2500)}
 function rechazo(r){
   if(r.juego&&r.seq>=SL.srv.seq){SL.srv={j:r.juego,v:r.v,g:r.g,seq:r.seq};Object.keys(SL.buf).forEach(k=>{if(+k<=r.seq)delete SL.buf[k]})}
-  SL.pend=SL.pend.filter(c=>c.seq);SL.lastV=null;
-  const m=r.motivo;
+  const perdidos=SL.pend.filter(c=>!c.seq).length;SL.pend=SL.pend.filter(c=>c.seq);SL.lastV=null;
+  const m=r.motivo;if(perdidos>1)setTimeout(()=>toast('No se han sumado tus últimos '+perdidos+' toques. Mira el marcador.',3500),0);
   if(m==='bloqueado'){ponerLock(r.puesto,r.ms!=null?Math.max(100,Math.min(+r.ms,LOCK_MS)):LOCK_MS);toast(nomPuesto(r.puesto)+' está sumando…')}
   else if(m==='version')toast('Otro jugador se ha adelantado. Mira el marcador.');
   else if(m==='ficha')toast('Esa ficha ya no está.');
@@ -299,7 +299,7 @@ function onFin(d){
   const tr=SL.cfg.tor;if(tr){const m=rkMarcRec(rec),jug=esJug();SL.cerrado=true;salaSoltar();S.game=null;save();go('home');victoriaSala(rec,mi,A,A,true,true);
     if(jug&&!rec.inc&&m){tAt=0;tCargar().then(()=>{const t=tL().find(t=>t.id===tr.t);if(t)tPon(t,tr.mid,rec.w?[m.g[1],m.g[0]]:[...m.g],tr.q)})}return}
   if(AUTH==='user'&&d.guardada&&esJug()&&cuatroCuentas(rec)){
-    ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;S.hist.push(h);rkPend(h);B=progress();
+    ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;if(!S.hist.some(x=>String(x.id)===h.id))S.hist.push(h);rkPend(h);B=progress();
     try{subirResumen()}catch(e){}cargarPub(idsJug(h).filter(isUuid)).then(()=>{try{save()}catch(e){}})}
   SL.cerrado=true;salaSoltar();S.game=null;save();
   go('home');victoriaSala(rec,mi,A,B,sinTr,sinMed)}

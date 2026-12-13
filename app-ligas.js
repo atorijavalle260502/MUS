@@ -119,7 +119,7 @@ function rkInvitarDlg(r,after){
   e.querySelector('#ix').onclick=()=>e.remove();
   e.querySelector('#ik').onclick=async()=>{if(!sel.length){e.remove();return}
     const k=e.querySelector('#ik');k.disabled=true;
-    for(const u of sel)await rpcSala('liga_invitar',{p_liga:r.id,p_user:u});
+    let mal=0;for(const u of sel){const x=await rpcSala('liga_invitar',{p_liga:r.id,p_user:u});if(x&&x.ok===false)mal++}if(mal)toast('No se han podido enviar '+mal+' invitaciones.',3500);
     await cargarRankings();e.remove();after()}}
 const rkPerm=ids=>{let s=null;(ids||SETUP_RK).forEach(id=>{const a=new Set(RK.ms.filter(m=>m.liga===id&&m.estado==='activo').map(m=>m.user_id===S.uid?meId():m.user_id));s=s?new Set([...s].filter(x=>a.has(x))):a});return s||new Set()};
 /* Regla única (E-55): solo cuenta (ELO, estadísticas, medallas…) una partida con los 4 jugadores con cuenta; si no, solo se cuenta la partida y no se guarda nada */
@@ -194,7 +194,7 @@ function rankings(){
   +(mine.length?mine.sort((a,b)=>rkUlt(b)-rkUlt(a)).map(r=>rkCard(r)).join(''):'<p class="rkn">Todavía no estás en ninguna liga.</p>');
   $('#b').onclick=()=>go('home');$('#rn').onclick=rkNuevo;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='rankings';go('ranking')});
-  const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);await rpcSala('liga_responder',{p_liga:id,p_acepta:ok});await cargarRankings();if(view==='rankings')rankings()};
+  const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);const x=await rpcSala('liga_responder',{p_liga:id,p_acepta:ok});if(x&&x.ok===false)toast('No se ha podido responder. Inténtalo otra vez.');await cargarRankings();if(view==='rankings')rankings()};
   app.querySelectorAll('[data-si]').forEach(b=>b.onclick=resp(b.dataset.si,true));app.querySelectorAll('[data-no]').forEach(b=>b.onclick=resp(b.dataset.no,false));
   cargarRankings().then(ch=>{if(ch&&view==='rankings'&&!document.querySelector('.ov'))rankings()})}
 function rkNuevo(){

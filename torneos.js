@@ -124,7 +124,7 @@ function torform(){
     const fila=(av,n,on,id)=>'<div class="cr2f">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
     const lista=()=>{e.querySelector('#il').innerHTML=F.pl.filter(p=>p.g).map(p=>fila(tAv(p,40),p.n,true,p.id)).join('')+(fr.map(f=>fila(rkAv(f.id,40),f.name,has(f.id),f.id)).join('')||'<p class="cr2n">Aún no tienes amigos…</p>');
       e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()})};
-    e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
+    e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v&&!F.pl.some(p=>p.g&&p.n.toLowerCase()===v.toLowerCase())){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
     lista();e.querySelector('#ix').onclick=e.querySelector('#ik').onclick=()=>e.remove();
   };
   const guardar=()=>{
@@ -148,7 +148,7 @@ async function tPush(t){
   if(!tNube()||t.ro)return false;t.dirty=1;
   const datos={...t};['ro','up','dirty','fin'].forEach(k=>delete datos[k]);
   let j=JSON.stringify(datos);if(meId()!==S.uid)j=j.split('"'+meId()+'"').join('"'+S.uid+'"');
-  const r=await rpcSala('torneo_guardar',{p_id:t.id,p_datos:JSON.parse(j),p_jugadores:t.pl.filter(p=>!p.g).map(p=>tMio(p.id)).filter(isUuid)});
+  const r=await rpcSala('torneo_guardar',{p_id:t.id,p_datos:JSON.parse(j),p_jugadores:t.pl.filter(p=>!p.g).map(p=>tMio(p.id)).filter(isUuid)});if(!r.ok)toast('Torneo sin enviar: de momento solo está en este móvil.',3500);
   if(r.ok){delete t.dirty;t.up=1;save()}return !!r.ok;
 }
 let tAt=0;
@@ -200,7 +200,7 @@ function torneo(){
       body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
       +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(AB.some(a=>a.cruce===t.id+'|'+x.i)?'<small class="tval">En juego</small>'+(AB.some(a=>a.cruce===t.id+'|'+x.i&&a.sala)?'<button type="button" class="tres" style="position:relative" data-j="'+x.i+'">Unirme<span class="mbadge"></span></button>':'<button type="button" class="tres" data-j="'+x.i+'">Jugar partida</button>'):q.includes(null)||t.fin||(t.ro&&!tEn(t,q))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<button type="button" class="tres" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>'+(!x.r&&tEn(t,q)?'<button type="button" class="tres" data-j="'+x.i+'">Jugar partida</button>':''))+'</div>'}).join('');
     }
-  }else if(TTAB==='j'){head='Parejas';body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
+  }else if(TTAB==='j'){head='Parejas';if(!t.ro&&t.up)setTimeout(()=>tResps(t),0);body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':(j.id===tMe()||t.ro?'':'<small data-rsp="'+j.id+'"></small>')+'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
   else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
   const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
@@ -273,3 +273,6 @@ setInterval(()=>{
   if(h!==g.h){g.h=h;g.act=Date.now();save();rpcSala('partida_latido',{p_j:g.lk})}
   else if(Date.now()-g.act>72e5){rpcSala('partida_cerrar',{p_j:g.lk});S.game=null;save();go('home');tAviso('La partida se ha cerrado tras 2 horas sin actividad.')}
 },30000);
+
+async function tResps(t){const r=await rpcSala('torneo_respuestas',{p_id:t.id});if(!Array.isArray(r))return;
+  document.querySelectorAll('[data-rsp]').forEach(el=>{const x=r.find(y=>y.u===tMio(el.dataset.rsp));el.textContent=x?(x.a?'Aceptado':'Rechazado'):'Sin responder'})}

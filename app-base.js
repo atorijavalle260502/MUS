@@ -847,3 +847,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document.querySelector('.ov'))return;
   const hay=()=>[rkInv().length>0,!!rkAvisos(),tL().some(tPend)].join();
   try{const a=hay();await cargarRankings();tAt=0;await tCargar();if(a!==hay()&&view==='home'&&!document.querySelector('.ov'))draw()}catch(e){}},30000);
+
+/* E-90: al volver a la app se refrescan las amistades */
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||AUTH!=='user')return;try{await sincAmistades();if(view==='friends'&&!document.querySelector('.ov'))draw()}catch(e){}});
