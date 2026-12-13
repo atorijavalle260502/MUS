@@ -116,7 +116,7 @@ function torform(){
     q('#tsy').onclick=()=>{const e=rkOv(tCab('Elige un símbolo','ex')+'<div class="cr2b"><div class="cr2eg">'+RK_EMO.map(m=>'<button type="button" class="cr2em'+(m===F.sy?' on':'')+'" data-sy="'+m+'">'+m+'</button>').join('')+'</div></div>');e.querySelector('#ex').onclick=()=>e.remove();e.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{F.sy=b.dataset.sy;e.remove();pinta()})};
     if(q('#tinv'))q('#tinv').onclick=invitar;
     q('#tok').onclick=guardar;
-    if(old)q('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(old.up&&!(await rpcSala('torneo_borrar',{p_id:old.id})).ok)return tAviso('No se ha podido eliminar. Revisa la conexión.');S.tor=tL().filter(t=>t.id!==old.id);save();fin('torneos')});
+    if(old)q('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(old.up&&!(await rpcSala('torneo_borrar',{p_id:old.id})).ok)return tAviso('No se ha podido eliminar. Si hay una partida en curso, espera a que termine.');S.tor=tL().filter(t=>t.id!==old.id);save();fin('torneos')});
   };
   const invitar=()=>{
     const fr=live().filter(f=>!f.gen&&f.id!==me.id);
@@ -183,6 +183,8 @@ function torneo(){
   if(!t.el&&TTAB==='e')TTAB='p';
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
   let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
+  /* E-88: a las 24 h del último resultado se finaliza solo */
+  if(done&&!t.fin&&t.up&&!t.autoF){const u=Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));if(u&&Date.now()-u>864e5){t.autoF=1;setTimeout(()=>tFinal(t),0)}}
   if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<span class="tcamt"><b>'+tPN(t,r.i)+'</b><span>Ganadores</span></span></div>').join('')}
   else if(done&&!t.ro)h+='<button type="button" class="tbtn" id="tfin">Finalizar torneo</button>';
   else h+='<div class="rkst"><div class="card"><b>'+t.pr.length+'</b><small>Parejas</small></div><div class="card"><b>'+n+'</b><small>Partidos jugados</small></div></div>';

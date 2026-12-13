@@ -129,7 +129,7 @@ function rkPend(rec){if(!rec||rec.inc||(!rec.am&&(!rec.rk||!rec.rk.length)))retu
   if(![...g,...q].every(isUuid))return;
   S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.am?[]:rec.rk,g,p:q,m:rec.am?null:rkMarcRec(rec)});save();rkSubir()}
 async function rkSubir(){if(AUTH!=='user'||!S.rkp||!S.rkp.length||rkSubiendo)return;rkSubiendo=true;
-  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
+  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(r&&r.motivo==='error'){x.n=(x.n||0)+1;save();if(x.n<5)continue;dlg('Una partida no se ha podido sumar a la liga. Un organizador puede meterla a mano.',{})}if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
     if(hubo){save();await cargarRankings();if(view==='rankings'||view==='ranking')go(view)}}finally{rkSubiendo=false}}
 async function rkElegir(cb){
   if(!RK.raw)await cargarRankings();
@@ -137,7 +137,7 @@ async function rkElegir(cb){
   if(!ok.length){dlg('Necesitas estar en alguna liga activa para jugar una partida de liga.',{});return}
   const dis=r=>{const q=rkSeason(r);return q.e==='sin'?'Sin comenzar':q.e==='fin'?'Temporada terminada':''},libres=ok.filter(r=>!dis(r));
   if(!libres.length){dlg('Ninguna de tus ligas tiene una temporada en curso. Un organizador debe comenzarla para poder jugar.',{});return}
-  const sel=new Set(libres.length===1?[libres[0].id]:[]);
+  const sel=new Set();
   const TK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.5"/></svg>';
   const cards=ok.map(r=>{const x=dis(r);return `<button type="button" class="rkzc${x?' off':''}${sel.has(r.id)?' on':''}"${x?' disabled':` data-i="${r.id}"`}><span class="rkze">${esc(rkSym(r.id))}</span><span class="rkzn">${esc(r.nombre)}</span>${x?`<small>${x}</small>`:''}<i class="rkzk" aria-hidden="true">${TK}</i></button>`}).join('');
   const d=overlay(`<h2 style="text-align:center">¿Para qué liga cuenta?</h2><div id="rl" class="rkzs">${cards}</div><p id="re" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>`);

@@ -311,7 +311,7 @@ function victoriaSala(rec,mi,A,B,sinTr,sinMed){
     +(sinTr?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
   const won=r===rec.w;
-  d.innerHTML='<div class="mp vp'+(won?'':' def')+(r?' tjr':' taz')+'"><div class="vc-fit"><small>'+(won?lanceIcon('G',20)+'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
+  d.innerHTML='<div class="mp vp'+(won?'':' def')+(r?' tjr':' taz')+'"><div class="vc-fit"><small>'+(rec.inc&&(rec.tor||(rec.rk&&rec.rk.length))?'Partida no contada':won?lanceIcon('G',20)+'¡Victoria!':'Derrota')+'</small><div class="vg">'+rec.t[r].map(tile).join('')+'</div>'
     +'</div></div><div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>';
   document.body.appendChild(d);if(won)rain(d,34,true,false);
   const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
