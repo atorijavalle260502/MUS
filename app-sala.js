@@ -451,7 +451,7 @@ function conectarDlg(){
       if(!r.ok){busy(false);msg(MSG[r.motivo]||MSG.error);INV=INV.filter(x=>x.sala!==inv.sala);return}
       INV=INV.filter(x=>x.sala!==inv.sala);d.remove();await entrarSala({id:inv.sala,rol:'jugador',puesto:r.puesto},true)}}
   const ir=async()=>{
-    const cod=d.querySelector('#cc').value.trim();if(!cod){msg('Escribe el código.');return}
+    const cod=d.querySelector('#cc').value.replace(/\s/g,'').toUpperCase();if(!cod){msg('Escribe el código.');return}
     busy(true);msg('');
     if(AUTH==='guest'){const u=await asegurarAnon();if(!u){busy(false);msg(MSG.red);return}}
     let r=await rpcSala('sala_unirse',{p_codigo:cod,p_rol:'espectador',p_puesto:null});

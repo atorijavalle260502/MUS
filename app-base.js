@@ -432,7 +432,7 @@ d.remove();toast(bq?(bok?'Gracias. Aviso enviado y usuario bloqueado.':'Aviso en
 function bloquearDlg(uid,nombre,despues){
 dlg('¿Bloquear a '+(nombre||'este jugador')+'? Dejaréis de ser amigos si lo erais y no podréis encontraros: ni perfiles, ni búsquedas, ni partidas conectadas juntos. No se le avisa. Puedes desbloquear en Mi perfil.',{cancel:1,ok:'Bloquear',cr:1},async()=>{
 const r=await rpcSala('bloquear',{p_usuario:uid});
-if(r.ok){await sincAmistades();toast('Usuario bloqueado.',3000);if(despues)despues()}else toast(MSG[r.motivo]||MSG.error,3500)})}
+if(r.ok){await sincAmistades();try{await cargarRankings();tAt=0;await tCargar()}catch(e){}toast('Usuario bloqueado.',3000);if(despues)despues()}else toast(MSG[r.motivo]||MSG.error,3500)})}
 /* Mi perfil → Usuarios bloqueados: lista con botón para desbloquear */
 async function bloqueadosDlg(){
 const d=document.createElement('div');d.className='ov c auth';
@@ -838,3 +838,12 @@ function home(){
   $('#mp').onclick=()=>ensureMe(()=>{S.profile=S.me;profBack='home';profPila.length=0;go('profile')});
   $('#fr').onclick=()=>go('friends');
 }
+
+/* E-89: un doble toque en aceptar, rechazar o finalizar solo envía una vez */
+let ultimoEnvio=[null,0];
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-si],[data-no],#tfin');if(!b)return;
+  if(ultimoEnvio[0]===b&&Date.now()-ultimoEnvio[1]<1500){e.stopImmediatePropagation();e.preventDefault();return}ultimoEnvio=[b,Date.now()]},true);
+/* E-89: en Inicio, los puntos de aviso de Ligas y Torneos se actualizan solos */
+setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document.querySelector('.ov'))return;
+  const hay=()=>[rkInv().length>0,!!rkAvisos(),tL().some(tPend)].join();
+  try{const a=hay();await cargarRankings();tAt=0;await tCargar();if(a!==hay()&&view==='home'&&!document.querySelector('.ov'))draw()}catch(e){}},30000);
