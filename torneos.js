@@ -246,7 +246,7 @@ function tJugar(t,mid){
     const r=await rpcSala('sala_crear',{p_cfg:{}});if(!r.ok)return tAviso(mal);
     const a=await pAbrir(r.sala,ids,t.id+'|'+mid,r.sala);if(a.motivo==='abierta')return tUnirse();
     const v=await rpcSala('sala_activar',{p_sala:r.sala,p_cfg:{meta:c.p,juegos:c.j,vacas:c.v,inf:0,am:0,rk:[],tn:['',''],tor:{t:t.id,mid,q}},p_juego:juegoVacio(),p_puestos:jug});
-    if(!v.ok||!await salaEntrar({id:r.sala,codigo:r.codigo,rol:'jugador',puesto:jug.indexOf(S.uid)})){rpcSala('partida_cerrar',{p_j:r.sala});return tAviso(mal)}
+    if(!v.ok||!await salaEntrar({id:r.sala,codigo:r.codigo,rol:'jugador',puesto:jug.indexOf(S.uid)})){rpcSala('partida_cerrar',{p_j:r.sala});return tAviso('No se ha podido abrir la sala. Si tu rival ya la ha creado, entra desde el torneo.')}
     go('game');vsIntro()};
   d.querySelector('#jok').onclick=()=>{
     const ids=q.flatMap(p=>t.pr[p]).map(id=>id===S.uid?meId():id);

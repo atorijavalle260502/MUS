@@ -118,11 +118,11 @@ const medEsDest=(id,p)=>{const yo=S.friends.find(x=>x.id===meId()),d=yo&&medDest
 const medMarcar=id=>{const yo=S.friends.find(x=>x.id===meId());if(!yo)return;yo.medals=[id];save();subirResumen()};
 function medPerfil(f,p,mine){
   const dm=medDest(f,p),pend=mine&&pendCount(f.id)>0,
-    bd=pend?'<span class="mbadge" style="top:6px;right:auto;left:42px" aria-label="Medallas pendientes"></span>':'',
-    ch='<span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>';
+    bd=pend?'<span class="mbadge" style="top:-7px;right:-7px" aria-label="Medallas pendientes"></span>':'',
+    ch='<span class="rkg" style="position:relative">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+bd+'</span>';
   if(dm){const sp=SEC.includes(dm),l=sp?SPEC:effLvl(f,p,dm.id),how=String(sp?dm.req:dm.req(dm.goals[l-1])).replace(/\*+$/,'');
-    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b></span><small class="rkts">'+esc(how)+'</small></span>'+ch+bd+'</div>'}
-  if(mine)return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rkb2"><span class="rkt"><b>Todavía no tienes medallas</b></span><small class="rkts">Toca para ver cómo conseguirlas</small></span>'+ch+bd+'</div>';
+    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b></span><small class="rkts">'+esc(how)+'</small></span>'+ch+'</div>'}
+  if(mine)return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rkb2"><span class="rkt"><b>Todavía no tienes medallas</b></span><small class="rkts">Toca para ver cómo conseguirlas</small></span>'+ch+'</div>';
   return '<span style="color:var(--mute)">Todavía no tiene medallas.</span>'}
 const blank=()=>({tr:0,floor:0,lg:0,peak:0,streak:0,best:0,bestPair:0,w:0,l:0,g:0,pt:{},op:{},people:new Set(),days:{},ord:0,md:{},sec:{},paz:0,rev:0,soc:0,prev:null,last:null});
 const mx=(o,k)=>Math.max(0,...Object.values(o).map(r=>r[k]));

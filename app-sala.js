@@ -178,7 +178,9 @@ function salaTerminada(motivo){
   dlg(msg,{},()=>{SL=null;go('home')})}
 
 /* ---------- Toques: se aplican al instante y se envían en orden; el servidor decide ---------- */
-function puedeJugar(){return esJug()&&SL.ready&&SL.conn==='ok'&&!SL.cerrado&&!bloqueado()}
+function puedeJugar(){return esJug()&&SL.ready&&SL.conn==='ok'&&!SL.cerrado&&!bloqueado()&&!acabada()}
+/* E-87: con la partida ganada ya no se admiten más puntos */
+function acabada(){const c=SL.cfg;return !c.inf&&gDe(vistaS()).vc.some(v=>v>=c.vacas)}
 function bloqueado(){return !!(SL.lock&&SL.lock.p!==SL.puesto&&Date.now()<SL.lock.hasta)}
 /* Bloqueo del compañero: máximo LOCK_MS (igual que en el servidor). Siempre se repinta al caducar, para que los botones no queden deshabilitados */
 const LOCK_MS=1500;

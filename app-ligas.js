@@ -102,7 +102,7 @@ async function rkDe(uid){try{const q=await sb.rpc('liga_de',{p_user:uid});if(q.e
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
 function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)return;const L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
-  el.innerHTML=L.length?L.map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
+  el.innerHTML=L.length?[L.find(r=>!r.finalizado)||L[0]].map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
   el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg')){plAbrir('l',L.map(r=>r.id));return}RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
 function rkInvitarDlg(r,after){
   /* E-71 · mismo menú que «Invitar jugadores» al crear una liga: se marcan los amigos y al pulsar «Listo» se envían las invitaciones */
@@ -174,7 +174,7 @@ async function torPerfil(f,mine){
   const el=document.getElementById('pktr');if(!el||view!=='profile'||(!mine&&S.profile!==f.id))return;
   if(!mine)PTOR=L;
   L=[...L].sort((a,b)=>!!a.fin-!!b.fin);
-  el.innerHTML=L.length?L.map(t=>'<div class="rkp2" data-pt="'+t.id+'"><span class="rki"><span class="rkem">'+t.sy+'</span></span><span class="rkb2"><span class="rkt"><b>'+esc(t.n)+'</b>'+(t.fin?'':'<i class="rkch">Activo</i>')+'</span><small class="rkts">'+t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>').join('')
+  el.innerHTML=L.length?L.slice(0,1).map(t=>'<div class="rkp2" data-pt="'+t.id+'"><span class="rki"><span class="rkem">'+t.sy+'</span></span><span class="rkb2"><span class="rkt"><b>'+esc(t.n)+'</b>'+(t.fin?'':'<i class="rkch">Activo</i>')+'</span><small class="rkts">'+t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>').join('')
     :'<span style="color:var(--mute)">'+(mine?'Todavía no estás en ningún torneo.':'No hay torneos que mostrar.')+'</span>';
   el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg'))plAbrir('t',L);else tAbrir(b.dataset.pt,'profile')})}
 function plist(){
