@@ -74,7 +74,7 @@ function torneos(){
   const sec=(h,l,v)=>'<h3 class="th3">'+h+'</h3>'+(l.map(t=>tPend(t)?invCard(t.sy,t.n,t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas',t.pl.slice(0,3).map(p=>p.g?tAv(p,28):rkAv(p.id,28)),t.pl.length,t.id):tCard(t)).join('')||'<div class="card tmute">'+v+'</div>');
   app.innerHTML='<div class="top"><h2>Mis torneos</h2></div><button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+sec('Torneos en curso',tL().filter(t=>!t.fin&&(tPend(t)||tVis(t))),'No hay torneos en curso.')+sec('Torneos pasados',tL().filter(t=>t.fin&&tVis(t)),'Aún no ha terminado ninguno.');
   $('#tn').onclick=()=>tForm();
-  app.querySelectorAll('.inv [data-si],.inv [data-no]').forEach(b=>b.onclick=()=>tResp(b.dataset.si||b.dataset.no,!!b.dataset.si));
+  app.querySelectorAll('.inv [data-si],.inv [data-no]').forEach(b=>b.onclick=async()=>{const B=b.closest('.inv').querySelectorAll('button');B.forEach(x=>x.disabled=true);try{await tResp(b.dataset.si||b.dataset.no,!!b.dataset.si)}finally{B.forEach(x=>x.disabled=false)}});
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAbrir(b.dataset.t,'torneos')});
   tCargar();
 }
@@ -116,7 +116,8 @@ function torform(){
     q('#tsy').onclick=()=>{const e=rkOv(tCab('Elige un símbolo','ex')+'<div class="cr2b"><div class="cr2eg">'+RK_EMO.map(m=>'<button type="button" class="cr2em'+(m===F.sy?' on':'')+'" data-sy="'+m+'">'+m+'</button>').join('')+'</div></div>');e.querySelector('#ex').onclick=()=>e.remove();e.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{F.sy=b.dataset.sy;e.remove();pinta()})};
     if(q('#tinv'))q('#tinv').onclick=invitar;
     q('#tok').onclick=guardar;
-    if(old)q('#tdel').onclick=()=>dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(old.up&&!(await rpcSala('torneo_borrar',{p_id:old.id})).ok)return tAviso('No se ha podido eliminar. Si hay una partida en curso, espera a que termine.');S.tor=tL().filter(t=>t.id!==old.id);save();fin('torneos')});
+    const enJuego=async()=>!!(S.game&&S.game.tor&&S.game.tor.t===old.id)||!!(old.up&&await rpcSala('torneo_en_juego',{p_id:old.id})===true);
+    if(old)q('#tdel').onclick=async()=>{if(await enJuego())return tAviso('Hay una partida en juego en este torneo. Termínala antes de eliminarlo.');dlg('¿Eliminar este torneo? No se puede deshacer.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(old.up&&!(await rpcSala('torneo_borrar',{p_id:old.id})).ok)return tAviso('No se ha podido eliminar. Si hay una partida en curso, espera a que termine.');S.tor=tL().filter(t=>t.id!==old.id);save();fin('torneos')})};
   };
   const invitar=()=>{
     const fr=live().filter(f=>!f.gen&&f.id!==me.id);
@@ -216,9 +217,9 @@ function torneo(){
 }
 function tScore(t,mid){
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[...x.r]:[0,0];
-  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="tstep">'+tChip('−',false,'data-d="-1" data-i="'+i+'"')+'<strong id="tv'+i+'">'+v[i]+'</strong>'+tChip('+',false,'data-d="1" data-i="'+i+'"')+'</div>').join('')+'<button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
-  const ok=d.querySelector('#tvok'),chk=()=>ok.disabled=v[0]===v[1];chk();
-  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('#tv'+i).textContent=v[i];chk()});
+  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="tstep">'+tChip('−',false,'data-d="-1" data-i="'+i+'"')+'<strong id="tv'+i+'">'+v[i]+'</strong>'+tChip('+',false,'data-d="1" data-i="'+i+'"')+'</div>').join('')+'<p class="tmute" id="tvemp" style="text-align:center;margin:0" hidden>Un empate no vale.</p><button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
+  const ok=d.querySelector('#tvok'),chk=tocado=>{ok.disabled=v[0]===v[1];d.querySelector('#tvemp').hidden=!(ok.disabled&&(tocado||x.r))};chk();
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('#tv'+i).textContent=v[i];chk(true)});
   const apply=r=>{ /* prueba en una copia y avisa si se borran resultados posteriores */
     const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;tClean(c);
     const lost=tAll(t).filter(z=>z.i!==mid&&z.r).length-tAll(c).filter(z=>z.i!==mid&&z.r).length;
@@ -237,7 +238,7 @@ async function tPon(t,mid,r,q){
   const y=tAll(t).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;save();tAt=0;await tCargar();if(view==='torneo')torneo();
 }
 function tJugar(t,mid){
-  if(AB.some(a=>a.cruce===t.id+'|'+mid&&a.sala))return tUnirse();
+  if(AB.some(a=>a.cruce===t.id+'|'+mid&&a.sala))return tUnirse(t,mid);
   if(S.game)return tAviso('Ya tienes una partida a medias. Termínala antes.');
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),c={p:30,j:3,v:1,...t.cfg};
   const d=rkOv(tCab('Partida de torneo','jx')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>').join('<p class="tmute">contra</p>')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-k="'+k+'" data-d="'+-st+'">−</button><b id="j_'+k+'">'+c[k]+'</b><button type="button" data-k="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div><button type="button" class="cr2ok" id="jok">Empezar en local</button><button type="button" class="cr2ok" id="jcn">Conectando dispositivos</button></div>');
@@ -247,14 +248,16 @@ function tJugar(t,mid){
     const ids=q.flatMap(p=>t.pr[p]).map(tMio),jug=ids.map(i=>isUuid(i)?i:null),mal='No se ha podido crear la sala. Revisa la conexión.';
     if(!jug.includes(S.uid))return tAviso('Para conectar, tienes que jugar tú este partido.');
     const r=await rpcSala('sala_crear',{p_cfg:{}});if(!r.ok)return tAviso(mal);
-    const a=await pAbrir(r.sala,ids,t.id+'|'+mid,r.sala);if(a.motivo==='abierta')return tUnirse();
+    const a=await pAbrir(r.sala,ids,t.id+'|'+mid,r.sala);if(a.motivo==='abierta')return tUnirse(t,mid);
     const v=await rpcSala('sala_activar',{p_sala:r.sala,p_cfg:{meta:c.p,juegos:c.j,vacas:c.v,inf:0,am:0,rk:[],tn:['',''],tor:{t:t.id,mid,q}},p_juego:juegoVacio(),p_puestos:jug});
-    if(!v.ok||!await salaEntrar({id:r.sala,codigo:r.codigo,rol:'jugador',puesto:jug.indexOf(S.uid)})){rpcSala('partida_cerrar',{p_j:r.sala});return tAviso('No se ha podido abrir la sala. Si tu rival ya la ha creado, entra desde el torneo.')}
+    if(!v.ok||!await salaEntrar({id:r.sala,codigo:r.codigo,rol:'jugador',puesto:jug.indexOf(S.uid)})){rpcSala('partida_cerrar',{p_j:r.sala});return tUnirse(t,mid)}
     go('game');vsIntro()};
-  d.querySelector('#jok').onclick=()=>{
+  d.querySelector('#jok').onclick=async e=>{e.target.disabled=true;
     const ids=q.flatMap(p=>t.pr[p]).map(id=>id===S.uid?meId():id);
     S.cfg={meta:c.p,juegos:c.j,vacas:c.v};
-    const gid=uid();pAbrir(gid,ids,t.id+'|'+mid);S.game={id:gid,lk:gid,p:ids,nm:Object.fromEntries(t.pl.map(p=>[p.id===S.uid?meId():p.id,p.n])),tor:{t:t.id,mid,q},pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:0,rk:[],guest:0,inf:0};
+    const gid=uid(),ab=await Promise.race([pAbrir(gid,ids,t.id+'|'+mid),sleep(3000).then(()=>({}))]);
+    if(ab&&ab.motivo==='abierta'){d.remove();return tUnirse(t,mid)}
+    S.game={id:gid,lk:gid,p:ids,nm:Object.fromEntries(t.pl.map(p=>[p.id===S.uid?meId():p.id,p.n])),tor:{t:t.id,mid,q},pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:0,rk:[],inf:0};
     d.remove();save();go('game');try{vsIntro()}catch(e){}};
 }
 function tElige(){
@@ -267,7 +270,25 @@ function tElige(){
 /* E-86 · una partida a la vez, sala de torneo y cierre por inactividad (2 h) */
 let AB=[],latT=0;
 const pAbrir=(j,p,cruce,sala)=>rpcSala('partida_abrir',{p_j:j,p_jug:p.map(tMio).filter(isUuid),p_cruce:cruce||null,p_sala:sala||null});
-async function tUnirse(){const r=await rpcSala('sala_invitaciones');if(Array.isArray(r))INV=r;conectarDlg()}
+let tEntrando=false;
+/* E-93: quien juega el cruce entra directo en la sala de su rival (espera unos segundos si aún se está abriendo) */
+async function tUnirse(t,mid){
+  const x=tAll(t).find(y=>y.i===mid),puesto=x.s.map(s=>tRes(t,s)).flatMap(p=>t.pr[p]).map(tMio).indexOf(S.uid);
+  const aMano=async()=>{const r=await rpcSala('sala_invitaciones');if(Array.isArray(r))INV=r;conectarDlg()};
+  if(puesto<0||S.game)return aMano();
+  if(tEntrando)return;tEntrando=true;toast('Entrando en la sala…',15000);
+  const quitar=()=>document.querySelectorAll('.sl-toast').forEach(e=>e.remove());
+  try{
+    for(let i=0;i<12;i++){
+      const ab=await rpcSala('partidas_mias');if(Array.isArray(ab))AB=ab;
+      const a=AB.find(y=>y.cruce===t.id+'|'+mid&&y.sala);
+      if(a){const r=await rpcSala('sala_volver',{p_sala:a.sala,p_puesto:puesto});
+        if(r.ok){quitar();await entrarSala({id:a.sala,rol:'jugador',puesto:r.puesto},true);return}
+        if(r.motivo!=='red')break}
+      await sleep(1000)}
+    quitar();await aMano()
+  }finally{tEntrando=false}
+}
 setInterval(()=>{
   if(typeof SL!=='undefined'&&SL&&!SL.fin){const h=JSON.stringify(SL.srv);if(h!==latT){latT=h;rpcSala('partida_latido',{p_j:SL.id})}return}
   const g=S.game;if(!g||!g.lk)return;const h=JSON.stringify([g.pts,g.jg,g.vc,g.mesa]);

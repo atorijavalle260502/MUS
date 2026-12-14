@@ -48,20 +48,6 @@ const idPuesto=p=>{const m=SL&&memP(p);return m&&!m.anonimo?m.user_id:'sg'+(p+1)
 const toast=(t,ms)=>{document.querySelectorAll('.sl-toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='sl-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)};
 const sbUser=async()=>{try{const{data}=await sb.auth.getSession();return data&&data.session&&data.session.user||null}catch(e){return null}};
 async function rpcSala(fn,args){try{const{data,error}=await sb.rpc(fn,args||{});if(error)return{ok:false,motivo:error.code?'error':'red',error};return data===null||data===undefined?{ok:true}:data}catch(e){return{ok:false,motivo:'red'}}}
-/* Sesión anónima de Supabase para entrar como invitado (solo para unirse; no crea perfil) */
-async function asegurarAnon(){
-  let u=await sbUser();
-  if(u&&!u.is_anonymous){try{await sb.auth.signOut({scope:'local'})}catch(e){}u=null}
-  if(u)return u;
-  try{
-    if(typeof sb.auth.signInAnonymously==='function'){const{data,error}=await sb.auth.signInAnonymously();if(error||!data||!data.user)return null;return data.user}
-    /* Versión antigua de supabase.js: se pide la sesión anónima directamente al servicio de cuentas */
-    const r=await fetch(SB_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
-    if(!r.ok)return null;const j=await r.json();if(!j.access_token)return null;
-    const{error}=await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});if(error)return null;
-    return j.user||await sbUser()
-  }catch(e){return null}
-}
 const MSG={codigo:'Ese código no existe o la sala ya no está activa.',intentos:'Demasiados intentos. Espera unos minutos y vuelve a probar.',expulsado:'El dueño te ha expulsado de esta partida.',sala_llena:'La sala está llena de espectadores.',puesto_ocupado:'Ese puesto ya está ocupado.',red:'No se ha podido conectar. Revisa tu conexión e inténtalo de nuevo.',error:'No se ha podido completar. Inténtalo de nuevo.',cerrada:'La partida ya no está disponible.',no_amigo:'Solo puedes invitar a tus amigos.',demasiadas_salas:'Ya tienes varias partidas conectadas abiertas.',nombre:'Algún nombre de equipo no está permitido. Elige otro.',limite:'Has llegado al límite. Inténtalo más tarde.',no_existe:'No se ha podido encontrar a ese jugador.',propio:'No puedes denunciarte a ti mismo.'};
 
 /* ---------- Estado en vivo ---------- */
@@ -79,7 +65,7 @@ function limpiarPend(){SL.pend=SL.pend.filter(c=>!(c.seq&&c.seq<=SL.srv.seq))}
 function espejo(){ // S.game sigue la forma de una partida normal para que Continuar, VS y demás funcionen
   if(!SL||SL.cerrado)return;const g=gDe(vistaS());
   S.game=Object.assign({},S.game&&S.game.sala&&S.game.sala.id===SL.id?S.game:{},g,{id:SL.id,sala:{id:SL.id,codigo:SL.codigo,rol:SL.rol,puesto:SL.puesto},
-    p:[0,1,2,3].map(idPuesto),tn:SL.cfg.tn||['',''],am:SL.cfg.am?1:0,guest:AUTH==='guest'?1:0,inf:SL.cfg.inf?1:0,hist:[]});
+    p:[0,1,2,3].map(idPuesto),tn:SL.cfg.tn||['',''],am:SL.cfg.am?1:0,inf:SL.cfg.inf?1:0,hist:[]});
   save()}
 function nombresSala(){SL.mem.forEach(m=>{if(!m.anonimo&&m.nombre)SLNOM[m.user_id]=m.nombre})}
 
@@ -224,6 +210,8 @@ function rechazo(r){
   else if(m==='cerrada'||m==='sin_puesto')resync();
   else if(m==='sin_aprobacion')toast('Falta el OK de los demás.');
   else if(m!=='pendiente')toast(MSG[m]||'No se ha podido completar.');
+  /* E-93: si un toque se ha perdido porque el compañero sumó a la vez, se dice claramente */
+  if(perdidos===1&&(m==='bloqueado'||m==='version'))toast((m==='bloqueado'?nomPuesto(r.puesto):'Otro jugador')+' se ha adelantado: tu toque no se ha sumado.',4000);
   procesar();pintar()}
 async function fichaPoner(l,n){
   if(!puedeJugar())return;const cur=vistaS().mesa[l]||null;
@@ -297,7 +285,7 @@ async function terminarYa(natural,jFinal){
 /* ---------- Fin de la partida: cada jugador ve la mitad de su equipo; el espectador, la del ganador ---------- */
 function onFin(d){
   if(!SL||SL.fin||!d||!d.rec)return;SL.fin=true;
-  const rec=d.rec,mi=miEq(),guest=AUTH==='guest',sinTr=guest||!d.guardada||!!rec.am||!!rec.inc,sinMed=guest||!d.guardada||!!rec.inc;
+  const rec=d.rec,mi=miEq(),sinTr=!d.guardada||!!rec.am||!!rec.inc,sinMed=!d.guardada||!!rec.inc;
   let A=progress(),B=A;
   rpcSala('partida_cerrar',{p_j:SL.id});
   const tr=SL.cfg.tor;if(tr){const m=rkMarcRec(rec),jug=esJug();SL.cerrado=true;salaSoltar();S.game=null;save();go('home');victoriaSala(rec,mi,A,A,true,true);
@@ -444,11 +432,10 @@ function conectarDlg(){
   const d=document.createElement('div');d.className='ov c';const inv=INV[0];
   d.innerHTML='<div class="mp"><b>Unirme a sala</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost cr2" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
     +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ck">Entrar</button></div>'
-    +(AUTH==='guest'?'<p class="sl-or"><a href="#" id="cb" class="plink">Borrar mis datos de conexión</a></p>':'')+'</div>';
+    +'</div>';
   document.body.appendChild(d);
   const msg=t=>{d.querySelector('#cm').textContent=t||''},busy=v=>d.querySelectorAll('button').forEach(b=>b.disabled=v);
   d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()};
-  const cb=d.querySelector('#cb');if(cb)cb.onclick=async e=>{e.preventDefault();const u=await sbUser();if(!u||!u.is_anonymous){msg('No hay datos guardados.');return}busy(true);const r=await rpcSala('eliminar_mi_cuenta');try{await sb.auth.signOut({scope:'local'})}catch(x){}busy(false);msg(r.ok===false?MSG.red:'Datos borrados.')};
   if(inv){
     d.querySelector('#ir').onclick=async()=>{busy(true);await rpcSala('sala_rechazar',{p_sala:inv.sala});INV=INV.filter(x=>x.sala!==inv.sala);d.remove();draw()};
     d.querySelector('#ia').onclick=async()=>{busy(true);msg('');const r=await rpcSala('sala_aceptar',{p_sala:inv.sala});
@@ -457,7 +444,6 @@ function conectarDlg(){
   const ir=async()=>{
     const cod=d.querySelector('#cc').value.replace(/\s/g,'').toUpperCase();if(!cod){msg('Escribe el código.');return}
     busy(true);msg('');
-    if(AUTH==='guest'){const u=await asegurarAnon();if(!u){busy(false);msg(MSG.red);return}}
     let r=await rpcSala('sala_unirse',{p_codigo:cod,p_rol:'espectador',p_puesto:null});
     if(!r.ok){busy(false);msg(MSG[r.motivo]||MSG.error);return}
     d.remove();

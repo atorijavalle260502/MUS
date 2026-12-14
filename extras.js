@@ -11,7 +11,9 @@
   if(b._go){b._go=0;return}
   if(document.querySelector('#app.game'))return;
   e.stopImmediatePropagation();e.preventDefault();
-  setTimeout(function(){if(b.isConnected){b._go=1;b.click()}},110);
+  if(b._esp)return;   /* doble toque: la pulsación solo se entrega una vez */
+  b._esp=1;
+  setTimeout(function(){b._esp=0;if(b.isConnected){b._go=1;b.click()}},110);
  },true);
 })();
 ;
@@ -191,7 +193,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   if(!mostrar){if(bar)bar.remove();return}
   var dots={torneos:hay(function(){return tL().some(tPend)}),home:hay(function(){return INV.length}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
   var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['torneos','Torneos',ICO_TO],['friends','Amigos',ICO_FR],['me','Perfil',ICO_ME]];
-  var btns=it.map(function(x){var bloq=AUTH==='guest'&&(x[0]==='friends'||x[0]==='me');return'<button type="button" data-tab="'+x[0]+'"'+(bloq?' style="opacity:.45"':'')+' aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]?'<i class="tdot"></i>':'')+'</button>'}).join('');
+  var btns=it.map(function(x){return'<button type="button" data-tab="'+x[0]+'" aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]?'<i class="tdot"></i>':'')+'</button>'}).join('');
   if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
   var rc=app.getBoundingClientRect();bar.style.left=rc.left+'px';bar.style.width=rc.width+'px';bar.style.right='auto';bar.style.display=document.querySelector('.ov')&&view==='game'?'none':''
   var w=bar.querySelector('.tbw');
@@ -202,13 +204,13 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   var ind=w.querySelector('.tbi');
   if(ind&&ab&&ab.offsetWidth){var nuevo=!ind._p;if(nuevo)ind.style.transition='none';ind.style.width=ab.offsetWidth+'px';ind.style.height=ab.offsetHeight+'px';ind.style.top=ab.offsetTop+'px';ind.style.transform='translateX('+ab.offsetLeft+'px)';ind._p=1;if(nuevo){void ind.offsetWidth;requestAnimationFrame(function(){ind.style.transition=''})}}
   bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
-   if(AUTH==='guest'&&(k==='friends'||k==='me')){dlg('Inicia sesión para tener amigos y perfil propio.',{},null);return}
    if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends')go('friends');else if(k==='torneos')go('torneos');else irPerfil();app.scrollTop=0};
   try{var th=w.offsetHeight;if(th&&bar.style.display!=='none')document.documentElement.style.setProperty('--tbh',(th+12)+'px')}catch(e){}
   if(view==='home')resumen(app);
   vacios(app);
  }
- function resumen(app){
+ window.musResumen=function(){var a=document.getElementById('app'),h=a.querySelector('.hsum');if(h)h.remove();resumen(a)};
+  function resumen(app){
   if(app.querySelector('.hsum')||AUTH!=='user')return;
   try{var p=(progress()[meId()])||{};var men=app.querySelector('.menu');if(!men)return;
    var nl=(RK.rs||[]).filter(function(r){return rkAct(r).some(function(m){return m.user_id===S.uid})}).length;

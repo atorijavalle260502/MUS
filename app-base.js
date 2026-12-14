@@ -204,8 +204,9 @@ const RCLC=[['#cf8a4a','#94582a','#6b3c15','#fff3df','0 1px 1px rgba(0,0,0,.6)',
 const rclStyle=i=>{const c=RCLC[Math.min(6,Math.max(0,i))];return ' style="--b1:'+c[0]+';--b2:'+c[1]+';--b3:'+c[2]+';--tx:'+c[3]+';--ts:'+c[4]+';--bd:'+c[5]+'"'};
 const medalLbl=(m,l)=>l>=SPEC?'Especial':l?LV[l-1]:(m.soon?'Próximamente':'Sin conseguir');
 const dFmt=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
-let view='welcome',AUTH=null,PEND=null; // AUTH: null (sin elegir) | 'user' (con sesión) | 'guest' (invitado); se elige en cada apertura de la app
-function go(v){view=v;draw()}
+let view='welcome',AUTH=null,PEND=null; // AUTH: null (sin sesión) | 'user' (con sesión)
+function go(v){view=v;draw();
+  if(v==='friends'&&AUTH==='user')sincAmistades().then(c=>{if(c&&view==='friends'&&!document.querySelector('.ov'))draw()}).catch(()=>{})}
 
 const LINK='https://claude.ai/artifact/FoGPeowTnPteSYA5siL7xE';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -265,7 +266,6 @@ function dlg(text,o,cb){
   const c=d.querySelector('#dc');if(c)c.onclick=()=>close(false);
 }
 /* ===== Acceso: sesión o invitado ===== */
-const LOCKED=['senda','friends','profile']; // secciones que exigen sesión
 const PLK='<svg class="plk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.2" fill="currentColor" fill-opacity=".25"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* ===== Cuentas (diseño listo para la base de datos) =====
    Todo el acceso pasa por el objeto API. Hoy SIMULA el servidor en este dispositivo (SIMULAR=true) para poder ver y probar el diseño;
@@ -441,7 +441,7 @@ document.body.appendChild(d);d.querySelector('#dc').onclick=()=>d.remove();
 const B=d.querySelector('#bl');
 const pinta=async()=>{let q;try{q=await sb.rpc('mis_bloqueados')}catch(e){q={error:1}}
 if(q.error||!Array.isArray(q.data)){B.textContent='No se ha podido cargar la lista. Inténtalo de nuevo.';return}
-if(!q.data.length){B.textContent='No has bloqueado a nadie.';return}
+if(!q.data.length){B.textContent='No has bloqueado a nadie. Para bloquear a alguien, abre su perfil: el botón está al final.';return}
 B.innerHTML=q.data.map(u=>'<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0"><span class="bn" data-i="'+esc(u.id)+'"></span><button type="button" class="ghost sl-ex" data-ub="'+esc(u.id)+'">Desbloquear</button></div>').join('');
 B.querySelectorAll('.bn').forEach((e,i)=>e.textContent=q.data[i].nombre||'Jugador');
 B.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await rpcSala('desbloquear',{p_usuario:b.dataset.ub});if(r.ok){toast('Usuario desbloqueado.',2500);pinta()}else{b.disabled=false;toast(MSG[r.motivo]||MSG.error,3000)}})};
@@ -574,7 +574,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-92';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-93';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -722,6 +722,7 @@ async function sincReclamos(){
 /* Sincroniza amistades y partidas; repinta la pantalla si cambia algo y se está viendo Inicio, Amigos, Perfil o Senda */
 let BORRANDO=false; // true mientras se elimina la cuenta: nada se sincroniza ni se guarda
 async function refrescarAmigos(){if(AUTH!=='user'||BORRANDO)return;const a=await sincAmistades(),b=await sincPartidas(),c=await sincReclamos(),rk=await cargarRankings();rkSubir();subirResumen();
+  if(view==='home'&&window.musResumen)musResumen();   /* E-93: ELO y contadores de Inicio al día aunque haya una ventana abierta */
   const primera=!LG_LISTO;LG_LISTO=true;
   if((a||b||c||rk||(primera&&ligaPend()))&&['home','friends','profile','rankings','ranking'].includes(view)&&!document.querySelector('.ov'))draw()}
 setInterval(()=>{if(document.visibilityState==='visible')refrescarAmigos()},45000);
@@ -749,17 +750,14 @@ function eliminarCuentaDlg(){
     location.reload()};
   K.onclick=ok;I.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}})}
 function enterMode(m){
-  AUTH=m;const guest=m==='guest';
-  /* La partida en curso es de un modo u otro: la del otro modo se aparca (S.pk.user / S.pk.guest) y se recupera al volver a él */
-  S.pk=S.pk||{};
-  if(S.game&&!!S.game.guest!==guest){S.pk[S.game.guest?'guest':'user']=S.game;S.game=null}
-  if(!S.game&&S.pk[m]){S.game=S.pk[m];delete S.pk[m]}
+  AUTH=m;
+  /* Restos del antiguo modo invitado guardados en el móvil: se descartan */
+  if(S.game&&S.game.guest)S.game=null;
+  if(S.pk){if(!S.game&&S.pk.user)S.game=S.pk.user;delete S.pk}
+  delete S.invNames;
   save();go('home');
-  if(PEND){const h=PEND;PEND=null;
-    if(guest)dlg('Este enlace trae una partida o un historial compartido. Inicia sesión para poder importarlo.',{cancel:1,ok:'Iniciar sesión'},()=>{PEND=h;login()});
-    else tryImport(h,true)}
+  if(PEND){const h=PEND;PEND=null;tryImport(h,true)}
 }
-const lockMsg=n=>dlg('Inicia sesión para acceder a '+n+'.',{cancel:1,ok:'Iniciar sesión'},login);
 function welcome(){
   app.classList.add('wel');
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
@@ -767,7 +765,7 @@ function welcome(){
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;
 }
-function draw(){if(!AUTH)view='welcome';else if(AUTH==='guest'&&LOCKED.includes(view))view='home';app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
+function draw(){if(!AUTH)view='welcome';app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,setup,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
@@ -839,10 +837,6 @@ function home(){
   $('#fr').onclick=()=>go('friends');
 }
 
-/* E-89: un doble toque en aceptar, rechazar o finalizar solo envía una vez */
-let ultimoEnvio=[null,0];
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-si],[data-no],#tfin');if(!b)return;
-  if(ultimoEnvio[0]===b&&Date.now()-ultimoEnvio[1]<1500){e.stopImmediatePropagation();e.preventDefault();return}ultimoEnvio=[b,Date.now()]},true);
 /* E-89: en Inicio, los puntos de aviso de Ligas y Torneos se actualizan solos */
 setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document.querySelector('.ov'))return;
   const hay=()=>[rkInv().length>0,!!rkAvisos(),tL().some(tPend)].join();

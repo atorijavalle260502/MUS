@@ -347,12 +347,9 @@ $('#pmid').onclick=e=>musCopy(f,e.currentTarget);
 }
 
 function setup(){
-  const G=AUTH==='guest',P=G?{}:progress(),me=meId();
-  const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=G?[]:live().filter(f=>!f.gen&&f.id!==me&&(!SETUP_RK.length||rkPerm().has(f.id))),yo=S.friends.find(x=>x.id===me);
-  /* Invitado: cuatro genéricos fijos. Con sesión: hueco 0 = el perfil (fijo); huecos 1-3 = su genérico por defecto, sustituible por un amigo */
-  const fixed=(i,fid,name)=>'<label class="pl fj"><input type="hidden" id="p'+i+'" value="'+fid+'"><input type="text" class="gname" id="gn'+i+'" maxlength="'+NAME_MAX+'" autocomplete="off" enterkeyhint="done" aria-label="Nombre del jugador '+(i+1)+'" placeholder="Jugador '+(i+1)+'" value="'+esc((S.invNames&&S.invNames[fid])||'')+'"><div id="sb'+i+'" class="sbx"></div></label>';
+  const P=progress(),me=meId();
+  const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!SETUP_RK.length||rkPerm().has(f.id))),yo=S.friends.find(x=>x.id===me);
   const slot=i=>{
-    if(G)return fixed(i,'inv'+(i+1),'Jugador '+(i+1));
     /* Todos los huecos se pueden cambiar: 1.º el genérico («Jugador N», sin la app), luego el perfil y luego los amigos */
     const d=gens[i],isYo=i===0&&yo,def=isYo?yo:null,list=SETUP_RK.length?[...(yo?[yo]:[]),...amigos]:[d,...(yo?[yo]:[]),...amigos];
     return '<label class="pl"><select id="p'+i+'" aria-label="Jugador">'+'<option value="" data-ph="1"'+(isYo?'':' selected')+'>Elige jugador</option>'+list.map(f=>'<option value="'+f.id+'"'+(f===d?' data-gen="1"':'')+(yo&&f===yo?' data-tag="Tú"':'')+(f===def?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select><div id="sb'+i+'" class="sbx"></div></label>';
@@ -374,8 +371,8 @@ function setup(){
     bt.innerHTML='<span class="pbav">'+(f.gen?'<span class="pbg">'+GENIC+'</span>':avatarHTML(f,P[f.id]||blank(),40))+'</span><span class="pbn">'+esc(f.name)+'</span>';return true};
   const fitN=()=>document.querySelectorAll('#app.setup .pbn').forEach(el=>{let fs=18;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>9.5){fs-=.5;el.style.fontSize=fs+'px'}});
   const chk=()=>{[0,1,2,3].forEach(i=>{const f=S.friends.find(x=>x.id===$('#p'+i).value);$('#p'+i).closest('label').classList.toggle('has',!!f);$('#sb'+i).innerHTML='';const bt=$('#p'+i).parentNode.querySelector('button.csel');if(bt&&window.musBtn){if(!window.musBtn($('#p'+i),bt)&&f===undefined)bt.textContent=$('#p'+i).options[$('#p'+i).selectedIndex].text}});fitN();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitN)};
-  const tkey=i=>{if(G)return'';const a=$('#p'+i*2).value,b=$('#p'+(i*2+1).toString()).value;return a&&b?[a,b].sort().join('|'):''};
-  const eqKey=i=>{if(G)return'';const r=x=>x===me?S.uid:x,a=r($('#p'+i*2).value),b=r($('#p'+(i*2+1)).value);return isUuid(a)&&isUuid(b)?[a,b].sort().join('|'):''};
+  const tkey=i=>{const a=$('#p'+i*2).value,b=$('#p'+(i*2+1).toString()).value;return a&&b?[a,b].sort().join('|'):''};
+  const eqKey=i=>{const r=x=>x===me?S.uid:x,a=r($('#p'+i*2).value),b=r($('#p'+(i*2+1)).value);return isUuid(a)&&isUuid(b)?[a,b].sort().join('|'):''};
   const fillN=i=>{const e=$('#tn'+i),sh=(S.eqp||{})[eqKey(i)],tl=e.parentNode.querySelector('.tnl');
     if(sh){e.value=sh;e.readOnly=true;e.classList.add('lk');e.dataset.m='';if(tl)tl.textContent='Nombre del equipo (fijado por la pareja)';return}
     if(e.readOnly){e.readOnly=false;e.classList.remove('lk');e.value='';e.dataset.m='';if(tl)tl.textContent='Nombre del equipo (opcional)'}
@@ -383,9 +380,9 @@ function setup(){
   [0,1].forEach(i=>{const e=$('#tn'+i);e.oninput=()=>{e.dataset.m=e.value.trim()?'1':''}});
   const chk2=()=>{chk();fillN(0);fillN(1)};
   [0,1,2,3].forEach(i=>$('#p'+i).onchange=chk2);chk2();
-  if(!G&&AUTH==='user')cargarEquipos().then(ch=>{if(ch&&view==='setup')chk2()});
+  if(AUTH==='user')cargarEquipos().then(ch=>{if(ch&&view==='setup')chk2()});
   /* Lista de jugadores: avatar, nombre grande y amarracos; los que ya están en un equipo salen con su color y al elegirlos se mueven */
-  if(!G)window.musPicker=sel=>{
+  window.musPicker=sel=>{
     const i=+sel.id.slice(1),cur=[0,1,2,3].map(k=>$('#p'+k).value),pool=[...(yo?[yo]:[]),...amigos],gen=SETUP_RK.length?null:gens[i];
     const where=id=>cur.findIndex(v=>v===id);
     const row=(f,own)=>{const j=where(f.id),t=j<0?-1:j>>1,p=P[f.id]||blank();
@@ -415,16 +412,12 @@ function setup(){
   $('#ok').onclick=()=>{
     const p=[0,1,2,3].map(i=>$('#p'+i).value);
     if(p.some(x=>!x)||new Set(p).size<4){dlg('Elige cuatro jugadores distintos.',{});return}
-    if(G){const nm=[0,1,2,3].map(i=>$('#gn'+i).value.trim().replace(/\s+/g,' ')||('Jugador '+(i+1)));
-      if(new Set(nm.map(x=>x.toLowerCase())).size<4){dlg('Elige cuatro nombres distintos.',{});return}
-if(nm.some(nombreOfensivo)){dlg('Algún nombre no está permitido. Elige otro.',{});return}
-      S.invNames={};nm.forEach((x,i)=>{if(x!=='Jugador '+(i+1))S.invNames['inv'+(i+1)]=x})}
     const n=k=>Math.max(1,parseInt($(k).textContent)||1);
     S.cfg={meta:Math.min(META_MAX,Math.max(5,n('#meta'))),juegos:n('#jv'),vacas:n('#vc')};
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
 S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k&&!$('#tn'+i).readOnly){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
     if(SETUP_CONN){activarSala(p,tn);return}
-    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),guest:G?1:0,inf:$('#inf').checked?1:0};if(SETUP_RK.length){S.game.lk=S.game.id;pAbrir(S.game.id,p)}save();go('game');vsIntro();
+    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),inf:$('#inf').checked?1:0};if(SETUP_RK.length){S.game.lk=S.game.id;pAbrir(S.game.id,p)}save();go('game');vsIntro();
   };
 }
 
