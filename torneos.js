@@ -139,7 +139,7 @@ function torform(){
 }
 /* Partidas con 4 cuentas: cuentan al validar como partida sin liga (ELO y estadísticas) */
 const tHash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
-const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{...S.cfg},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[...x.r],am:1,tn:['',''],inv:0,rk:[]}};
+const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{meta:(t.cfg||{}).p||30,juegos:(t.cfg||{}).j||3,vacas:(t.cfg||{}).v||1},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[...x.r],am:1,tn:['',''],inv:0,rk:[]}};
 const tValen=t=>tAll(t).filter(x=>x.r).map(x=>tRec(t,x)).filter(cuatroCuentas);
 /* Supabase: el creador guarda; los jugadores con cuenta lo ven */
 const tNube=()=>AUTH==='user'&&isUuid(S.uid),tMio=x=>x===meId()?S.uid:x;
@@ -148,7 +148,7 @@ async function tPush(t){
   if(!tNube()||t.ro)return false;t.dirty=1;
   const datos={...t};['ro','up','dirty','fin'].forEach(k=>delete datos[k]);
   let j=JSON.stringify(datos);if(meId()!==S.uid)j=j.split('"'+meId()+'"').join('"'+S.uid+'"');
-  const r=await rpcSala('torneo_guardar',{p_id:t.id,p_datos:JSON.parse(j),p_jugadores:t.pl.filter(p=>!p.g).map(p=>tMio(p.id)).filter(isUuid)});if(!r.ok)toast('Torneo sin enviar: de momento solo está en este móvil.',3500);
+  const r=await rpcSala('torneo_guardar',{p_id:t.id,p_datos:await tMezcla(t.id,JSON.parse(j)),p_jugadores:t.pl.filter(p=>!p.g).map(p=>tMio(p.id)).filter(isUuid)});if(!r.ok)toast('Torneo sin enviar: de momento solo está en este móvil.',3500);
   if(r.ok){delete t.dirty;t.up=1;save()}return !!r.ok;
 }
 let tAt=0;
@@ -167,8 +167,9 @@ let tCerrando=false;
 async function tFinal(t){
   if(tCerrando)return;tCerrando=true;
   try{
-    let L=tValen(t);const mal='No se ha podido finalizar. Revisa la conexión y vuelve a intentarlo.';
+    let L;const mal='No se ha podido finalizar. Revisa la conexión y vuelve a intentarlo.';
     if(t.dirty||!t.up){if(!await tPush(t))return tAviso(mal)}else{tAt=0;await tCargar();t=tG()}
+    L=tValen(t);
     const r=await rpcSala('torneo_finalizar2',{p_id:t.id,p_partidas:L.map(x=>({...x,t:x.t.map(e=>e.map(tMio))}))});
     if(!r.ok)return tAviso(mal);
     if(r.ids)L=L.filter(x=>r.ids.includes(x.id));const ids=new Set(L.map(x=>x.id));S.rkp=(S.rkp||[]).filter(y=>!ids.has(y.pid));
@@ -276,3 +277,10 @@ setInterval(()=>{
 
 async function tResps(t){const r=await rpcSala('torneo_respuestas',{p_id:t.id});if(!Array.isArray(r))return;
   document.querySelectorAll('[data-rsp]').forEach(el=>{const x=r.find(y=>y.u===tMio(el.dataset.rsp));el.textContent=x?(x.a?'Aceptado':'Rechazado'):'Sin responder'})}
+
+/* E-92: un resultado más reciente del servidor no se pisa con una copia antigua del móvil */
+async function tMezcla(id,d){
+  const s=await sb.from('torneos').select('datos').eq('id',id).maybeSingle();if(!s.data)return d;
+  const lista=x=>[...(x.m||[]),...(x.c||[])].flat(),M=new Map(lista(s.data.datos).map(x=>[x.i,x]));
+  lista(d).forEach(x=>{const y=M.get(x.i);if(y&&y.r&&(y.f||0)>(x.f||0)){x.r=y.r;x.q=y.q;x.f=y.f}});
+  return d}

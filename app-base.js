@@ -850,3 +850,11 @@ setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document
 
 /* E-90: al volver a la app se refrescan las amistades */
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||AUTH!=='user')return;try{await sincAmistades();if(view==='friends'&&!document.querySelector('.ov'))draw()}catch(e){}});
+
+/* E-92: ni Intro mantenida ni dos ventanas iguales */
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat){e.preventDefault();e.stopImmediatePropagation()}},true);
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ov')&&[...document.body.children].some(o=>o!==n&&o.className===n.className&&o.innerHTML===n.innerHTML))n.remove()}))).observe(document.body,{childList:true});
+/* E-92: con sesión guardada no se ve un instante la pantalla de acceso */
+(()=>{try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return}catch(e){return}
+  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9999;background:#172b1f;color:#e8c766;display:flex;align-items:center;justify-content:center;font-size:44px;letter-spacing:14px';
+  v.textContent='♠♥♣♦';document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();

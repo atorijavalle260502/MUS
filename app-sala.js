@@ -185,12 +185,12 @@ function bloqueado(){return !!(SL.lock&&SL.lock.p!==SL.puesto&&Date.now()<SL.loc
 /* Bloqueo del compañero: máximo LOCK_MS (igual que en el servidor). Siempre se repinta al caducar, para que los botones no queden deshabilitados */
 const LOCK_MS=1500;
 function ponerLock(p,ms){SL.lock={p:p,hasta:Date.now()+ms};clearTimeout(SL.lockT);SL.lockT=setTimeout(()=>{if(SL)pintar()},ms+80)}
-function tocar(n,ficha){
+function tocar(n,ficha,re){
   if(!puedeJugar())return;
   const i=miEq(),j0=vistaS();
   if(!ficha&&n<0&&j0.eq[i].pts===0)return;
   const r=reglasSuma(j0,SL.cfg,i,n,ficha||null);
-  const c={i,tipo:r.ev?'juego':(ficha?'ficha_sumar':'suma'),res:r.j,fin:r.fin};
+  const c={n,re,b:[j0.eq[i].pts,j0.eq[i].jg],i,tipo:r.ev?'juego':(ficha?'ficha_sumar':'suma'),res:r.j,fin:r.fin};
   if(ficha){c.ficha=ficha;c.esp=j0.mesa[ficha]}
   SL.pend.push(c);espejo();pintar();drain()}
 async function drain(){
@@ -211,7 +211,10 @@ async function drain(){
 function esperarEco(seq){setTimeout(()=>{if(SL&&SL.srv.seq<seq)resync()},2500)}
 function rechazo(r){
   if(r.juego&&r.seq>=SL.srv.seq){SL.srv={j:r.juego,v:r.v,g:r.g,seq:r.seq};Object.keys(SL.buf).forEach(k=>{if(+k<=r.seq)delete SL.buf[k]})}
-  const perdidos=SL.pend.filter(c=>!c.seq).length;SL.pend=SL.pend.filter(c=>c.seq);SL.lastV=null;
+  const caidos=SL.pend.filter(c=>!c.seq),a=caidos[0],s=r.juego&&a&&r.juego.eq[a.i];
+  const reenvia=!!(s&&!a.re&&r.motivo!=='bloqueado'&&s.pts===a.b[0]&&s.jg===a.b[1]);
+  if(reenvia)setTimeout(()=>caidos.forEach(c=>tocar(c.n,c.ficha,true)),400);
+  const perdidos=reenvia?0:caidos.length;SL.pend=SL.pend.filter(c=>c.seq);SL.lastV=null;
   const m=r.motivo;if(perdidos>1)setTimeout(()=>toast('No se han sumado tus últimos '+perdidos+' toques. Mira el marcador.',3500),0);
   if(m==='bloqueado'){ponerLock(r.puesto,r.ms!=null?Math.max(100,Math.min(+r.ms,LOCK_MS)):LOCK_MS);toast(nomPuesto(r.puesto)+' está sumando…')}
   else if(m==='version')toast('Otro jugador se ha adelantado. Mira el marcador.');
@@ -251,7 +254,7 @@ function okDlg(txt,yes,no){
   d.innerHTML='<div class="mp"><b></b><div class="row"><button class="ghost" id="okn">No</button><button id="oky">OK</button></div></div>';
   d.querySelector('b').textContent=txt;document.body.appendChild(d);
   d.querySelector('#oky').onclick=()=>{d.remove();yes()};d.querySelector('#okn').onclick=()=>{d.remove();no()};
-  setTimeout(()=>{if(d.isConnected)d.remove()},58000)}
+  setTimeout(()=>{if(d.isConnected){d.remove();toast('La petición ha caducado.')}},58000)}
 function avisoOk(ok){
   if(!SL||!esJug()||!ok||ok.por===SL.puesto)return;
   document.querySelectorAll('#slok').forEach(x=>x.remove());
@@ -288,6 +291,7 @@ async function terminarYa(natural,jFinal){
       if(r.ok||r.motivo==='cerrada'){esperarEco(SL.srv.seq+1);setTimeout(()=>{if(SL&&!SL.fin)resync()},1500);return}
       if(r.motivo==='red'){await sleep(1500);continue}
       toast(MSG[r.motivo]||'No se ha podido terminar la partida.');return}
+    if(SL)dlg('Sin conexión: la partida aún no se ha cerrado.',{ok:'Reintentar',cr:1},()=>terminarYa(natural,jFinal));
   }finally{if(SL)SL.terminando=false}}
 
 /* ---------- Fin de la partida: cada jugador ve la mitad de su equipo; el espectador, la del ganador ---------- */
@@ -465,8 +469,9 @@ function conectarDlg(){
   d.querySelector('#ck').onclick=ir;d.querySelector('#cc').onkeydown=e=>{if(e.key==='Enter')ir()}}
 function quienDlg(cod,sala,libres){
   const d=document.createElement('div');d.className='ov c';
-  d.innerHTML='<div class="mp"><b>¿Qué jugador eres?</b><div class="opts g1">'+libres.map(p=>'<button data-p="'+p+'">Jugador '+(p+1)+'</button>').join('')+'<button class="ghost" id="qm">Solo mirar (espectador)</button></div><p id="qmsg" class="sl-msg"></p></div>';
+  d.innerHTML='<div class="mp"><b>¿Qué jugador eres?</b><div class="opts g1">'+libres.map(p=>'<button data-p="'+p+'">Jugador '+(p+1)+'</button>').join('')+'<button class="ghost" id="qm">Solo mirar (espectador)</button><button class="ghost" id="qx">Cancelar</button></div><p id="qmsg" class="sl-msg"></p></div>';
   document.body.appendChild(d);
+  d.querySelector('#qx').onclick=()=>{d.remove();rpcSala('sala_salir',{p_sala:sala})};
   d.querySelector('#qm').onclick=async()=>{d.remove();await entrarSala({id:sala,rol:'espectador',puesto:null},false)};
   d.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
     const r=await rpcSala('sala_unirse',{p_codigo:cod,p_rol:'jugador',p_puesto:+b.dataset.p});
