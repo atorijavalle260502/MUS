@@ -3176,7 +3176,7 @@ html body #app#app.game.sl .nb button:not(#z1):not(#z2){padding-top:0;padding-bo
 
 /* ===== E-95 · Estética fase 2 ===== */
 /* 8/9/11/23. Torneo: nombre largo en 2 líneas; la tarjeta mide lo que ocupa su contenido (sin hueco vacío) y se comprime en pantallas bajas; el scroll queda dentro del marco */
-html body #app#app.rks.rkfix.torneo>.rkcard:not(#z1){flex:0 1 auto;min-height:150px}
+html body #app#app.rks.rkfix>.rkcard:not(#z1){flex:0 1 auto;min-height:150px}
 html body #app#app.rks .rkhn .rktt.lg:not(#z1){font-size:17px;line-height:1.15;white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-bottom:0;text-align:left}
 html body #app#app.rks .rkhn .rktt.xl:not(#z1){font-size:15px}
 html body #app#app.rks.rkfix.torneo:not(#z1){gap:clamp(8px,1.5vh,14px)}
@@ -3237,3 +3237,11 @@ html body #app#app .nb button.o:disabled:not(#z1){opacity:.45;filter:grayscale(.
 html body .ov.rkcr2 .cr2f:not(.on):not(#zz):not(#zy):not(#zx){background:#f3ecd6!important;border:1.5px solid #d9ccaa!important}
 html body .ov.rkcr2 .cr2f.on:not(#zz):not(#zy):not(#zx){background:#d8eddc!important;border:1.5px solid #2f7a4e!important}
 html body .ov.rkcr2 .cr2f:not(.on) .cr2c:not(.on):not(#zz):not(#zy){background:#fff!important;color:#1f3a2c!important;border:1.5px solid #b9a86f!important}
+
+/* ===== E-97 · Estética fase 3 ===== */
+/* Ligas: nombre largo dentro de la tarjeta (como en torneos); lista de invitar recortada a filas enteras; Rechazar de la invitación a sala del mismo verde que Atrás */
+html body #app#app.rks .rkt b:not(#z1){min-width:0;overflow-wrap:anywhere}
+html body #app#app .card.inv .invt b:not(#z1){min-width:0;overflow-wrap:anywhere}
+html body #app#app .card.inv .invt:not(#z1){min-width:0}
+.rkcr2 .cr2fl{position:relative}
+html body .ov.c .mp .sl-inv button.bl:not(#z1):not(#z2):not(#zz){background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}

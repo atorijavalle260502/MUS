@@ -124,7 +124,7 @@ function torform(){
     const e=rkOv(tCab('Invitar jugadores','ix')+'<div class="cr2b"><div class="cr2n1"><input id="rkn" class="tg-in" maxlength="'+NAME_MAX+'" placeholder="Escribe un nombre" autocomplete="off"><button type="button" class="cr2c on" id="tga">Añadir</button></div><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div>');
     const fila=(av,n,on,id)=>'<div class="cr2f'+(on?' on':'')+'">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
     const lista=()=>{e.querySelector('#il').innerHTML=F.pl.filter(p=>p.g).map(p=>fila(tAv(p,40),p.n,true,p.id)).join('')+(fr.map(f=>fila(rkAv(f.id,40),f.name,has(f.id),f.id)).join('')||'<p class="cr2n">Aún no tienes amigos…</p>');
-      e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()})};
+      e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()});if(typeof rkSnap==='function')rkSnap(e.querySelector('#il'))};
     e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v&&!F.pl.some(p=>p.g&&p.n.toLowerCase()===v.toLowerCase())){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
     lista();e.querySelector('#ix').onclick=e.querySelector('#ik').onclick=()=>e.remove();
   };
@@ -184,7 +184,7 @@ function torneo(){
   const t=tG();if(!t)return go('torneos');
   if(!t.el&&TTAB==='e')TTAB='p';
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
-  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt'+(t.n.length>30?' lg xl':t.n.length>22?' lg':'')+'">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
+  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt'+(t.n.length>30?' lg xl':t.n.length>15?' lg':'')+'">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
   /* E-88: a las 24 h del último resultado se finaliza solo */
   if(done&&!t.fin&&t.up&&!t.autoF){const u=Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));if(u&&Date.now()-u>864e5){t.autoF=1;setTimeout(()=>tFinal(t),0)}}
   if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<span class="tcamt"><b>'+tPN(t,r.i)+'</b><span>Ganadores</span></span></div>').join('')}
