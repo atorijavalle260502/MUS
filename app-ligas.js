@@ -109,10 +109,10 @@ function rkInvitarDlg(r,after){
   const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id)),sel=[];
   const CK=rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
   const e=document.createElement('div');e.className='ov c rkcr2';
-  e.innerHTML='<div class="mp"><div class="mpi"><div class="cr2h"><h2>Invitar jugadores</h2><button type="button" class="cr2x" id="ix" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div></div></div>';
+  e.innerHTML='<div class="mp"><div class="mpi"><div class="cr2h"><h2>Invitar jugadores</h2><button type="button" class="cr2x" id="ix" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Enviar invitaciones</button></div></div></div>';
   document.body.appendChild(e);
   const pl=()=>{const l=e.querySelector('#il'),st=l.scrollTop;
-    l.innerHTML=fr.length?fr.map(f=>{const on=sel.includes(f.id);return '<div class="cr2f">'+rkAv(f.id,40)+'<b>'+esc(f.name)+'</b><button type="button" class="cr2c'+(on?' on':'')+'" data-i="'+f.id+'">'+(on?CK+'Invitado':'Invitar')+'</button></div>'}).join(''):'<p class="cr2n">No tienes más amigos a los que invitar.</p>';
+    l.innerHTML=fr.length?fr.map(f=>{const on=sel.includes(f.id);return '<div class="cr2f'+(on?' on':'')+'">'+rkAv(f.id,40)+'<b>'+esc(f.name)+'</b><button type="button" class="cr2c'+(on?' on':'')+'" data-i="'+f.id+'">'+(on?CK+'Invitado':'Invitar')+'</button></div>'}).join(''):'<p class="cr2n">No tienes más amigos a los que invitar.</p>';
     l.scrollTop=st;
     e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=sel.indexOf(b.dataset.i);if(i>=0)sel.splice(i,1);else sel.push(b.dataset.i);pl()})};
   pl();
@@ -233,7 +233,7 @@ function rkNuevo(){
     e.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{emo=b.dataset.sy;e.remove();pinta()})};
   q('#rkinv').onclick=()=>{
     const e=ov('<div class="cr2h"><h2>Invitar jugadores</h2><button type="button" class="cr2x" id="ix" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div>');
-    const pl=()=>{e.querySelector('#il').innerHTML=amigos.length?amigos.map(f=>{const on=sel.includes(f.id);return '<div class="cr2f">'+rkAv(f.id,40)+'<b>'+esc(f.name)+'</b><button type="button" class="cr2c'+(on?' on':'')+'" data-i="'+f.id+'">'+(on?CK+'Invitado':'Invitar')+'</button></div>'}).join(''):'<p class="cr2n">Necesitas amigos con cuenta para crear una liga.</p>';
+    const pl=()=>{e.querySelector('#il').innerHTML=amigos.length?amigos.map(f=>{const on=sel.includes(f.id);return '<div class="cr2f'+(on?' on':'')+'">'+rkAv(f.id,40)+'<b>'+esc(f.name)+'</b><button type="button" class="cr2c'+(on?' on':'')+'" data-i="'+f.id+'">'+(on?CK+'Invitado':'Invitar')+'</button></div>'}).join(''):'<p class="cr2n">Necesitas amigos con cuenta para crear una liga.</p>';
       e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=sel.indexOf(b.dataset.i);if(i>=0)sel.splice(i,1);else sel.push(b.dataset.i);pl();pinta();const pp=q('#rkpl');if(pp)pp.scrollLeft=pp.scrollWidth})};
     pl();e.querySelector('#ix').onclick=e.querySelector('#ik').onclick=()=>e.remove()};
   q('#ok').onclick=async()=>{const n=q('#rkn').value.trim().replace(/\s+/g,' '),er=q('#rke'),dn=parseInt(durN,10);
@@ -284,6 +284,8 @@ function rkManual(r){
       toast('Partida añadida a la liga.',3000)})};
   pinta()}
 
+/* E-96 · el marco con scroll interno se recorta a filas enteras: al entrar no queda ninguna cortada */
+function rkSnap(sc){if(!sc)return;const f=()=>{if(!sc.isConnected)return;sc.style.flex='';sc.style.height='';const H=sc.clientHeight;if(sc.scrollHeight<=H+1)return;const t=sc.scrollTop;let b=0;for(const c of sc.children){const e=c.offsetTop+c.offsetHeight-t;if(e<=H+1&&e>b)b=e}if(b>40){sc.style.flex='0 0 auto';sc.style.height=Math.ceil(b+4)+'px'}};requestAnimationFrame(()=>requestAnimationFrame(f))}
 function ranking(){
   const r=RK.rs.find(x=>x.id===RKSEL);if(!r){go('rankings');return}
   const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),act=rkAct(r),yo=act.find(m=>m.user_id===S.uid),org=yo&&yo.rol!=='jugador';
@@ -324,6 +326,7 @@ function ranking(){
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RKTAB=b.dataset.t;ranking()});
   if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2><div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
   {const sc=app.querySelector('.rkscl.rkscr'),yoR=sc&&sc.querySelector('.rkf.me');if(yoR){const place=()=>{sc.scrollTop=Math.max(0,yoR.offsetTop-2*yoR.offsetHeight)};place();requestAnimationFrame(place)}}
+  rkSnap(app.querySelector('.rkscl.rkscr'));
   if($('#rkt'))$('#rkt').onclick=()=>{const nx=sn.e==='sin'?1:sn.t.n+1;dlg('¿Comenzar la temporada '+nx+'? Durará '+rkDurTxt(r)+'.',{cancel:1,ok:'Comenzar'},async()=>{
     const x=await rpcSala('liga_comenzar_temporada',{p_liga:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'La liga está finalizada.'};
     if(x&&x.ok===false)toast(MT[x.motivo]||'No se ha podido comenzar. Revisa tu conexión.',3400);

@@ -239,7 +239,7 @@ const deshacible=()=>{ // última acción de mi equipo que se puede deshacer
 /* ---------- Terminar y reiniciar: hacen falta el OK de todos los jugadores conectados ---------- */
 function okDlg(txt,yes,no){
   const d=document.createElement('div');d.className='ov c';d.id='slok';
-  d.innerHTML='<div class="mp"><b></b><div class="row"><button class="ghost" id="okn">No</button><button id="oky">OK</button></div></div>';
+  d.innerHTML='<div class="mp"><b></b><div class="row"><button class="ghost bl" id="okn">No</button><button class="cr" id="oky">OK</button></div></div>';
   d.querySelector('b').textContent=txt;document.body.appendChild(d);
   d.querySelector('#oky').onclick=()=>{d.remove();yes()};d.querySelector('#okn').onclick=()=>{d.remove();no()};
   setTimeout(()=>{if(d.isConnected){d.remove();toast('La petición ha caducado.')}},58000)}
@@ -339,7 +339,7 @@ function pintar(){
   const des=deshacible(),off=SL.conn!=='ok',bq=bloqueado();
   let cap='';if(off)cap='Reconectando…';else if(bq)cap=nomPuesto(SL.lock.p)+' está sumando…';
   const dis=(off||bq)?' disabled':'';
-  const botones=jug?'<div class="sl-cap">'+cap+'</div>'+nbot(mi,'',dis,'id="slo"'+(off?' disabled':''))
+  const botones=jug?'<div class="sl-cap">'+cap+'</div>'+nbot(mi,'',dis,'id="slo"'+dis)
     :'<div class="sl-cap sl-watch">'+(off?'Reconectando…':'Estás viendo la partida · solo lectura')+'</div>';
   app.innerHTML='<div class="sl-top"><span class="sl-mus">MUS</span><span class="sl-tools">'+(jug?'<button class="sl-ib" id="sllog" aria-label="Últimas acciones">'+ICO_LOG+'</button>':'')+'<button class="sl-ib" id="slpl" aria-label="Jugadores">'+ICO_OJOS+'<em>'+nEsp+'<span class="sl-vw"> viendo</span></em></button><button class="sl-chip2" id="slcode" aria-label="Copiar código">SALA <b>'+esc(SL.codigo)+'</b>'+ICO_COPY+'</button></span></div>'
     +(off?'<div class="sl-ban">Reconectando…</div>':'')
@@ -350,7 +350,7 @@ const pickSala=()=>{const l=SL.pick,n=SL.betTmp==null?2:SL.betTmp;
   return '<div class="ov gpn bet sala"><div class="mp bp"><h3>'+lanceIcon(l,28)+'<span>'+LAN_NM[l]+'</span></h3><div class="num">'+ul(n)+'</div><div class="row3"><button class="neg" data-bet="-1">−1</button><button data-bet="1">+1</button><button data-bet="5">+5</button></div><div class="row2b"><button class="back" data-bet="back">‹ Atrás</button><button class="ok" data-bet="x">Listo</button></div></div></div>'};
 const menuSala=()=>'<div class="ov gpn sl1"><div class="mp"><b>Partida</b><div class="opts g1">'+(esJug()?'<button data-menu="r">Reiniciar partida</button><button data-menu="t">Terminar partida</button>':'<button data-menu="s">Dejar de ver la partida</button>')+'<button data-menu="q">Salir al inicio</button><button class="ghost" data-menu="x">Seguir '+(esJug()?'jugando':'viendo')+'</button></div></div></div>';
 const ordSala=()=>'<div class="ov gpn sl1"><div class="mp"><b>¿Quién ha ganado el órdago?</b><div class="opts g1 odo">'+[0,1].map(i=>'<button data-od="'+i+'">'+esc(nomPuesto(2*i))+' y '+esc(nomPuesto(2*i+1))+'</button>').join('')+'<button class="ghost odb" data-od="x">‹ Atrás</button></div></div></div>';
-const esperaSala=()=>'<div class="ov c"><div class="mp"><b>Esperando el OK de los demás jugadores…</b><div class="row"><button class="ghost" id="sles">Cerrar</button></div></div></div>';
+const esperaSala=()=>{const o=(SL.ok&&SL.ok.oks)||[],f=[0,1,2,3].filter(p=>presOn(p)&&!o.includes(p)).map(p=>esc(nomPuesto(p)));return '<div class="ov c"><div class="mp"><b>Esperando el OK de</b><p class="sl-falta">'+(f.length?f.join(', '):'los demás jugadores')+'</p><div class="row"><button class="ghost bl" id="sles">Cancelar</button></div></div></div>'};
 function txtEv(e){
   const n=nomPuesto(e.puesto),eq=e.equipo!=null?(SL.cfg.tn&&SL.cfg.tn[e.equipo]?SL.cfg.tn[e.equipo]:(e.equipo?'el equipo rojo':'el equipo azul')):'',d=e.despues||{},a=e.antes||{};
   const dl=(a.eq&&d.eq)?d.eq.pts-a.eq.pts:0,sg=x=>x>0?'+'+x:'−'+Math.abs(x);
@@ -404,7 +404,7 @@ function invPoll(){
   const paso=async()=>{
     if(view!=='home'||AUTH!=='user')return;
     let r;try{r=await sb.rpc('sala_invitaciones')}catch(e){r={error:1}}
-    if(!r.error&&Array.isArray(r.data)){const hay=r.data.length>0,antes=INV.length>0;INV=r.data;if(hay!==antes&&view==='home'){const b=$('#cn');if(b){b.classList.toggle('late',hay);const dot=b.querySelector('.mbadge');if(hay&&!dot)b.insertAdjacentHTML('beforeend','<span class="mbadge" aria-label="Tienes una invitación"></span>');if(!hay&&dot)dot.remove()}}}
+    if(!r.error&&Array.isArray(r.data)){const hay=r.data.length>0,antes=INV.length>0;INV=r.data;if(hay!==antes&&view==='home'){const b=$('#go');if(b){b.classList.toggle('late',hay);const dot=b.querySelector('.mbadge');if(hay&&!dot)b.insertAdjacentHTML('beforeend','<span class="mbadge" aria-label="Tienes una invitación"></span>');if(!hay&&dot)dot.remove()}}}
     invT=setTimeout(paso,15000)};
   paso()}
 const IC_CARTAS='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7" width="14" height="19" rx="2.5" transform="rotate(-13 11 16.5)"/><rect x="13.5" y="5" width="14" height="19" rx="2.5" transform="rotate(10 20.5 14.5)" fill="rgba(255,255,255,.14)"/><circle cx="20.5" cy="14.5" r="2.3" fill="currentColor" stroke="none"/></svg>',
@@ -413,7 +413,7 @@ IC_PUERTA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-wid
 const IC_CUADRO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6v7H3M9 8.500h6M3 19h12V8.500M15 13.500h6"/></svg>';
 function jugarDlg(){
   const d=document.createElement('div');d.className='ov c sl-modo jp';
-  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${IC_CUADRO}</span><span class="slt">Partida de torneo</span>${INV.length?'<span class="mbadge"></span>':''}</button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
+  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${IC_CUADRO}</span><span class="slt">Partida de torneo</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${help('jpSala')}${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>d.remove();
   d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
@@ -431,7 +431,7 @@ function modoDlg(tipo){
 function conectarDlg(){
   if(S.game){dlg('Ya tienes una partida a medias. Termínala o abandónala antes de conectarte a otra.',{});return}
   const d=document.createElement('div');d.className='ov c';const inv=INV[0];
-  d.innerHTML='<div class="mp"><b>Unirme a sala</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost cr2" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
+  d.innerHTML='<div class="mp"><b>Unirme a sala</b>'+(inv?'<div class="sl-inv"><p>Tu amigo <b>'+esc(inv.de||'alguien')+'</b> te ha invitado a una partida, ¿deseas unirte?</p><div class="row"><button class="ghost bl" id="ir">Rechazar</button><button class="cr" id="ia">Unirme</button></div></div><p class="sl-or">o con un código de sala</p>':'<p class="sl-or">Escribe el código de sala que te han pasado.</p>')
     +'<input id="cc" maxlength="8" placeholder="Código de sala" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><p id="cm" class="sl-msg"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ck">Entrar</button></div>'
     +'</div>';
   document.body.appendChild(d);

@@ -122,7 +122,7 @@ function torform(){
   const invitar=()=>{
     const fr=live().filter(f=>!f.gen&&f.id!==me.id);
     const e=rkOv(tCab('Invitar jugadores','ix')+'<div class="cr2b"><div class="cr2n1"><input id="rkn" class="tg-in" maxlength="'+NAME_MAX+'" placeholder="Escribe un nombre" autocomplete="off"><button type="button" class="cr2c on" id="tga">Añadir</button></div><div id="il" class="cr2fl"></div><button type="button" class="cr2ok" id="ik">Listo</button></div>');
-    const fila=(av,n,on,id)=>'<div class="cr2f">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
+    const fila=(av,n,on,id)=>'<div class="cr2f'+(on?' on':'')+'">'+av+'<b>'+esc(n)+'</b>'+tChip(on?'Invitado':'Invitar',on,'data-i="'+id+'"')+'</div>';
     const lista=()=>{e.querySelector('#il').innerHTML=F.pl.filter(p=>p.g).map(p=>fila(tAv(p,40),p.n,true,p.id)).join('')+(fr.map(f=>fila(rkAv(f.id,40),f.name,has(f.id),f.id)).join('')||'<p class="cr2n">Aún no tienes amigos…</p>');
       e.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;if(has(id))F.pl=F.pl.filter(p=>p.id!==id);else F.pl.push({id,n:fname(id)});chg();lista();pinta()})};
     e.querySelector('#tga').onclick=()=>{const i=e.querySelector('#rkn'),v=i.value.trim();if(v&&!F.pl.some(p=>p.g&&p.n.toLowerCase()===v.toLowerCase())){F.pl.push({id:'g'+uid(),n:v,g:1});i.value='';chg();lista();pinta()}};
@@ -207,6 +207,7 @@ function torneo(){
   const old=app.querySelector('.rkscr'),sc=old&&old.dataset.k===TTAB?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   app.querySelector('.rkscr').scrollTop=sc;
+  if(typeof rkSnap==='function')rkSnap(app.querySelector('.rkscl.rkscr'));
   $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>tForm(t);
   if(t.ro)$('#tcfg').style.visibility='hidden';
   if($('#tfin'))$('#tfin').onclick=()=>dlg('¿Finalizar el torneo? Se cerrará la clasificación, se sumará el ELO y ya no se podrán cambiar resultados.',{cancel:1,ok:'Finalizar',cr:1},()=>tFinal(t));
