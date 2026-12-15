@@ -312,7 +312,7 @@ function ranking(){
     body=CARD(hd,ps.length?ps.map(rkPartida).join(''):'<p class="rkn0">'+(sn.e==='sin'?'La temporada aún no ha comenzado.':r.meses?'Aún no hay partidas en esta temporada.':'Aún no hay partidas.')+'</p>')}
   app.innerHTML='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn">'+rkIc(r.id)+'<h2 class="rktt'+(r.nombre.length>22?' lg xl':r.nombre.length>15?' lg':'')+'" id="rktt">'+esc(r.nombre)+'</h2></div>'+(yo?'<button id="rks" class="rkb" type="button" aria-label="Ajustes de la liga">'+ICO_GEAR+'</button>':'<span class="rkb" style="visibility:hidden"></span>')+'</div><div class="rkpill">● '+rkEst(r)+' · '+rkTemp(r)+'</div>'
   +'<div class="rkst"><div class="card"><b>'+act.length+'</b><small>Participantes</small></div><div class="card"><b>'+rkPsT(r).length+'</b><small>Partidas</small></div></div>'
-  +(yo&&!r.finalizado?'<button id="rkman" type="button" class="rkman"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Introducir partida manual</button>':'')
+  +(yo&&!r.finalizado?'<div class="rkbr"><button id="rkjug" type="button" class="rkjg">Jugar partida</button><button id="rkman" type="button" class="rkin"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',12,2.8)+'</span>Introducir resultado</button></div>':'')
   +'<div class="rktabs">'+tabs.map(t=>'<button type="button" class="'+(RKTAB===t[0]?'on':'')+'" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>'+body;
   {const t=$('#rktt');if(t&&!t.classList.contains('lg')){let fs=30;t.style.fontSize=fs+'px';while(t.scrollWidth>t.clientWidth+0.5&&fs>17){fs-=1;t.style.fontSize=fs+'px'}}}
   $('#b').onclick=()=>go(RKBACK==='profile'||RKBACK==='plist'?RKBACK:'rankings');
@@ -322,6 +322,10 @@ function ranking(){
     if(x&&x.ok===false)toast(x.motivo==='permiso'?'Solo el creador y los organizadores pueden eliminar partidas.':'No se ha podido eliminar la partida. Revisa tu conexión.',3400);
     await cargarRankings();if(view==='ranking'&&RKSEL===r.id)ranking()}));
   if(sn.e==='curso'&&sn.t.fin-rkNow()<2.16e7){const k=r.id;setTimeout(()=>{if(view==='ranking'&&RKSEL===k&&!document.querySelector('.ov'))ranking()},Math.max(500,sn.t.fin-rkNow()+800))}
+  if($('#rkjug'))$('#rkjug').onclick=()=>{if(sn.e==='sin'||sn.e==='fin'){dlg(sn.e==='sin'?'La temporada aún no ha comenzado. Un organizador debe comenzarla para poder añadir partidas.':'La temporada ha terminado. Un organizador debe comenzar la siguiente para poder añadir partidas.',{ok:'Vale'},()=>{});return}
+    if(S.game){dlg('Ya tienes una partida a medias. Termínala o abandónala antes de empezar otra.',{});return}
+    if(act.length<4){dlg('Hacen falta 4 participantes aceptados para jugar una partida de liga.',{});return}
+    modoDlg('rank',r.id)};
   if($('#rkman'))$('#rkman').onclick=()=>{if(sn.e==='sin'||sn.e==='fin'){dlg(sn.e==='sin'?'La temporada aún no ha comenzado. Un organizador debe comenzarla para poder añadir partidas.':'La temporada ha terminado. Un organizador debe comenzar la siguiente para poder añadir partidas.',{ok:'Vale'},()=>{});return}rkManual(r)};
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RKTAB=b.dataset.t;ranking()});
   if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2><div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};

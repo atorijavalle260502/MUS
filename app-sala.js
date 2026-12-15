@@ -420,12 +420,12 @@ function jugarDlg(){
   d.querySelector('#j2').onclick=()=>{d.remove();modoDlg('rank')};
   d.querySelector('#j4').onclick=()=>{d.remove();tElige()};
   d.querySelector('#j3').onclick=()=>{d.remove();conectarDlg()}}
-function modoDlg(tipo){
+function modoDlg(tipo,rid){
   const d=document.createElement('div');d.className='ov c sl-modo';
   d.innerHTML='<div class="mp"><b>¿Cómo quieres llevar el conteo?</b><div class="sl-m2"><button class="ghost sl-mb" id="m1" type="button"><span>Local</span>'+help('modoLocal')+'</button><button class="ghost sl-mb" id="m2" type="button"><span>Conectando dispositivos</span>'+help('modoConectado')+'</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>';
   document.body.appendChild(d);
-  d.querySelector('#m0').onclick=()=>{d.remove();jugarDlg()};
-  const seguir=cn=>{SETUP_CONN=cn;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')},ir=cn=>{d.remove();if(tipo==='solo'){SETUP_RK=[];seguir(cn)}else rkElegir(()=>seguir(cn))};
+  d.querySelector('#m0').onclick=()=>{d.remove();if(!rid)jugarDlg()};
+  const seguir=cn=>{SETUP_CONN=cn;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')},ir=cn=>{d.remove();if(tipo==='solo'){SETUP_RK=[];seguir(cn)}else if(rid){SETUP_RK=[rid];seguir(cn)}else rkElegir(()=>seguir(cn))};
   d.querySelector('#m1').onclick=()=>ir(false);
   d.querySelector('#m2').onclick=()=>ir(true)}
 function conectarDlg(){

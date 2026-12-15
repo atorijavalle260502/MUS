@@ -3245,3 +3245,19 @@ html body #app#app .card.inv .invt b:not(#z1){min-width:0;overflow-wrap:anywhere
 html body #app#app .card.inv .invt:not(#z1){min-width:0}
 .rkcr2 .cr2fl{position:relative}
 html body .ov.c .mp .sl-inv button.bl:not(#z1):not(#z2):not(#zz){background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
+
+/* E-98 · botones del cruce (torneo) y de liga: fila fina, botón compacto, zona táctil ampliada */
+html body #app#app .tm .tbr:not(#zz){display:flex;justify-content:center;align-items:center;gap:10px;padding:7px 10px 9px;border-top:1px solid #e5d9b6}
+html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw){position:relative;display:block!important;width:auto!important;min-width:0!important;height:30px;margin:0!important;padding:0 14px!important;border-radius:999px!important;font:800 13px/1 "DM Sans",sans-serif!important;box-shadow:none!important;white-space:nowrap}
+html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw)::after{content:"";position:absolute;inset:-8px -4px}
+html body #app#app .tm .tbr button.tres.tjug:not(#zz):not(#zy):not(#zx):not(#zw){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;border:1.5px solid #c9a24e!important}
+html body #app#app .tm .tbr button.tres.tint:not(#zz):not(#zy):not(#zx):not(#zw){background:#fbf7ea!important;color:#1f5a35!important;border:1.5px solid #2f7a4e!important}
+html body #app#app .tm .tbr button.tres.tcor:not(#zz):not(#zy):not(#zx):not(#zw){background:#fbf7ea!important;color:#5c5a45!important;border:1px solid #cfc29a!important;font-weight:700!important}
+html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw):active{transform:translateY(1px);filter:brightness(.96)}
+html body #app.rks .rkbr:not(#zz){display:flex;gap:10px;align-self:stretch;justify-content:center;flex:0 0 auto;margin:0 0 12px}
+html body #app#app.rks .rkbr button:not(#zz):not(#zy):not(#zx){position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:40px;margin:0;padding:0 16px;border-radius:999px!important;font:800 15px/1 "DM Sans",sans-serif!important;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.14)!important;width:auto;flex:0 0 auto}
+html body #app#app.rks .rkbr button:not(#zz):not(#zy):not(#zx)::after{content:"";position:absolute;inset:-6px -3px}
+html body #app#app.rks .rkbr button.rkjg:not(#zz):not(#zy):not(#zx){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;border:1.5px solid #c9a24e!important}
+html body #app#app.rks .rkbr button.rkin:not(#zz):not(#zy):not(#zx){background:#f6efdc!important;color:#1f3a2c!important;border:1.5px solid #2f7a4e!important;padding:0 14px 0 10px}
+html body #app#app.rks .rkbr button.rkin .rkpl:not(#zz){display:grid;place-items:center;width:20px;height:20px;border:1.5px solid #2f7a4e;border-radius:50%;color:#2f7a4e;flex:0 0 auto}
+html body #app#app.rks .rkbr button.rkin .rkpl svg{display:block;width:12px;height:12px}
