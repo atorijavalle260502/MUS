@@ -134,8 +134,8 @@ function vsIntro(){
   const d=document.createElement('div');d.className='ov vsi';
   const cn=typeof SL!=='undefined'&&!!SL&&miEq()!=null,bot=cn?miEq():0;
   const player=id=>{const f=S.friends.find(x=>x.id===id)||PUB[id]||{},p=PG[id]||blank(),u=id===meId()?S.uid:id;
-    return '<div class="nv-p">'+avatarHTML(f,p,76)+'<b>'+esc(fname(id))+'</b>'+(isUuid(u)?'<span>'+rkElo(u)+'</span>':'')+'</div>'};
-  const grp=(i,pos)=>'<div class="nv-c k'+i+' '+pos+(pos==='t'&&!cn?' rot':'')+'"><h3>'+esc(tname(i))+'</h3><div>'+player(g.p[i*2])+player(g.p[i*2+1])+'</div></div>';
+    return '<div class="nv-p">'+avatarHTML(f,p,(g.tn||[])[g.p.indexOf(id)>>1]?76:92)+'<b>'+esc(fname(id))+'</b>'+(isUuid(u)?'<span>'+rkElo(u)+'</span>':'')+'</div>'};
+  const grp=(i,pos)=>'<div class="nv-c k'+i+' '+pos+(pos==='t'&&!cn?' rot':'')+((g.tn||[])[i]?'"><h3>'+esc(tname(i))+'</h3><div>':' sinnom"><div>')+player(g.p[i*2])+player(g.p[i*2+1])+'</div></div>';
   d.className='ov nvs';d.innerHTML=grp(1-bot,'t')+'<i class="nv-vs">VS</i>'+grp(bot,'b');
   document.body.appendChild(d);
   d.onclick=()=>{if(d.dataset.x)return;d.dataset.x=1;d.style.opacity=0;setTimeout(()=>d.remove(),400)};

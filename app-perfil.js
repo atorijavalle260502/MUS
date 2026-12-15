@@ -356,7 +356,7 @@ function setup(){
   };
   const c=S.cfg;
   /* E-72 · «duelo con VS»: bloque por equipo con baldosas de jugador, ajustes con − y + (puntos de 5 en 5) */
-  const tbox=(i,title)=>'<div class="tmB '+(i?'rd':'bl')+'"><b class="tt">'+title+'</b><div class="g">'+slot(i*2)+slot(i*2+1)+'</div><label class="tnb"><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="'+(i?'Equipo rojo':'Equipo azul')+'"></label></div>';
+  const tbox=(i,title)=>'<div class="tmB '+(i?'rd':'bl')+'"><b class="tt">'+title+'</b><div class="g">'+slot(i*2)+slot(i*2+1)+'</div><label class="tnb"><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="✎ Nombre de equipo (opcional)"></label></div>';
   const STM='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',STP='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
   const stp=(id,lab,v,d,lo,hi)=>{const at=sg=>' class="sm" data-a="'+id+'" data-d="'+sg+d+'" data-lo="'+lo+'" data-hi="'+hi+'"';return '<div class="stB"><button type="button"'+at('-')+' aria-label="Menos">'+STM+'</button><span class="mid"><small>'+lab+'</small><b class="stn" id="'+id+'">'+v+'</b></span><button type="button"'+at('')+' aria-label="Más">'+STP+'</button></div>'};
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Nueva partida</h2>'+'</div>'

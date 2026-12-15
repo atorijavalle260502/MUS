@@ -3130,3 +3130,46 @@ html body .ov.vic .vrow:not(#z1):not(#z2){background:none!important;border:0!imp
 html body .ov.vic .vrow #vx:not(#z1):not(#z2):not(#z3){min-width:210px;height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px;background:linear-gradient(180deg,#fffaf0,#ece0c0)!important;color:#1d2a44!important;-webkit-text-fill-color:#1d2a44!important;font:700 20px 'DM Sans',ui-rounded,sans-serif;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
 html body .ov.vic .vrow #vx:active:not(#z1):not(#z2):not(#z3){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important}
 html body .ov.vic.one .mp.vp:not(#z1):not(#z2){flex:0 0 auto;min-height:min(46vh,380px);justify-content:center}
+
+/* ===== E-94 · Estética fase 1 ===== */
+/* 1. Inicio: etiquetas más grandes y siempre en una línea */
+html body #app .hsum>div small{font-size:min(13.5px,3.6vw);letter-spacing:.02em;white-space:nowrap}
+/* 2. Menú Jugar: «Atrás» discreto */
+html body .ov.c.sl-modo.jp #m0:not(#zz):not(#z2){background:none!important;border:0!important;box-shadow:none!important;color:#6d6a5c!important;font-size:15px!important;padding:8px!important;min-height:40px;margin-bottom:-6px}
+/* 3. Nueva partida: nombre opcional, «Inicio» mayor y menos hueco */
+html body #app#app.setup .tmB .tnb input:not(.lk):not(#z1){border:1.5px dashed rgba(255,255,255,.6)!important}
+html body #app#app.setup .tmB .tnb input::placeholder{color:rgba(255,255,255,.85)}
+html body #app#app.setup .top #b:not(#z1){font-size:17px;padding:12px 20px;min-height:46px}
+@media (min-height:760px){
+html body #app#app.setup .top{margin-top:12px}
+html body #app#app.setup #ok:not(#z1){margin-bottom:26px}
+}
+/* 4. VS: nombre protagonista, ELO algo menor */
+html body .ov.nvs .nv-p b:not(#z1){font-size:min(27px,6.8vw);font-weight:800}
+html body .ov.nvs .nv-p>span:not(.av):not(#z1){font-size:19px;padding:4px 16px;border-radius:12px}
+/* 5. Contador local: número en la esquina, símbolo centrado y más pequeño (sin solaparse) */
+html body #app#app.game:not(.sl) .table .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){width:min(48px,100% - 6px);height:48px}
+html body #app#app.game:not(.sl) .table .ns .chip>b:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){font-size:14px;left:4px;top:3px}
+html body #app#app.game:not(.sl) .table .ns .chip>b.rot:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8){left:auto;top:auto;right:4px;bottom:3px}
+html body #app#app.game:not(.sl) .table .ns .chip>svg:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7){width:20px;height:20px}
+@media (min-height:640px){
+html body #app#app.game:not(.sl) .table .slot.ns:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){min-height:92px}
+html body #app#app.game:not(.sl) .table .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8){width:min(50px,100% - 6px);height:50px}
+html body #app#app.game:not(.sl) .table .ns .chip>svg:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8){width:22px;height:22px}
+}
+/* 6. Contador en directo */
+html body #app#app .sl-top .sl-ib:not(#z1){height:42px;justify-content:center;min-width:44px;border:1.5px solid rgba(255,255,255,.25);border-radius:13px;background:rgba(0,0,0,.18);box-shadow:none}
+html body #app#app .sl-top .sl-chip2:not(#z1){height:42px;background:rgba(0,0,0,.18);border:1.5px solid rgba(255,255,255,.25);border-radius:13px;color:#e9e4d0;box-shadow:none}
+@media (max-width:380px){html body #app .sl-vw{display:none}}
+html body #app#app .sl-team:not(#z1){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:10px;padding:10px 24px 10px 26px}
+html body #app#app .sl-team .sl-nm{grid-column:1;grid-row:1;max-width:100%;gap:5px}
+html body #app#app .sl-team .sl-jv{grid-column:1;grid-row:2;justify-self:start;background:rgba(0,0,0,.2);border-radius:99px;padding:5px 13px;font-size:15px;opacity:.95}
+html body #app#app .sl-team .sl-big:not(#z1){grid-column:2;grid-row:1/3;position:static;font-size:min(88px,22vw,13vh);line-height:.9}
+html body #app#app .sl-mesa .slot:not(#z1){height:clamp(92px,17vh,144px);min-height:0}
+html body #app#app .sl-mesa{height:auto}
+html body #app#app .sl-mesa .plus svg{width:min(48px,100%);height:48px}
+html body #app#app .sl-mesa .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){width:min(64px,100% - 6px);height:clamp(58px,8.4vh,70px)}
+html body #app#app .sl-mesa .ns .chip>svg:not(#z1):not(#z2):not(#z3):not(#z4){width:32px;height:32px}
+html body #app#app.game.sl .nb button:not(#z1):not(#z2){min-height:clamp(46px,9.7vh,82px);font-size:clamp(20px,3.6vh,31px)}
+html body #app#app.game.sl .nb button.m:not(#z1):not(#z2),html body #app#app.game.sl .nb button.o:not(#z1):not(#z2){min-height:clamp(42px,7.8vh,66px);font-size:clamp(18px,2.8vh,24px)}
+html body #app#app.game.sl .nb button:not(#z1):not(#z2){padding-top:0;padding-bottom:0}
