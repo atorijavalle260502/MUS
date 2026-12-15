@@ -54,7 +54,7 @@ function tMy(t,ids){
   const mia=t.pr.findIndex(p=>p.some(id=>(ids||[meId(),S.uid]).includes(id))),F=t.m.at(-1)[0];
   const corta=k=>{const r=tRName(t,k);return r==='Final'?'la final':r.startsWith('Ronda')?'la '+r.toLowerCase():r.split(' ')[0].toLowerCase()};
   if(mia>=0){
-    if(F.r&&tRes(t,{w:F.i})===mia)return{gana:1};
+    if(F.r&&t.fin&&tRes(t,{w:F.i})===mia)return{gana:1};
     const juega=x=>x.s.some(s=>tRes(t,s)===mia);
     const k=t.m.findIndex(r=>r.some(x=>!x.r&&juega(x)));
     if(!t.fin&&k>=0)return{a:tRName(t,k),b:'ronda actual'};
@@ -93,7 +93,7 @@ function torform(){
   const av=p=>p.g?tAv(p,36):rkAv(p.id===me.id?S.uid:p.id,36);
   const pinta=()=>{
     const used=new Set(F.pr.flat()),free=F.pl.filter(p=>!used.has(p.id)),body=d,sc=app.scrollTop;
-    body.innerHTML='<div class="cr2s">'+tit('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>','Nombre del torneo')+'<div class="cr2n1"><button type="button" class="cr2sy" id="tsy" aria-label="Cambiar símbolo">'+F.sy+'</button><input id="rkn" maxlength="30" placeholder="Ej. Torneo de Navidad" autocomplete="off" value="'+esc(F.n)+'"></div></div>'
+    body.innerHTML='<div class="cr2s">'+tit('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>','Nombre del torneo')+'<div class="cr2n1"><button type="button" class="cr2sy" id="tsy" aria-label="Cambiar símbolo">'+F.sy+'</button><input id="rkn" maxlength="40" placeholder="Ej. Torneo de Navidad" autocomplete="off" value="'+esc(F.n)+'"></div></div>'
     +'<div class="cr2s">'+tit(RKG.pe,'Participantes','<small>(mínimo 4)</small>')+(old?'<button type="button" class="tfold" id="tver">Ver jugadores ('+F.pl.length+') '+(F.open?'▴':'▾')+'</button>':'')+(F.open?'<div class="cr2pl">'+F.pl.map(p=>'<div class="cr2pp'+(p.id===me.id?' me':'')+'">'+av(p)+'<b>'+esc(tIco(p))+'</b></div>').join('')+'</div>':'')+(lock?'':'<button type="button" class="cr2inv" id="tinv">'+rkSv(T_PLUS,18,2.5)+'Invitar jugadores</button>')+'</div>'
     +'<div class="cr2s">'+tit(RKG.pe,'Parejas')+'<div class="cr2r">'+tChip('A mano',F.mode==='mano','data-md="mano"'+(lock?' disabled':''))+tChip('Aleatorias',F.mode==='azar','data-md="azar"'+(lock?' disabled':''))+'</div>'
     +(F.mode==='azar'?'<p class="tmute">Las parejas se sortean al crear el torneo.</p>':
@@ -184,7 +184,7 @@ function torneo(){
   const t=tG();if(!t)return go('torneos');
   if(!t.el&&TTAB==='e')TTAB='p';
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
-  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
+  let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt'+(t.n.length>30?' lg xl':t.n.length>22?' lg':'')+'">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · Cuadro · '+n+' de '+all.length+' partidos</div>';
   /* E-88: a las 24 h del último resultado se finaliza solo */
   if(done&&!t.fin&&t.up&&!t.autoF){const u=Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));if(u&&Date.now()-u>864e5){t.autoF=1;setTimeout(()=>tFinal(t),0)}}
   if(t.fin){h+=tRank(t).filter(r=>r.a===1).slice(0,1).map(r=>'<div class="tcamp">'+tDuo(t,r.i,76)+'<span class="tcamt"><b>'+tPN(t,r.i)+'</b><span>Ganadores</span></span></div>').join('')}

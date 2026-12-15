@@ -41,7 +41,7 @@ async function rkSimLoad(){
     document.querySelectorAll('.rkem[data-s]').forEach(e=>{const v=rkSym(e.dataset.s);if(e.textContent!==v)e.textContent=v})}catch(e){}}
 let RKPc=null,RKPt=0;const rkProg=()=>{const n=Date.now();if(!RKPc||n-RKPt>2000){RKPc=progress();RKPt=n}return RKPc};
 const rkAv=(id,z)=>{try{const k=id===S.uid?meId():id,f=S.friends.find(x=>x.id===k)||(PUB[k]&&{id:k,name:rkNom(id),av:PUB[k].av})||{id:k,name:rkNom(id)};return avatarHTML(f,rkProg()[k]||blank(),z)}catch(e){return ''}};
-const rkAct=r=>RK.ms.filter(m=>m.liga===r.id&&m.estado==='activo'),rkEst=r=>r.finalizado?'Finalizado':'Activo';
+const rkAct=r=>RK.ms.filter(m=>m.liga===r.id&&m.estado==='activo'),rkEst=r=>r.finalizado?'Finalizada':rkSeason(r).e==='fin'?'Temporada finalizada':'Activo',rkEstC=r=>r.finalizado?' off':rkSeason(r).e==='fin'?' tf':'';
 const rkElo=id=>(+(RK.elo[id]??5)).toFixed(2).replace('.',',');
 /* Temporadas: e='cont' (ranking sin temporadas), 'sin' (aún sin comenzar), 'curso' (en marcha) o 'fin' (terminada, a la espera de la siguiente) */
 const rkNow=()=>Date.now()+(RK.off||0);
@@ -100,7 +100,7 @@ function rkReaplica(){Object.values(RKX).forEach(x=>{
   Object.keys(x.elo||{}).forEach(k=>{if(RK.elo[k]===undefined)RK.elo[k]=x.elo[k]})})}
 async function rkDe(uid){try{const q=await sb.rpc('liga_de',{p_user:uid});if(q.error||!q.data)return[];RKX[uid]=q.data;rkReaplica();rkSimLoad();return q.data.ids||[]}catch(e){return[]}}
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
+const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+rkEstC(r)+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
 function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)return;const L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
   el.innerHTML=L.length?[L.find(r=>!r.finalizado)||L[0]].map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
   el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg')){plAbrir('l',L.map(r=>r.id));return}RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
@@ -157,7 +157,7 @@ const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><sp
 const rkUlt=r=>Math.max(0,...(RK.ps||[]).filter(p=>p.liga===r.id&&(p.gan.includes(S.uid)||p.per.includes(S.uid))).map(p=>p.t));
 const tPend=t=>!!(t.ro&&!t.fin&&S.trs&&S.trs[t.id]===undefined),tVis=t=>!(t.ro&&S.trs&&S.trs[t.id]===false)&&!tPend(t);
 async function tResp(id,si){const{error}=await sb.from('torneos_resp').upsert({torneo_id:id,user_id:S.uid,acepta:si});if(error)return tAviso('No se ha podido responder. Revisa la conexión.');(S.trs=S.trs||{})[id]=si;save();torneos()}
-const rkCard=(r,u=S.uid)=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+(r.finalizado?' off':'')+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r,u)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>';
+const rkCard=(r,u=S.uid)=>'<div class="card rkk" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+rkEstC(r)+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small><span class="rkv"><span class="rkav">'+rkAct(r).slice(0,3).map(m=>rkAv(m.user_id,28)).join('')+'</span>'+rkMio(r,u)+'</span></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span>'+(rkAviso(r)?'<span class="mbadge" aria-label="Novedad en la liga"></span>':'')+'</div>';
 /* E-80 · Ligas y torneos de un jugador */
 let PL=null,PTOR=[],TBACK='torneos';
 function tAbrir(id,back){TID=id;TTAB='p';TRD={};TBACK=back;go('torneo');app.scrollTop=0}

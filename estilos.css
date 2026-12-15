@@ -3173,3 +3173,44 @@ html body #app#app .sl-mesa .ns .chip>svg:not(#z1):not(#z2):not(#z3):not(#z4){wi
 html body #app#app.game.sl .nb button:not(#z1):not(#z2){min-height:clamp(46px,9.7vh,82px);font-size:clamp(20px,3.6vh,31px)}
 html body #app#app.game.sl .nb button.m:not(#z1):not(#z2),html body #app#app.game.sl .nb button.o:not(#z1):not(#z2){min-height:clamp(42px,7.8vh,66px);font-size:clamp(18px,2.8vh,24px)}
 html body #app#app.game.sl .nb button:not(#z1):not(#z2){padding-top:0;padding-bottom:0}
+
+/* ===== E-95 · Estética fase 2 ===== */
+/* 8/9/11/23. Torneo: nombre largo en 2 líneas; la tarjeta mide lo que ocupa su contenido (sin hueco vacío) y se comprime en pantallas bajas; el scroll queda dentro del marco */
+html body #app#app.rks.rkfix.torneo>.rkcard:not(#z1){flex:0 1 auto;min-height:150px}
+html body #app#app.rks .rkhn .rktt.lg:not(#z1){font-size:17px;line-height:1.15;white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-bottom:0;text-align:left}
+html body #app#app.rks .rkhn .rktt.xl:not(#z1){font-size:15px}
+html body #app#app.rks.rkfix.torneo:not(#z1){gap:clamp(8px,1.5vh,14px)}
+html body #app#app.rks.rkfix.torneo .rkhd:not(#z1){min-height:0}
+html body #app#app.rks.rkfix.torneo .rkst .card:not(#z1){padding:3px 10px!important}
+html body #app#app.rks.rkfix.torneo .rkst b:not(#z1){font-size:17px}
+html body #app#app.rks.rkfix.torneo .rkst small:not(#z1){font-size:12.5px}
+html body #app#app.rks.rkfix.torneo .rkpill:not(#z1){padding:4px 14px}
+html body #app#app.rks.rkfix.torneo .rktabs button:not(#z1){padding:6px 2px 6px}
+html body #app#app.rks.rkfix.torneo .rktabs button span:not(#z1){height:24px}
+html body #app#app.rks.rkfix.torneo .rkcard:not(#z1){padding:10px 12px!important}
+html body #app#app.rks.rkfix.torneo .rkcard .rkcl:not(#z1){margin-bottom:4px}
+html body #app#app.rks.rkfix.torneo .tnav:not(#z1){padding-bottom:6px}
+html body #app#app.rks.rkfix.torneo .tnav button:not(#z1){width:36px;height:36px}
+html body #app#app.rks.rkfix.torneo .tm:not(#z1){margin-bottom:8px}
+html body #app#app.rks.rkfix.torneo .tl:not(#z1){padding:6px 12px}
+html body #app#app.rks.rkfix.torneo .tm button.tres:not(#z1):not(#z2){margin:0 auto 6px!important;padding:4px 16px}
+html body #app#app.rks.rkfix.torneo .tm .tval:not(#z1){padding:2px 0 5px}
+/* Contador conectado: «MUS» con la tipografía de los títulos, sin tocar el reloj; marcadores rojo y azul más grandes y botones/GCPJ más discretos */
+html body #app#app .sl-top:not(#z1){gap:10px}
+html body #app#app .sl-top .sl-mus:not(#z1){flex:0 0 auto;min-width:0;padding-left:0;font:800 24px/1 "DM Sans",system-ui,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+html body #app#app .sl-top .sl-tools:not(#z1){flex:1 1 auto;justify-content:flex-end;gap:4px}
+html body #app#app .sl-top .sl-ib:not(#z1){min-width:42px;padding-left:8px;padding-right:8px}
+html body #app#app .sl-mesa .slot:not(#z1):not(#z2){height:clamp(70px,11.5vh,100px)}
+html body #app#app .sl-mesa .plus svg:not(#z1):not(#z2){width:min(38px,100%);height:38px}
+html body #app#app .sl-mesa .ns .chip:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6){width:min(54px,100% - 6px);height:clamp(46px,6.4vh,56px)}
+html body #app#app .sl-mesa .ns .chip>svg:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){width:26px;height:26px}
+html body #app#app.game.sl .nb button:not(#z1):not(#z2):not(#z3){min-height:clamp(42px,6.6vh,56px);font-size:clamp(19px,2.9vh,26px)}
+html body #app#app.game.sl .nb button.m:not(#z1):not(#z2):not(#z3),html body #app#app.game.sl .nb button.o:not(#z1):not(#z2):not(#z3){min-height:clamp(38px,5.8vh,50px);font-size:clamp(17px,2.4vh,22px)}
+html body #app#app .sl-team .sl-big:not(#z1):not(#z2){font-size:min(112px,28vw,15vh)}
+html body #app#app .sl-team .sl-nm:not(#z1):not(#z2){font-size:clamp(19px,5.6vw,25px)}
+html body #app#app .sl-top:not(#z1):not(#z2){gap:8px}
+html body #app#app .sl-top .sl-ib em:not(#z1){white-space:nowrap}
+html body #app#app .sl-top .sl-chip2:not(#z1):not(#z2){padding-left:9px;padding-right:9px}
+/* 35. Estado de liga: Activo (verde) · Temporada finalizada (amarillo) · Finalizada (naranja) */
+html body #app#app .rkch.tf:not(#z1):not(#z2){background:#f6e7a8!important;color:#6b5200!important}
+html body #app#app .rkch.off:not(#z1):not(#z2){background:#fbd9b4!important;color:#8a3f00!important}
