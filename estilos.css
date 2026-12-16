@@ -2702,7 +2702,7 @@ html body #app#app.rks .rktabs button.on:not(#zz){background:#183327!important;c
 html body #app#app.rks .rktabs button.on span:not(#zz){color:#f1cf78!important}
 html body #app#app.rks .rkpill:not(#zz){background:rgba(0,0,0,.15)!important;border:0!important;color:#fff!important}
 html body #app#app.rks .rkch:not(#zz){background:#dcefd9!important;color:#1f5a35!important}
-html body #app#app.rks .rkf.me:not(#zz){background:#f3e2a8!important}
+html body #app#app.rks .rkf.me:not(#zz){background:#d2e3cc!important;border-radius:14px}
 html body #app#app.home .logo:not(#zz){background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:none!important;text-shadow:0 4px 0 rgba(0,0,0,.15)!important;font-weight:800!important;letter-spacing:.08em!important}
 html body #app#app.home .hsuits::before,html body #app#app.home .hsuits::after{background:linear-gradient(90deg,transparent,#f1cf78)!important}
 html body .ov.c:not(#zz){background:rgba(16,40,26,.55)}
@@ -3274,13 +3274,13 @@ html body #app#app.rks .rkk.rkgold:not(#zz){border:2px solid #d9a93a!important;b
 html body #app#app.rks .rkwn:not(#zz){margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px;border-radius:12px;background:linear-gradient(135deg,#f5dc8e,#e2b24a);box-shadow:0 3px 0 rgba(0,0,0,.12)}
 html body #app#app.rks .rkwn b:not(#zz){font:800 17px Literata,Georgia,serif;color:#1f3a2c!important}
 html body #app#app.rks .rkwn small:not(#zz){font:800 11px Literata,Georgia,serif;letter-spacing:.12em;color:#6b5420!important}
-html body #app#app.rks .rkf.rkwr:not(#zz){background:linear-gradient(135deg,#fbefc4,#f3d982);border-radius:14px;padding-left:8px;padding-right:8px}
+html body #app#app.rks .rkf.rkwr:not(#zz){background:linear-gradient(135deg,#fbefc4,#f3d982)!important;border-radius:14px;padding-left:8px;padding-right:8px}
 html body .rkhov:not(#zz){overflow-y:auto;min-height:0;flex:1 1 auto}
 html body #app#app #rki:not(#zz){height:36px;min-height:0;padding:0 14px;font-size:15px;line-height:36px;position:relative;margin-top:0!important}
 html body #app#app #rki:not(#zz)::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 html body #app#app.rks .rkcol:not(#zz){display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1 1 auto}
 /* E-102 · historial sobre la barra, invitar sin franja, botones apagados, aviso de espera */
-html body .ov.rkhis:not(#zz){justify-content:center;padding-bottom:calc(var(--tbh,78px) + 14px)}
+html body .ov.rkhis:not(#zz){justify-content:center;padding-bottom:calc(var(--tbh,78px) + env(safe-area-inset-bottom,0px) + 14px)}
 html body .ov.rkhis .mp:not(#zz){max-height:100%!important;display:flex;flex-direction:column;min-height:0}
 html body .ov.rkhis .mp .mpi:not(#zz){flex:1 1 auto;max-height:none;overflow:hidden;min-height:0}
 html body .ov.rkhis .rkhov:not(#zz){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -3288,3 +3288,16 @@ html body .ov.rkhis #cx:not(#zz){flex:0 0 auto}
 html body #app#app.rks .rkcard:has(#rki):not(#zz){gap:0}
 html body #app#app.rks .rkbr button.ap:not(#zz){filter:brightness(.68) saturate(.4)}
 html body #app#app.rks .rkesp:not(#zz){display:flex;align-items:center;justify-content:center;height:46px;margin-top:10px;border-radius:999px;background:#e7dfc6;color:#1f3a2c;font:800 14px Literata,Georgia,serif;text-align:center;padding:0 8px;white-space:nowrap}
+/* E-103 · historial: nombres gordos y oro/plata/bronce sobre crema; torneo: filas propia y ganadora */
+html body .rkhov .rknm:not(#zz){font:800 19px Literata,Georgia,serif;color:#1f3a2c}
+html body .rkhov .rkps:not(#zz){position:relative;flex:0 0 40px;width:40px;display:grid;place-items:center;font:800 21px/1 Literata,Georgia,serif;text-align:center;color:#1f3a2c;background:none;border:0;box-shadow:none}
+html body .rkhov .rkps i:not(#zz){position:relative;z-index:1;font-style:normal}
+html body .rkhov .rkps.p1::before,html body .rkhov .rkps.p2::before,html body .rkhov .rkps.p3::before{content:'';position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0}
+html body .rkhov .rkps.p1::before{background:radial-gradient(closest-side,rgba(240,176,16,.62),rgba(240,176,16,.24) 55%,rgba(240,176,16,0))}
+html body .rkhov .rkps.p2::before{background:radial-gradient(closest-side,rgba(98,120,158,.5),rgba(98,120,158,.2) 55%,rgba(98,120,158,0))}
+html body .rkhov .rkps.p3::before{background:radial-gradient(closest-side,rgba(214,106,36,.55),rgba(214,106,36,.2) 55%,rgba(214,106,36,0))}
+html body .rkhov .rkps.p1 i,html body .rkhov .rkps.p2 i,html body .rkhov .rkps.p3 i{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+html body .rkhov .rkps.p1 i{background-image:linear-gradient(180deg,#f4cb45 0%,#d49a0c 50%,#8f5f00 100%)}
+html body .rkhov .rkps.p2 i{background-image:linear-gradient(180deg,#b5bfd0 0%,#7a879b 50%,#46515f 100%)}
+html body .rkhov .rkps.p3 i{background-image:linear-gradient(180deg,#e8a561 0%,#b8661d 50%,#7a3f10 100%)}
+html body .rkhov .rkf.rkwr:not(#zz){background:linear-gradient(90deg,#f6e3a0,#faf0cf)!important;border-radius:14px}
