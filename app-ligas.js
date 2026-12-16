@@ -1,12 +1,12 @@
 /* ===== Rankings (fase 2: crear, invitaciones, clasificación y participantes; puntos y temporadas llegan en la fase 3) ===== */
-let RK={rs:[],ms:[],n:{},ps:[],elo:{},ts:[],off:0},RKSEL=null,rkSubiendo=false;
+let RK={rs:[],ms:[],n:{},ps:[],elo:{},ts:[],sal:[],off:0},RKSEL=null,rkSubiendo=false;
 const rkInv=()=>RK.ms.filter(m=>m.user_id===S.uid&&m.estado==='invitado'&&!(RK.rs.find(r=>r.id===m.liga)||{}).finalizado);
 const rkNom=id=>RK.n[id]||(S.friends.find(f=>f.id===id)||{}).name||(id===S.uid?(S.friends.find(f=>f.id===meId())||{}).name:'')||'Jugador';
 let RKERR=false;
 async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('liga_mis');if(q.error||!q.data){RKERR=true;return false}
-    RKERR=false;const x=q.data,y=Object.assign({},x);delete y.ahora;const raw=JSON.stringify(y),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},ts:x.ts||[],off:x.ahora?x.ahora-Date.now():0,raw};rkReaplica();rkSimLoad();setTimeout(()=>{if(typeof rkRellena==='function')rkRellena()},300);return ch}catch(e){RKERR=true;return false}}
+    RKERR=false;const x=q.data,y=Object.assign({},x);delete y.ahora;const raw=JSON.stringify(y),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},ts:x.ts||[],sal:x.sal||[],off:x.ahora?x.ahora-Date.now():0,raw};rkReaplica();rkSimLoad();setTimeout(()=>{if(typeof rkRellena==='function')rkRellena()},300);return ch}catch(e){RKERR=true;return false}}
 /* Iconos «dibujados» (trazo dorado, como el trofeo del inicio) */
 const rkSv=(p,s,w)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const RKG={
@@ -54,17 +54,28 @@ let RKDEL=false;
 const rkTs=r=>RK.ts.filter(x=>x.liga===r.id).sort((a,b)=>a.n-b.n);
 const rkSeason=r=>{if(!r.meses)return{e:'cont'};const n=rkNow(),ts=rkTs(r),c=ts.find(x=>x.inicio<=n&&n<x.fin);return c?{e:'curso',t:c}:ts.length?{e:'fin',t:ts[ts.length-1]}:{e:'sin'}};
 const rkTemp=r=>{const s=rkSeason(r);return s.e==='cont'?'Liga continua':s.e==='sin'?'Temporada 1':s.e==='curso'?'Temporada '+s.t.n+' · hasta el '+(r.dur_min&&r.dur_min%1440?rkHr(s.t.fin):rkD(s.t.fin-60000)):'Temporada '+s.t.n+' · terminada'};
-/* Puntos del ranking: 3 por victoria dividido entre las partidas jugadas (media por partida). Hacen falta RK_MIN partidas para clasificar */
+/* E-105 · Puntos: media corregida (4 partidas fantasma, 2 ganadas y 2 perdidas) + bonus por volumen (tope 0,40).
+   Las temporadas ya terminadas al pasar a E-105 (f=1) conservan la fórmula antigua. Hacen falta RK_MIN partidas para clasificar */
 const RK_MIN=3,rkF=x=>(+x).toFixed(2).replace('.',',');
+const rkVer=(r,t)=>(t?t.f:r.f)||2;
+/* ELO calculado solo con las partidas de ese periodo (desempate): mismo cálculo que el general */
+const rkEloP=ps=>{const E={},g=i=>E[i]??5,med=a=>a.reduce((x,i)=>x+g(i),0)/a.length;
+  [...ps].sort((a,b)=>a.t-b.t||String(a.pid).localeCompare(String(b.pid))).forEach(p=>{const d=Math.round(25*(1-1/(1+Math.pow(10,(med(p.per)-med(p.gan))/3))))/100;
+    p.gan.forEach(i=>E[i]=Math.min(10,g(i)+d));p.per.forEach(i=>E[i]=Math.max(0,g(i)-d))});return E};
+/* «Salió»: estaba fuera de la liga al acabar el periodo (o ahora, si sigue abierto) */
+const rkOut=(r,id,fin)=>RK.sal.some(a=>a.liga===r.id&&a.u===id&&a.s<=fin&&(a.v==null||a.v>fin));
 const rkPts=(r,t0)=>{const s=t0?{e:'hist',t:t0}:rkSeason(r),t=s.t,ps=s.e==='sin'?[]:RK.ps.filter(p=>p.liga===r.id&&(!t||(p.t>=t.inicio&&p.t<t.fin))),h2h=(a,b)=>ps.filter(p=>p.gan.includes(a)&&p.per.includes(b)).length;
-  const ids=(s.e==='fin'||s.e==='hist')?[...new Set(ps.flatMap(p=>[...p.gan,...p.per]))]:rkAct(r).map(m=>m.user_id);
-  return ids.map(id=>{const w=ps.filter(p=>p.gan.includes(id)).length,l=ps.filter(p=>p.per.includes(id)).length,pj=w+l;return{id,w,l,pj,pts:pj?3*w/pj:0,cl:pj>=RK_MIN}})
-  .sort((a,b)=>(b.cl-a.cl)||b.pts-a.pts||h2h(b.id,a.id)-h2h(a.id,b.id)||(RK.elo[a.id]??5)-(RK.elo[b.id]??5))};
-const rkGan=(r,t)=>{const g=rkPts(r,t)[0];return g&&g.cl?g:null};
+  const jug=ps.flatMap(p=>[...p.gan,...p.per]),ids=[...new Set((s.e==='fin'||s.e==='hist')?jug:[...rkAct(r).map(m=>m.user_id),...jug])],v=rkVer(r,t),E=rkEloP(ps),el=i=>E[i]??5,
+    fin=t?t.fin:(r.finalizado&&r.cerrada)||Infinity;
+  return ids.map(id=>{const w=ps.filter(p=>p.gan.includes(id)).length,l=ps.filter(p=>p.per.includes(id)).length,pj=w+l;
+    return{id,w,l,pj,pts:!pj?0:v===1?3*w/pj:3*(w+2)/(pj+4)+.4*pj/(pj+15),cl:pj>=RK_MIN,out:s.e!=='sin'&&rkOut(r,id,fin)}})
+  .sort((a,b)=>(b.cl-a.cl)||(Math.abs(b.pts-a.pts)>1e-9?b.pts-a.pts:0)||h2h(b.id,a.id)-h2h(a.id,b.id)||(v===1?el(a.id)-el(b.id):el(b.id)-el(a.id)))};
+/* Gana el primer clasificado que siga dentro */
+const rkGan=(r,t)=>rkPts(r,t).find(x=>x.cl&&!x.out)||null;
 /* Liga finalizada: ganador de la temporada vigente o última (o de la continua), solo si clasificó */
 const rkFinL=r=>{const s=rkSeason(r);return{t:s.t,g:s.e==='sin'?null:rkGan(r,s.t)}};
-const rkSinG=(r,t)=>rkPts(r,t).some(x=>x.pj)?'Nadie llegó a las '+RK_MIN+' partidas mínimas.':'No hubo partidas.';
-const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+'</span><span class="rkpt"><b>'+rkF(m.pts)+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>'};
+const rkSinG=(r,t)=>rkPts(r,t).some(x=>x.cl)?'Sin ganador.':rkPts(r,t).some(x=>x.pj)?'Nadie llegó a las '+RK_MIN+' partidas mínimas.':'No hubo partidas.';
+const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+(m.out&&m.id!==S.uid?' sal':'')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+(m.out?' <i class="rksl">salió</i>':'')+'</span><span class="rkpt"><b>'+rkF(m.pts)+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>'};
 /* Estatus de cada miembro: recuadro de color pastel */
 const rkRol=m=>{const k=m.estado==='invitado'?['i','Solicitud enviada']:m.rol==='creador'?['c','Creador']:m.rol==='organizador'?['o','Organizador']:['j','Jugador'];return '<i class="rol r-'+k[0]+'">'+k[1]+'</i>'};
 /* Partidas de la temporada actual (o de la última si está terminada); sin temporadas, todas */
@@ -101,6 +112,7 @@ function rkReaplica(){Object.values(RKX).forEach(x=>{
   Object.keys(x.n||{}).forEach(k=>{if(!RK.n[k])RK.n[k]=x.n[k]});
   (x.ps||[]).forEach(p=>{if(!RK.ps.some(y=>y.liga===p.liga&&y.pid===p.pid))RK.ps.push(p)});
   (x.ts||[]).forEach(t=>{if(!RK.ts.some(y=>y.liga===t.liga&&y.n===t.n))RK.ts.push(t)});
+  (x.sal||[]).forEach(a=>{if(!RK.sal.some(y=>y.liga===a.liga&&y.u===a.u&&y.s===a.s))RK.sal.push(a)});
   Object.keys(x.elo||{}).forEach(k=>{if(RK.elo[k]===undefined)RK.elo[k]=x.elo[k]})})}
 async function rkDe(uid){try{const q=await sb.rpc('liga_de',{p_user:uid});if(q.error||!q.data)return[];RKX[uid]=q.data;rkReaplica();rkSimLoad();return q.data.ids||[]}catch(e){return[]}}
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -280,6 +292,7 @@ function rkManual(r){
     p.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,j=where(id);if(j>=0&&j!==i)T[j]=null;T[i]=id;p.remove();pinta()})};
   q('#cx').onclick=()=>d.remove();
   q('#mnw').onclick=()=>{if(!T.every(Boolean))return;
+    if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
     const eq=k=>'<span class="mnwr">'+[T[2*k],T[2*k+1]].map(id=>'<span class="mnwm">'+rkAv(id,34)+'<span>'+esc(nmo(id))+'</span></span>').join('')+'</span>';
     const w=ov('<div class="cr2h"><h2>¿Quién es el ganador?</h2></div><div class="cr2b"><button type="button" class="mnwb tb" data-w="0"><b>Equipo azul</b>'+eq(0)+'</button><button type="button" class="mnwb ta" data-w="1"><b>Equipo rojo</b>'+eq(1)+'</button><button type="button" class="cr2c" id="wb">‹ Atrás</button></div>');
     w.querySelector('#wb').onclick=()=>w.remove();
@@ -287,7 +300,7 @@ function rkManual(r){
       w.querySelectorAll('button').forEach(x=>x.disabled=true);
       const k=+b.dataset.w,g=[T[2*k],T[2*k+1]],p=[T[2*(1-k)],T[2*(1-k)+1]];
       const x=await rpcSala('liga_registrar',{p_pid:'man-'+uid(),p_ligas:[r.id],p_gan:g,p_per:p});
-      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
+      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'Solo puede meterla quien haya jugado la partida.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
       toast('Partida añadida a la liga.',3000)})};
   pinta()}
@@ -335,7 +348,7 @@ function ranking(){
     modoDlg('rank',r.id)};
   if($('#rkman'))$('#rkman').onclick=()=>{if(sn.e==='sin'||sn.e==='fin'){(sn.e==='sin'?toast('Sin comenzar.',2000):dlg('La temporada ha terminado. Un organizador debe comenzar la siguiente para poder añadir partidas.',{ok:'Vale'},()=>{}));return}rkManual(r)};
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RKTAB=b.dataset.t;ranking()});
-  if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2><div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
+  if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2>'+(rkVer(r,rkSeason(r).t)===1?'<div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div>':'<p class="rkfn">La media se corrige por partidas jugadas y jugar más suma un pequeño bonus.</p><div class="rkfor rkf2"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfm">3 ×</span><span class="rkfr"><span>Victorias + 2</span><span>Partidas + 4</span></span><span class="rkfg"><span class="rkfm">+ 0,40 ×</span><span class="rkfr"><span>Partidas</span><span>Partidas + 15</span></span></span></div>')+'<p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
   {const sc=app.querySelector('.rkscl.rkscr'),yoR=sc&&sc.querySelector('.rkf.me');if(yoR){const place=()=>{sc.scrollTop=Math.max(0,yoR.offsetTop-2*yoR.offsetHeight)};place();requestAnimationFrame(place)}}
   if($('#rkt'))$('#rkt').onclick=()=>{const nx=sn.e==='sin'?1:sn.t.n+1;dlg('¿Comenzar la temporada '+nx+'? Durará '+rkDurTxt(r)+'.',{cancel:1,ok:'Comenzar'},async()=>{
     const x=await rpcSala('liga_comenzar_temporada',{p_liga:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'La liga está finalizada.'};

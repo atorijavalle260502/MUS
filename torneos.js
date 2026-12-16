@@ -1,6 +1,9 @@
 /* E-73 · Torneos (eliminación directa). Se guardan en S.tor, en este móvil */
 let TID=null,TTAB='p',TRD={},TF=null;
 const tL=()=>S.tor||(S.tor=[]),tG=()=>tL().find(t=>t.id===TID)||PTOR.find(t=>t.id===TID);
+/* E-105 · en torneos ajenos solo actúa quien ha aceptado la invitación; tVal: meter ese resultado valida el anterior */
+const tOk=t=>!t.ro||!!(S.trs&&S.trs[t.id]===true);
+const tVal=(t,x)=>!x.r&&x.s.some(s=>{if(!s||typeof s!=='object')return false;const z=tAll(t).find(y=>y.i===(s.w||s.l));return !!(z&&z.r&&!tLock(t,z))});
 const tAll=t=>[...t.m,...t.c].flat(),tPl=t=>tAll(t).some(x=>x.r),tDone=t=>tAll(t).every(x=>x.r);
 const tMix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function tBuild(n,el){
@@ -200,7 +203,7 @@ function torneo(){
       let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
       const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
       body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
-      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(AB.some(a=>a.cruce===t.id+'|'+x.i)?'<small class="tval">En juego</small>'+'<div class="tbr">'+(AB.some(a=>a.cruce===t.id+'|'+x.i&&a.sala)?'<button type="button" class="tres tjug" style="position:relative" data-j="'+x.i+'">Unirme<span class="mbadge"></span></button>':'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>')+'</div>':q.includes(null)||t.fin||(t.ro&&!tEn(t,q))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>':'')+'<button type="button" class="tres '+(x.r?'tcor':'tint')+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button></div>')+'</div>'}).join('');
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(AB.some(a=>a.cruce===t.id+'|'+x.i)?'<small class="tval">En juego</small>'+'<div class="tbr">'+(AB.some(a=>a.cruce===t.id+'|'+x.i&&a.sala)?'<button type="button" class="tres tjug" style="position:relative" data-j="'+x.i+'">Unirme<span class="mbadge"></span></button>':'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>')+'</div>':q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>':'')+'<button type="button" class="tres '+(x.r?'tcor':'tint')+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button></div>')+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';if(!t.ro&&t.up)setTimeout(()=>tResps(t),0);body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':(j.id===tMe()||t.ro?'':'<small data-rsp="'+j.id+'"></small>')+'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
   else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp'+(t.fin&&r.a===1?' rkwr':'')+(t.pr[r.i].includes(tMe())?' me':'')+'"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
@@ -224,7 +227,8 @@ function tScore(t,mid){
     const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;tClean(c);
     const lost=tAll(t).filter(z=>z.i!==mid&&z.r).length-tAll(c).filter(z=>z.i!==mid&&z.r).length;
     const done=async()=>{d.remove();await tPon(t,mid,r,q)};
-    if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
+    if(r&&tVal(t,tAll(t).find(z=>z.i===mid)))dlg('Al guardar, el resultado anterior queda validado y ya no se podrá corregir.',{cancel:1,ok:'Guardar'},done);
+    else if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
   ok.onclick=()=>apply([...v]);
   d.querySelector('#tvno').onclick=()=>d.remove();
   if(x.r)d.querySelector('#tvdel').onclick=()=>apply(null);
@@ -241,7 +245,7 @@ function tJugar(t,mid){
   if(AB.some(a=>a.cruce===t.id+'|'+mid&&a.sala))return tUnirse(t,mid);
   if(S.game)return tAviso('Ya tienes una partida a medias. Termínala antes.');
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),c={p:30,j:3,v:1,...t.cfg};
-  const d=rkOv(tCab('Partida de torneo','jx')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>').join('<p class="tmute">contra</p>')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-k="'+k+'" data-d="'+-st+'">−</button><b id="j_'+k+'">'+c[k]+'</b><button type="button" data-k="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div><button type="button" class="cr2ok" id="jok">Empezar en local</button><button type="button" class="cr2ok" id="jcn">Conectando dispositivos</button></div>');
+  const d=rkOv(tCab('Partida de torneo','jx')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>').join('<p class="tmute">contra</p>')+(tVal(t,x)?'<p class="tmute" style="text-align:center">Al terminar, el resultado anterior queda validado y ya no se podrá corregir.</p>':'')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-k="'+k+'" data-d="'+-st+'">−</button><b id="j_'+k+'">'+c[k]+'</b><button type="button" data-k="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div><button type="button" class="cr2ok" id="jok">Empezar en local</button><button type="button" class="cr2ok" id="jcn">Conectando dispositivos</button></div>');
   d.querySelector('#jx').onclick=()=>d.remove();
   d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;c[k]=Math.max(k==='p'?5:1,c[k]+ +b.dataset.d);d.querySelector('#j_'+k).textContent=c[k]});
   d.querySelector('#jcn').onclick=async e=>{e.target.disabled=true;d.remove();
@@ -261,7 +265,7 @@ function tJugar(t,mid){
     d.remove();save();go('game');try{vsIntro()}catch(e){}};
 }
 function tElige(){
-  const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tEn(t,q)});if(x)L.push([t,x.i])});
+  const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x.i])});
   if(!L.length)return tAviso('No tienes ningún partido de torneo pendiente con rival.');
   const d=rkOv(tCab('¿Qué torneo?','ex')+'<div class="cr2b">'+L.map(([t],i)=>'<button type="button" class="cr2ok" data-i="'+i+'">'+t.sy+' '+esc(t.n)+'</button>').join('')+'</div>');
   d.querySelector('#ex').onclick=()=>d.remove();

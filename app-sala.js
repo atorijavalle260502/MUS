@@ -289,7 +289,7 @@ function onFin(d){
   let A=progress(),B=A;
   rpcSala('partida_cerrar',{p_j:SL.id});
   const tr=SL.cfg.tor;if(tr){const m=rkMarcRec(rec),jug=esJug();SL.cerrado=true;salaSoltar();S.game=null;save();go('home');victoriaSala(rec,mi,A,A,true,true);
-    if(jug&&!rec.inc&&m){tAt=0;tCargar().then(()=>{const t=tL().find(t=>t.id===tr.t);if(t)tPon(t,tr.mid,rec.w?[m.g[1],m.g[0]]:[...m.g],tr.q)})}return}
+    if(jug&&!rec.inc&&m){tAt=0;tCargar().then(()=>{const t=tL().find(t=>t.id===tr.t);if(t&&tOk(t))tPon(t,tr.mid,rec.w?[m.g[1],m.g[0]]:[...m.g],tr.q)})}return}
   if(AUTH==='user'&&d.guardada&&esJug()&&cuatroCuentas(rec)){
     ensureClaims(A);const h=clon(rec);delete h.nn;h.id=String(rec.id);h._cl=1;if(SL.duenoId)h._by=SL.duenoId;if(!S.hist.some(x=>String(x.id)===h.id))S.hist.push(h);rkPend(h);B=progress();
     try{subirResumen()}catch(e){}cargarPub(idsJug(h).filter(isUuid)).then(()=>{try{save()}catch(e){}})}

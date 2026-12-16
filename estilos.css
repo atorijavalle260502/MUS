@@ -3309,3 +3309,10 @@ html body #app#app.rks .th3:not(#zz){flex:none;color:#fff!important;margin:10px 
 html body #app#app.rks .rksolo:not(#zz){flex:none;margin:8px 0 0;text-align:center;font-size:14px;color:#fff!important}
 html body .ov.rkcr2 .cr2fin:not(#zz){width:100%;margin:2px 0 14px;padding:10px;border-radius:18px;border:1.5px solid #e59a4f!important;background:#fbd9b4!important;color:#8a3f00!important;font:800 16px Literata,Georgia,serif;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
 html body .ov.c .mp button#dk.nar:not(#zz){background:#e8872e!important;color:#fff!important;border:0!important}
+
+/* E-105 · jugador que salió de la liga y fórmula de puntos */
+html body #app.rks .rkf.sal{opacity:.5}
+.rksl{font-style:italic;font-weight:400;font-size:12px;opacity:.85;margin-left:4px}
+html body .rkfor{color:inherit}
+html body .rkfor.rkf2{flex-wrap:wrap;gap:6px;font-size:15px}html body .rkfor.rkf2 .rkfr{font-size:14px}
+.rkfg{display:flex;align-items:center;gap:6px}
