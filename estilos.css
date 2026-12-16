@@ -3276,6 +3276,15 @@ html body #app#app.rks .rkwn b:not(#zz){font:800 17px Literata,Georgia,serif;col
 html body #app#app.rks .rkwn small:not(#zz){font:800 11px Literata,Georgia,serif;letter-spacing:.12em;color:#6b5420!important}
 html body #app#app.rks .rkf.rkwr:not(#zz){background:linear-gradient(135deg,#fbefc4,#f3d982);border-radius:14px;padding-left:8px;padding-right:8px}
 html body .rkhov:not(#zz){overflow-y:auto;min-height:0;flex:1 1 auto}
-html body #app#app #rki:not(#zz){height:36px;min-height:0;padding:0 14px;font-size:15px;line-height:36px;position:relative;margin-top:8px!important}
+html body #app#app #rki:not(#zz){height:36px;min-height:0;padding:0 14px;font-size:15px;line-height:36px;position:relative;margin-top:0!important}
 html body #app#app #rki:not(#zz)::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 html body #app#app.rks .rkcol:not(#zz){display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1 1 auto}
+/* E-102 · historial sobre la barra, invitar sin franja, botones apagados, aviso de espera */
+html body .ov.rkhis:not(#zz){justify-content:center;padding-bottom:calc(var(--tbh,78px) + 14px)}
+html body .ov.rkhis .mp:not(#zz){max-height:100%!important;display:flex;flex-direction:column;min-height:0}
+html body .ov.rkhis .mp .mpi:not(#zz){flex:1 1 auto;max-height:none;overflow:hidden;min-height:0}
+html body .ov.rkhis .rkhov:not(#zz){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html body .ov.rkhis #cx:not(#zz){flex:0 0 auto}
+html body #app#app.rks .rkcard:has(#rki):not(#zz){gap:0}
+html body #app#app.rks .rkbr button.ap:not(#zz){filter:brightness(.68) saturate(.4)}
+html body #app#app.rks .rkesp:not(#zz){display:flex;align-items:center;justify-content:center;height:46px;margin-top:10px;border-radius:999px;background:#e7dfc6;color:#1f3a2c;font:800 14px Literata,Georgia,serif;text-align:center;padding:0 8px;white-space:nowrap}
