@@ -3301,3 +3301,11 @@ html body .rkhov .rkps.p1 i{background-image:linear-gradient(180deg,#f4cb45 0%,#
 html body .rkhov .rkps.p2 i{background-image:linear-gradient(180deg,#b5bfd0 0%,#7a879b 50%,#46515f 100%)}
 html body .rkhov .rkps.p3 i{background-image:linear-gradient(180deg,#e8a561 0%,#b8661d 50%,#7a3f10 100%)}
 html body .rkhov .rkf.rkwr:not(#zz){background:linear-gradient(90deg,#f6e3a0,#faf0cf)!important;border-radius:14px}
+
+/* E-104 · Finalizar ligas */
+html body #app#app .rkf:is(.me,.rkwr):not(#zz),html body .ov .rkf:is(.me,.rkwr):not(#zz),html body .rkhov .rkf:is(.me,.rkwr):not(#zz){margin-top:5px!important;margin-bottom:5px!important}
+html body #app#app.rks .rkk.rkdone:not(#zz){background:#f1e8d4!important}
+html body #app#app.rks .th3:not(#zz){flex:none;color:#fff!important;margin:10px 0 4px;font-size:17px}
+html body #app#app.rks .rksolo:not(#zz){flex:none;margin:8px 0 0;text-align:center;font-size:14px;color:#fff!important}
+html body .ov.rkcr2 .cr2fin:not(#zz){width:100%;margin:2px 0 14px;padding:10px;border-radius:18px;border:1.5px solid #e59a4f!important;background:#fbd9b4!important;color:#8a3f00!important;font:800 16px Literata,Georgia,serif;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
+html body .ov.c .mp button#dk.nar:not(#zz){background:#e8872e!important;color:#fff!important;border:0!important}
