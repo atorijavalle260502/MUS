@@ -3261,3 +3261,21 @@ html body #app#app.rks .rkbr button.rkjg:not(#zz):not(#zy):not(#zx){background:l
 html body #app#app.rks .rkbr button.rkin:not(#zz):not(#zy):not(#zx){background:#f6efdc!important;color:#1f3a2c!important;border:1.5px solid #2f7a4e!important;padding:0 14px 0 10px}
 html body #app#app.rks .rkbr button.rkin .rkpl:not(#zz){display:grid;place-items:center;width:20px;height:20px;border:1.5px solid #2f7a4e;border-radius:50%;color:#2f7a4e;flex:0 0 auto}
 html body #app#app.rks .rkbr button.rkin .rkpl svg{display:block;width:12px;height:12px}
+/* E-101 · fin de temporada: píldoras por estado, placa del ganador, tarjeta dorada */
+html body #app#app.rks .rkpill.pf:not(#zz){background:#f6e7a8!important;color:#6b5200!important}
+html body #app#app.rks .rkpill.ps:not(#zz){background:#f6efdc!important;color:#1f3a2c!important}
+html body #app#app.rks .rkpill.po:not(#zz){background:#fbd9b4!important;color:#8a3f00!important}
+html body #app#app .rkch.sn:not(#z1):not(#z2){background:#f6efdc!important;color:#1f3a2c!important}
+html body .rkwp:not(#zz){display:flex;align-items:center;justify-content:center;gap:12px;flex:none;padding:8px 14px;margin:0 0 8px;border-radius:18px;background:linear-gradient(135deg,#f5dc8e,#e2b24a);box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:left}
+html body .rkwpt:not(#zz){display:flex;flex-direction:column;gap:1px;min-width:0}
+html body .rkwpt b:not(#zz){font:800 16px Literata,Georgia,serif;color:#1f3a2c!important;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .rkwpt span:not(#zz){font:800 11px Literata,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#6b5420!important}
+html body #app#app.rks .rkk.rkgold:not(#zz){border:2px solid #d9a93a!important;background:#fbf1cf!important}
+html body #app#app.rks .rkwn:not(#zz){margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px;border-radius:12px;background:linear-gradient(135deg,#f5dc8e,#e2b24a);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+html body #app#app.rks .rkwn b:not(#zz){font:800 17px Literata,Georgia,serif;color:#1f3a2c!important}
+html body #app#app.rks .rkwn small:not(#zz){font:800 11px Literata,Georgia,serif;letter-spacing:.12em;color:#6b5420!important}
+html body #app#app.rks .rkf.rkwr:not(#zz){background:linear-gradient(135deg,#fbefc4,#f3d982);border-radius:14px;padding-left:8px;padding-right:8px}
+html body .rkhov:not(#zz){overflow-y:auto;min-height:0;flex:1 1 auto}
+html body #app#app #rki:not(#zz){height:36px;min-height:0;padding:0 14px;font-size:15px;line-height:36px;position:relative;margin-top:8px!important}
+html body #app#app #rki:not(#zz)::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+html body #app#app.rks .rkcol:not(#zz){display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1 1 auto}
