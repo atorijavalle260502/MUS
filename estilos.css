@@ -3373,3 +3373,22 @@ html body #app#app#app .hc .hh b:not(#zz):not(#z2){color:#f6efdc!important}
 html body #app#app#app .tcard .tl2 i:not(#zz){font-size:9.5px;padding:2px 5px;letter-spacing:0}
 html body #app#app#app .tcard .tl2 small{font-size:10.5px}
 html body #app#app#app .hc .hh i{white-space:nowrap;flex:none}
+
+/* E-107 · avatares dentro de 28 px */
+html body #app#app#app#app .lk .rkav .av,html body #app#app#app#app .tcard .tcavs .av,html body #app#app#app#app .card.inv .invp .av{width:28px!important;height:28px!important;margin:0!important;flex:0 0 28px}
+html body #app#app#app#app .lk .rkav .av .ct,html body #app#app#app#app .tcard .tcavs .av .ct,html body #app#app#app#app .card.inv .invp .av .ct{left:0;top:0;width:28px;height:28px}
+html body #app#app#app#app .lk .rkav .av:has(.fl,.le) .ct,html body #app#app#app#app .tcard .tcavs .av:has(.fl,.le) .ct,html body #app#app#app#app .card.inv .invp .av:has(.fl,.le) .ct{left:2.3px;top:2.4px;width:23.5px;height:23.5px}
+html body #app#app#app#app .lk .rkav .av .fl,html body #app#app#app#app .lk .rkav .av .le,html body #app#app#app#app .tcard .tcavs .av .fl,html body #app#app#app#app .tcard .tcavs .av .le,html body #app#app#app#app .card.inv .invp .av .fl,html body #app#app#app#app .card.inv .invp .av .le{left:1.2px;top:0;width:25.6px;height:28px;object-fit:contain}
+html body #app#app#app#app .lk .rkav .tg,html body #app#app#app#app .tcard .tcavs .tg,html body #app#app#app#app .card.inv .invp .tg{width:28px;height:28px;flex:0 0 28px;margin:0}
+html body #app#app#app#app .card.inv[hidden]{display:none!important}
+html body #app#app#app#app .card.lk{height:114px;grid-template-rows:auto auto auto;align-content:center;row-gap:4px}
+html body #app#app#app#app .lk .rki{grid-area:1/1/4/2}
+html body #app#app#app#app .lk .rkt{display:contents}
+html body #app#app#app#app .lk .rkt b{grid-area:1/2/2/4;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:20px}
+html body #app#app#app#app .lk .rkt .rkch{grid-area:2/2;justify-self:start;white-space:nowrap}
+html body #app#app#app#app .lk .rkav{grid-area:3/2;height:28px}
+html body #app#app#app#app .lk .rkp{grid-area:2/3/4/4;align-self:stretch;height:auto;align-items:center;gap:6px}
+html body #app#app#app#app .lk .rkg{grid-area:1/4/4/5}
+html body #app#app#app#app .hc .hcup{display:inline-block;vertical-align:-4px;color:#e3bf5e;font-style:normal}
+html body #app#app#app#app .hc .hcup svg{display:block;width:20px;height:20px}
+html body #app#app#app#app .hc .hm small{font-weight:700;color:#7c7766}

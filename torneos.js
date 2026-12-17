@@ -61,7 +61,7 @@ function tMy(t,ids){
     const juega=x=>x.s.some(s=>tRes(t,s)===mia);
     const k=t.m.findIndex(r=>r.some(x=>!x.r&&juega(x)));
     if(!t.fin&&k>=0)return{a:tRName(t,k),c:'in'};
-    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:tCName(t,c)+' (eliminados)',c:'in'}}
+    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:(['Final','Semifinales','Cuartos','Octavos'][t.c.length-1-c]||'Ronda '+(c+1))+' (eliminados)',c:'in'}}
     const out=t.m.findIndex(r=>r.some(x=>x.r&&juega(x)&&tRes(t,{l:x.i})===mia));
     if(out>=0)return{a:'Eliminado en '+corta(out),c:'out'};
   }
