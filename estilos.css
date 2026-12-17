@@ -3413,3 +3413,21 @@ html body #app#app#app#app#app .card.tcard:not(#zz){grid-template-columns:50px m
 html body #app#app#app#app#app .tcard .tcem{margin:0 -3px}
 html body #app#app#app#app#app .tcard .tl2:has(i.off) small:not(#zz){font-size:11.5px}
 html body #app#app#app#app#app .tcard .tl2 i.off:not(#zz){font-size:8.5px;padding:2px 3px}
+
+/* E-109 · tarjetas 130 px, avatares 32 px, torneos como ligas */
+html body #app#app#app#app#app#app .lk .rkav ,html body #app#app#app#app#app#app .tcard .tcavs {height:32px}
+html body #app#app#app#app#app#app .lk .rkav .av,html body #app#app#app#app#app#app .lk .rkav .tg,html body #app#app#app#app#app#app .lk .rkav em,html body #app#app#app#app#app#app .lk .rkav .av .ct,html body #app#app#app#app#app#app .tcard .tcavs .av,html body #app#app#app#app#app#app .tcard .tcavs .tg,html body #app#app#app#app#app#app .tcard .tcavs em,html body #app#app#app#app#app#app .tcard .tcavs .av .ct{width:32px!important;height:32px!important;flex:0 0 32px}
+html body #app#app#app#app#app#app .lk .rkav >*+*:not(#zz),html body #app#app#app#app#app#app .tcard .tcavs >*+*:not(#zz){margin-left:-9px!important}
+html body #app#app#app#app#app#app .card.lk:not(#zz){height:130px}
+html body #app#app#app#app#app#app .lk .rki:not(#zz){width:56px;height:56px;display:grid;place-items:center}
+html body #app#app#app#app#app#app .card.tcard:not(#zz){height:130px;grid-template-columns:46px minmax(0,1fr) 86px 10px;column-gap:4px}
+html body #app#app#app#app#app#app .tcard .tcem{margin:0 -5px}
+html body #app#app#app#app#app#app .tcard .tl2:not(#zz){gap:3px}
+html body #app#app#app#app#app#app .tcard .tl2 i:not(#zz){font-size:12px;font-weight:700;padding:3px 7px}
+html body #app#app#app#app#app#app .tcard .tl2 small:not(#zz){font-size:13px;letter-spacing:-.3px}
+html body #app#app#app#app#app#app .tcard .tl2 i.off:not(#zz){font-size:11px;padding:2px 6px;background:#fbd9b4!important;color:#8a3f00!important}
+html body #app#app#app#app#app#app .tcard .tl2:has(i.off) small:not(#zz){font-size:12px}
+html body #app#app#app#app#app#app .tcard .tcpos b:not(#zz){font-size:14px;font-weight:800}
+html body #app#app#app#app#app#app .card.tcard:not(#zz){padding:8px 6px!important}
+html body #app#app#app#app#app#app .lk .rki:not(#zz){height:56px!important;min-height:56px}
+html body #app#app#app#app#app#app .tcard .tcem{margin:0 -7px 0 -3px}
