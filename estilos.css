@@ -1396,7 +1396,7 @@ html body .ov.rkcr2 .tdel{background:#a4473c!important;color:#fff!important}
 html body #app#app.torneos .card{background:#f6efdc!important;color:#183327!important;border:0!important;border-radius:22px;padding:14px;text-align:left;width:100%;box-sizing:border-box;flex:none}
 #app .tcard b{display:block;font-size:18px;margin-bottom:8px}
 .trow{display:flex;align-items:center;gap:8px}.tw{flex-wrap:wrap}
-.tduo{display:inline-flex;flex:none}html body #app#app.torneo .rkf>.tduo{flex:0 0 auto!important;width:auto!important;min-width:0}.tduo>*+*{margin-left:-12px}
+.tduo{display:inline-flex;flex:none}html body #app#app.torneo .rkf>.tduo{flex:0 0 auto!important;width:auto!important;min-width:0}.tduo>*+*:not(#zz){margin-left:-12px}
 .tg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--h),55%,72%);color:#183327;font-weight:800;border:2px solid #fff;box-sizing:border-box}
 #app .trow em{font-style:normal;font-weight:800}
 .tmute{margin:0;color:#7c7766;font-size:13px;font-weight:700}
@@ -3392,3 +3392,24 @@ html body #app#app#app#app .lk .rkg{grid-area:1/4/4/5}
 html body #app#app#app#app .hc .hcup{display:inline-block;vertical-align:-4px;color:#e3bf5e;font-style:normal}
 html body #app#app#app#app .hc .hcup svg{display:block;width:20px;height:20px}
 html body #app#app#app#app .hc .hm small{font-weight:700;color:#7c7766}
+
+/* E-108 · tarjetas 122 px y avatares apilados */
+html body #app#app#app#app#app .lk .rkav ,html body #app#app#app#app#app .tcard .tcavs {gap:0;height:27px}
+html body #app#app#app#app#app .lk .rkav .av,html body #app#app#app#app#app .lk .rkav .tg,html body #app#app#app#app#app .lk .rkav em,html body #app#app#app#app#app .tcard .tcavs .av,html body #app#app#app#app#app .tcard .tcavs .tg,html body #app#app#app#app#app .tcard .tcavs em{width:27px!important;height:27px!important;flex:0 0 27px;margin:0!important;position:relative}
+html body #app#app#app#app#app .lk .rkav >*+*:not(#zz),html body #app#app#app#app#app .tcard .tcavs >*+*:not(#zz){margin-left:-8px!important}
+html body #app#app#app#app#app .lk .rkav .av .ct,html body #app#app#app#app#app .tcard .tcavs .av .ct{left:0;top:0;width:27px;height:27px}
+html body #app#app#app#app#app .card.lk:not(#zz){height:122px;padding:8px;grid-template-columns:56px minmax(0,1fr) 84px 12px;column-gap:8px;row-gap:2px}
+html body #app#app#app#app#app .lk .rkt b{padding-bottom:2.5px;line-height:20px;margin:0}
+html body #app#app#app#app#app .lk .rkp small:not(#zz){font-size:13.5px;font-weight:800;color:#1f3a2c!important}
+html body #app#app#app#app#app .card.tcard:not(#zz){height:122px;padding:8px 6px;grid-template-columns:56px minmax(0,1fr) 88px 10px;grid-template-rows:auto auto auto;align-content:center;column-gap:4px;row-gap:3px}
+html body #app#app#app#app#app .tcard .tcem{grid-area:1/1/4/2;width:56px;height:56px;display:grid;place-items:center;align-self:center;font-size:42px;line-height:1;margin:0}
+html body #app#app#app#app#app .tcard .tct b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:20px;padding-bottom:2.5px}
+html body #app#app#app#app#app .tcard .tl2{gap:4px;overflow:visible}
+html body #app#app#app#app#app .tcard .tl2 i:not(#zz){font-size:9px;padding:2px 4px}
+html body #app#app#app#app#app .tcard .tl2 small:not(#zz){font-size:12.5px;font-weight:800;color:#1f3a2c!important;letter-spacing:-.2px}
+html body #app#app#app#app#app .tcard .tcavs{grid-area:3/2}
+html body #app#app#app#app#app .tcard .tcpos b:not(#zz){font-size:15px;line-height:1.2;white-space:normal}
+html body #app#app#app#app#app .card.tcard:not(#zz){grid-template-columns:50px minmax(0,1fr) 86px 10px}
+html body #app#app#app#app#app .tcard .tcem{margin:0 -3px}
+html body #app#app#app#app#app .tcard .tl2:has(i.off) small:not(#zz){font-size:11.5px}
+html body #app#app#app#app#app .tcard .tl2 i.off:not(#zz){font-size:8.5px;padding:2px 3px}
