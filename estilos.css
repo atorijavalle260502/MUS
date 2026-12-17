@@ -3431,3 +3431,20 @@ html body #app#app#app#app#app#app .tcard .tcpos b:not(#zz){font-size:14px;font-
 html body #app#app#app#app#app#app .card.tcard:not(#zz){padding:8px 6px!important}
 html body #app#app#app#app#app#app .lk .rki:not(#zz){height:56px!important;min-height:56px}
 html body #app#app#app#app#app#app .tcard .tcem{margin:0 -7px 0 -3px}
+
+/* E-110 · torneos como ligas */
+html body #app#app#app#app#app#app#app .card.tcard:not(#zz){grid-template-columns:56px minmax(0,1fr) 76px 10px;grid-template-rows:auto 27px auto;column-gap:3px;row-gap:4px;padding:6px 12px 6px 8px!important}
+html body #app#app#app#app#app#app#app .tcard .tcem{margin:0;width:56px;height:56px}
+html body #app#app#app#app#app#app#app .tcard .tl2:not(#zz){display:flex;min-width:0}
+html body #app#app#app#app#app#app#app .tcard .tl2 i:not(#zz){box-sizing:border-box;width:100%;height:27px;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;padding:0 4px;font-size:11.8px;font-weight:800;letter-spacing:-.2px;font-style:normal}
+html body #app#app#app#app#app#app#app .tcard .tl2 i.off:not(#zz){font-size:11px;letter-spacing:-.3px}
+html body #app#app#app#app#app#app#app .tcard .tcavs{margin-top:8px}
+html body #app#app#app#app#app#app#app .lk .rkav{margin-top:10px}
+html body #app#app#app#app#app#app#app .tcard .tcpos{flex-direction:column;gap:4px}
+html body #app#app#app#app#app#app#app .tcard .tcpos b:not(#zz){white-space:nowrap}
+html body #app#app#app#app#app#app#app .tcard .tcpos em{font-style:normal;font-weight:800;line-height:1;padding:4px 2px;border-radius:999px;white-space:nowrap;background:#fbd9b4;color:#8a3f00}
+html body #app#app#app#app#app#app#app .tcard .tcgo{display:flex;justify-content:center;align-items:center}
+html body #app#app#app#app#app#app#app .lk .rkav em,html body #app#app#app#app#app#app#app .tcard .tcavs em{box-sizing:border-box;border:1.5px solid #b98a2e}
+html body #app#app#app#app#app#app#app .tcard .tcgo{transform:translateX(2px)}
+html body #app#app#app#app#app#app#app .tcard .tcgo svg{width:22px;height:22px;flex:none}
+html body #app#app#app#app#app#app#app .tcard .tcwin:not(#zz){font-size:12px;padding:6px 3px;letter-spacing:0;white-space:nowrap}

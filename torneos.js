@@ -55,22 +55,24 @@ const tIco=p=>p.g||p.id!==tMe()?tNm(p):'Tú';
 /* E-79 · En qué ronda estás (torneo en curso) o dónde caíste (torneo terminado) */
 function tMy(t,ids){
   const mia=t.pr.findIndex(p=>p.some(id=>(ids||[meId(),S.uid]).includes(id))),F=t.m.at(-1)[0];
-  const corta=k=>{const r=tRName(t,k);return r==='Final'?'la final':r.startsWith('Ronda')?'la '+r.toLowerCase():r.split(' ')[0].toLowerCase()};
+  const sr=k=>tRName(t,k).replace(' de final','');
   if(mia>=0){
     if(F.r&&t.fin&&tRes(t,{w:F.i})===mia)return{gana:1};
     const juega=x=>x.s.some(s=>tRes(t,s)===mia);
     const k=t.m.findIndex(r=>r.some(x=>!x.r&&juega(x)));
-    if(!t.fin&&k>=0)return{a:tRName(t,k),c:'in'};
-    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:(['Final','Semifinales','Cuartos','Octavos'][t.c.length-1-c]||'Ronda '+(c+1))+' (eliminados)',c:'in'}}
+    if(!t.fin&&k>=0)return{a:sr(k),c:'in'};
+    if(!t.fin){const c=t.c.findIndex(r=>r.some(x=>!x.r&&juega(x)));if(c>=0)return{a:(['Final','Semifinales','Cuartos','Octavos','Dieciseisavos'][t.c.length-1-c]||'Ronda '+(c+1)),s:'Eliminados',c:'in'}}
     const out=t.m.findIndex(r=>r.some(x=>x.r&&juega(x)&&tRes(t,{l:x.i})===mia));
-    if(out>=0)return{a:'Eliminado en '+corta(out),c:'out'};
+    if(out>=0)return{a:'Eliminado',s:sr(out),c:'out'};
   }
   if(t.fin)return{a:'Terminado',b:''};
   const k=t.m.findIndex(r=>r.some(x=>!x.r));
-  return k<0?{a:'Cuadro completo'}:{a:tRName(t,k),c:'in'};
+  return k<0?{a:'Cuadro completo'}:{a:sr(k),c:'in'};
 }
+const tFs={Final:17,Semifinales:13.2,Dieciseisavos:11,Treintaidosavos:10,Eliminado:14},tFp={Dieciseisavos:10.5,Treintaidosavos:9.5};
+const tPos=m=>'<b class="'+(m.c||'')+'" style="font-size:'+(tFs[m.a]||(m.a.length>9?13:15))+'px">'+m.a+'</b>'+(m.s?'<em style="font-size:'+(tFp[m.s]||12.5)+'px">'+m.s+'</em>':'');
 const tCard=(t,ids)=>{const n=t.pl.length,my=tMy(t,ids),R=t.m.length;
-  return '<button type="button" class="card tcard'+(t.fin&&my.gana?' gold':'')+'" data-t="'+t.id+'"><span class="tcem">'+t.sy+'</span><span class="tct"><b>'+esc(t.n)+'</b></span><span class="tl2"><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+'</i><small>'+t.pr.length+' parejas · '+R+(R>1?' rondas':' ronda')+'</small></span><span class="tcavs">'+t.pl.slice(0,5).map(p=>p.g?tAv(p,28):rkAv(p.id===tMe()?S.uid:p.id,28)).join('')+(n>5?'<em>+'+(n-5)+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">CAMPEÓN</strong>':'<b class="'+(my.c||'')+'">'+my.a.replace('Eliminado en ','Eliminado<br>en ')+'</b>')+'</span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></button>'};
+  return '<button type="button" class="card tcard'+(t.fin&&my.gana?' gold':'')+'" data-t="'+t.id+'"><span class="tcem">'+t.sy+'</span><span class="tct"><b>'+esc(t.n)+'</b></span><span class="tl2"><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+' · '+t.pr.length+' parejas · '+R+(R>1?' rondas':' ronda')+'</i></span><span class="tcavs">'+t.pl.slice(0,5).map(p=>p.g?tAv(p,28):rkAv(p.id===tMe()?S.uid:p.id,28)).join('')+(n>5?'<em>+'+(n-5)+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">CAMPEÓN</strong>':tPos(my))+'</span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></button>'};
 const tAct=t=>Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));
 function torneos(){
   const rs=t=>t.m.length+(t.m.length>1?' rondas':' ronda'),
