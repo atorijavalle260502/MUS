@@ -191,7 +191,7 @@ function bootTo(fn){
 /* Pie de Mi perfil: versión de la app y estado de la sincronización */
 function pieVersion(host){
   host=host||document.getElementById('app');if(!host||document.getElementById('vpie'))return;
-  const d=document.createElement('div');d.id='vpie';d.style.cssText='margin:18px 16px 28px;text-align:center;font-size:12.5px;color:#a9b8a8;line-height:1.5';
+  const d=document.createElement('div');d.id='vpie';d.style.cssText='margin:6px 16px 2px;text-align:center;font-size:13px;color:#3d5a4a;line-height:1.5';
   const n=S.hist.length,p=S.hist.filter(h=>!h._cl).length;
   d.innerHTML='Versión '+VERSION+(AUTH==='user'?' · partidas: '+n+' ('+p+' sin subir)':'')+(AUTH==='user'?'<br><button type="button" id="vsy" style="display:none;margin-top:8px;padding:8px 16px;font-size:13px;border-radius:10px;border:1px solid #c9a24e;background:none;color:#e9dcb3">Sincronizar ahora</button>':'');
   host.appendChild(d);

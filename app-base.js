@@ -205,7 +205,8 @@ const rclStyle=i=>{const c=RCLC[Math.min(6,Math.max(0,i))];return ' style="--b1:
 const medalLbl=(m,l)=>l>=SPEC?'Especial':l?LV[l-1]:(m.soon?'Próximamente':'Sin conseguir');
 const dFmt=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
 let view='welcome',AUTH=null,PEND=null; // AUTH: null (sin sesión) | 'user' (con sesión)
-function go(v){view=v;draw();
+function go(v){const tb=document.getElementById('tabbar');if(tb&&getComputedStyle(tb).display!=='none')document.querySelectorAll('.ov.c:not(.vic):not(.uxt):not(.tpage)').forEach(e=>e.remove()); /* E-112: con la barra visible, los menús pequeños se cierran al cambiar de pantalla */
+  view=v;draw();
   if(v==='friends'&&AUTH==='user')sincAmistades().then(c=>{if(c&&view==='friends'&&!document.querySelector('.ov'))draw()}).catch(()=>{})}
 
 const LINK='https://claude.ai/artifact/FoGPeowTnPteSYA5siL7xE';
@@ -576,7 +577,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-111';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-112';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';

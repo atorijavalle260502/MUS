@@ -177,13 +177,13 @@ const rkCard=(r,u=S.uid)=>{const fin=r.finalizado,x=fin?rkFinL(r):rkFinC(r,u),yo
   return '<div class="card rkk lk'+(yo?' rkgold':'')+'" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+rkEstC(r)+'">'+rkEst(r)+'</i><span class="rkav">'+rkAct(r).slice(0,5).map(m=>rkAv(m.user_id,28)).join('')+(n>5?'<em>+'+(n-5)+'</em>':'')+'</span></span>'+(fin&&yo?'<span class="rkp"><b>'+rkF(x.g.pts)+' pts</b><small>GANADOR</small></span>':rkMio(r,u))+'<span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>'};
 /* E-106 · Buscador, listas recogidas y apertura en mi fila */
 const LST={},norm2=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const lstTop=t=>'<div class="lstop"><h2>'+t+'</h2><label>'+rkSv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',18,2.4)+'<input id="lsq" type="search" placeholder="Buscar" aria-label="Buscar"></label></div>';
+const lstTop=t=>'<div class="lstop"><h2>'+t+'</h2><label class="lsb">'+rkSv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',18,2.4)+'<input id="lsq" type="search" placeholder="Buscar" aria-label="Buscar"></label></div>';
 /* E-111 · Deslizable: la pastilla se desliza hasta la opción tocada; el último toque gana y no se duplica nada */
-const SEG_MS=230;
+const SEG_MS=340;
 const segHTML=(cls,items,on)=>'<div class="seg '+cls+'" role="tablist"><i class="segp"></i>'+items.map(([k,h])=>'<button type="button" role="tab" data-sg="'+k+'" aria-selected="'+(k===on)+'" class="'+(k===on?'on':'')+'">'+h+'</button>').join('')+'</div>';
 function segInit(root,on,fn,ms){
   if(!root)return;const p=root.querySelector('.segp'),B=[...root.querySelectorAll('[data-sg]')];let cur=on,tm=0;const D=ms==null?SEG_MS:ms;
-  const put=(k,a)=>{const b=B.find(x=>x.dataset.sg===k);if(!b)return;p.style.transition=a?'':'none';p.style.width=Math.max(0,b.offsetWidth-10)+'px';p.style.transform='translateX('+(b.offsetLeft+5)+'px)';B.forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-selected',String(o))});if(!a)void p.offsetWidth};
+  const put=(k,a)=>{const b=B.find(x=>x.dataset.sg===k);if(!b)return;p.style.transition=a?'':'none';p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';B.forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-selected',String(o))});if(!a)void p.offsetWidth};
   put(cur,false);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(root.isConnected)put(cur,false)});
   B.forEach(b=>b.onclick=()=>{const k=b.dataset.sg;if(k===cur)return;cur=k;put(k,true);clearTimeout(tm);tm=setTimeout(()=>{if(root.isConnected)fn(k)},D)})}
@@ -337,7 +337,7 @@ function ranking(){
   const sn=rkSeason(r),av=rkAviso(r);rkVisto(r);
   if(av&&sn.e==='fin')setTimeout(()=>{if(view!=='ranking'||RKSEL!==r.id)return;const g=rkGan(r,sn.t);dlg('Temporada '+sn.t.n+' terminada. '+(g?'Ganó '+(g.id===S.uid?'Tú':rkNom(g.id))+'.':'Sin ganador.'),{ok:'Vale'},()=>{})},60);
   const tag=m=>m.rol==='creador'?'Creador':m.rol==='organizador'?'Organizador':'',vac=t=>'<div class="card"><p style="margin:0;color:var(--mute)">'+t+'</p></div>';
-  const tabs=[['c',rkSv(RKG.tr,28,1.6),'Clasificación'],['h',rkSv(RKG.hi,28,1.6),'Historial'],['p',rkSv(RKG.pe,28,1.6),'Participantes'],['g',rkSv(RKG.pa,28,1.6),'Partidas']];
+  const tabs=[['c',rkSv(RKG.tr,28,1.6),'Tabla'],['h',rkSv(RKG.hi,28,1.6),'Historial'],['p',rkSv(RKG.pe,28,1.6),'Jugadores'],['g',rkSv(RKG.pa,28,1.6),'Partidas']];
   let body='';
   if(RKTAB!=='g'||!org)RKDEL=false;
   const CARD=(head,inner,foot)=>'<div class="card rkcard">'+(head||'')+'<div class="rkscl rkscr" data-k="'+r.id+RKTAB+'">'+inner+'</div>'+(foot||'')+'</div>';
@@ -390,17 +390,18 @@ function ranking(){
 /* ===== E-47 · Ajustes del ranking: mismo menú que «Crear ranking» (sin participantes: se editan desde la pestaña Participantes) ===== */
 const rkOv=h=>{const e=document.createElement('div');e.className='ov c rkcr2';e.innerHTML='<div class="mp"><div class="mpi">'+h+'</div></div>';document.body.appendChild(e);return e};
 const RKX_I=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6),RKPEN='<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>';
+const rkOvF=h=>{const e=rkOv(h);e.addEventListener('click',ev=>{if(ev.target===e)e.remove()});return e}; /* E-112: tocar fuera cierra */
 function rkAjustesDlg(r){
   const yo=rkAct(r).find(m=>m.user_id===S.uid);if(!yo)return;
   const org=yo.rol!=='jugador'&&!r.finalizado,CK=rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8);
   const hdr='<div class="cr2h"><span class="cr2gi">'+ICO_GEAR+'</span><h2>Ajustes</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+RKX_I+'</button></div>';
   const AB=r.finalizado?'':'<button type="button" class="cr2ab" id="rkl">Abandonar liga</button>';
   if(!org){
-    const d=rkOv(hdr+'<div class="cr2b"><p class="cr2n">'+(r.finalizado?'Esta liga está finalizada.':'Solo los organizadores pueden cambiar los ajustes de la liga.')+'</p>'+AB+'</div>');
+    const d=rkOvF(hdr+'<div class="cr2b"><p class="cr2n">'+(r.finalizado?'Esta liga está finalizada.':'Solo los organizadores pueden cambiar los ajustes de la liga.')+'</p>'+AB+'</div>');
     d.querySelector('#cx').onclick=()=>d.remove();if(!r.finalizado)d.querySelector('#rkl').onclick=()=>rkAbandonar(r);return}
   const tuvo=rkTs(r).length>0,D={nombre:r.nombre,meses:r.meses||null,pub:!!r.publico,emo:rkSym(r.id)};
   const tit=(ic,t)=>'<div class="cr2t">'+rkSv(ic,22,1.9)+'<b>'+t+'</b></div>';
-  const d=rkOv(hdr+'<div class="cr2b">'
+  const d=rkOvF(hdr+'<div class="cr2b">'
    +'<div class="cr2s">'+tit(RKPEN,'Nombre de la liga')+'<div class="cr2n1"><button type="button" class="cr2sy" id="rksy" aria-label="Cambiar símbolo de la liga"><span id="rksye"></span><i class="cr2pen">'+rkSv(RKPEN,11,2.6)+'</i></button><input id="rkn" maxlength="30" autocomplete="off" placeholder="Nombre de la liga"></div></div>'
    +'<div class="cr2s">'+tit('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".9" fill="currentColor"/><circle cx="12" cy="14" r=".9" fill="currentColor"/><circle cx="15.5" cy="14" r=".9" fill="currentColor"/>','Duración')+'<div class="cr2r" id="rkd"></div><div id="rkm"></div></div>'
    +'<p id="rke" class="cr2e"></p><button type="button" class="cr2ok" id="ok">Guardar cambios</button><button type="button" class="cr2fin" id="rkfin">Finalizar liga</button>'+AB+'</div>');
