@@ -1,8 +1,16 @@
 /* Mus ID: código alfanumérico de 6 caracteres (provisional, derivado del id local; el definitivo lo dará el servidor) */
 function musOf(f){if(!f)return'';if(!f.musId){let h=2166136261;const t=String(f.id||f.name||'');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let k=0;k<6;k++){o+=A[h%32];h=Math.imul(h^(h>>>15),2246822519)>>>0;h=(h>>>3)^(h<<7)>>>0;h>>>=0}f.musId=o}return f.musId}
+/* E-113 · Cartelito moderno al copiar el Mus ID y copia directa desde el perfil */
+const ICO_COPIA='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg>';
+function musToast(id){document.querySelectorAll('.mcto').forEach(x=>x.remove());const t=document.createElement('div');t.className='mcto';t.setAttribute('role','status');
+  t.innerHTML='<i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Copiado</span><b>'+id+'</b>';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+function musCopiar(f){const id='#'+musOf(f),ok=()=>musToast(id);
+  const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(ok,fb);else fb()}
 function musCopy(f,el){const id='#'+musOf(f);
-  const ok=()=>{const t=document.createElement('div');t.textContent='Copiado: '+id;t.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);transform:translateX(-50%);z-index:99;background:#14301f;color:#f6efdc;border:2px solid #c9a24e;border-radius:12px;padding:10px 18px;font:700 15px Literata,Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),1600)};
+  const ok=()=>musToast(id);
   const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
   const doCopy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(ok,fb);else fb()};
   document.querySelectorAll('.mcpop').forEach(x=>x.remove());
@@ -311,12 +319,12 @@ function profile(){
   app.innerHTML='<div class="top pf2t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Amigos')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
   +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,82)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
-  +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Mus ID">#'+musOf(f)+'</button>'+(V.amigo||mine?'':solBtn(f.id))+'</div></div></div>'
+  +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(V.amigo||mine?'':'<div class="pf2rq">'+solBtn(f.id)+'</div>')
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b>'+fmt(p.w)+'</b><small>'+(p.w===1?'Victoria':'Victorias')+'</small></div><div class="pf2x"><b>'+fmt(p.best)+'</b><small>Mejor racha</small></div></div>'
   +'<div class="card pf2c"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver todas</button>':'')+'</div>'
-  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,40)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+' · '+pl(bm.w,'victoria','victorias')+' · '+pl(bm.l,'derrota','derrotas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'
+  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,40)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div><small class="pf2bd">'+pl(bm.g,'partida','partidas')+' · '+pl(bm.w,'victoria','victorias')+' · '+pl(bm.l,'derrota','derrotas')+'</small>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'
   +'<div class="card pf2c"><div class="fr"><b>Medallas</b><button class="pf2v" id="mdall" type="button" style="position:relative">Ver todas'+(pend?'<span class="mbadge" style="top:-6px;right:-6px" aria-label="Medallas pendientes"></span>':'')+'</button></div>'
-  +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),62)+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div>'
+  +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),[0,104,94,80,68][cands.length])+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div>'
   +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'')
   +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
   app.classList.add('pf2');
@@ -333,7 +341,7 @@ function profile(){
     d.querySelector('#bk').onclick=()=>{d.remove();bloquearDlg(f.id,f.name,volver)};
     const rb=d.querySelector('#rf');if(rb)rb.onclick=()=>{d.remove();dlg('¿Eliminar a '+f.name+' de tus amigos? Las partidas que habéis jugado juntos se conservan.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(await borrarAmigo(f.id))volver()})}};
   $('#b').onclick=profAtras;
-$('#pmid').onclick=e=>musCopy(f,e.currentTarget);
+$('#pmid').onclick=()=>musCopiar(f);
   {const fit=()=>app.querySelectorAll('.nd .nm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.setProperty('font-size',fs+'px','important')}});fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='profile')fit()})}
   if(mine){const pn=$('#pn'),er=$('#pnerr');let tm=0;const msg=t=>{er.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{er.textContent=''},4500)};
     pn.oninput=()=>msg('');
