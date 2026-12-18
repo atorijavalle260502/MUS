@@ -189,8 +189,8 @@ function bootTo(fn){
 
 
 /* Pie de Mi perfil: versión de la app y estado de la sincronización */
-function pieVersion(){
-  const host=document.getElementById('app');if(!host||document.getElementById('vpie'))return;
+function pieVersion(host){
+  host=host||document.getElementById('app');if(!host||document.getElementById('vpie'))return;
   const d=document.createElement('div');d.id='vpie';d.style.cssText='margin:18px 16px 28px;text-align:center;font-size:12.5px;color:#a9b8a8;line-height:1.5';
   const n=S.hist.length,p=S.hist.filter(h=>!h._cl).length;
   d.innerHTML='Versión '+VERSION+(AUTH==='user'?' · partidas: '+n+' ('+p+' sin subir)':'')+(AUTH==='user'?'<br><button type="button" id="vsy" style="display:none;margin-top:8px;padding:8px 16px;font-size:13px;border-radius:10px;border:1px solid #c9a24e;background:none;color:#e9dcb3">Sincronizar ahora</button>':'');
@@ -200,4 +200,4 @@ function pieVersion(){
     await sincAmistades();await sincPartidas();await sincReclamos();b.disabled=false;
     const n2=S.hist.length,p2=S.hist.filter(h=>!h._cl).length;
     dlg('Versión '+VERSION+'. Partidas en este móvil: '+n2+'. Sin subir: '+p2+'.'+(DBG.sub?' Error al subir: '+DBG.sub+'.':'')+(DBG.baj?' Error al bajar: '+DBG.baj+'.':'')+(DBG.rcl?' Error en medallas: '+DBG.rcl+'.':'')+(!DBG.sub&&!DBG.baj&&!DBG.rcl?' Todo sincronizado.':''),{},()=>{save();draw()})}}
-{const p0=profile;profile=function(){p0();pieVersion()}}
+

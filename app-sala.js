@@ -411,21 +411,43 @@ const IC_CARTAS='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stro
 IC_TROFEO='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4.5h14v7a7 7 0 0 1-14 0z" fill="rgba(255,255,255,.14)"/><path d="M9 7.5H5v2a4.2 4.2 0 0 0 4.4 4.2M23 7.5h4v2a4.2 4.2 0 0 1-4.4 4.2"/><path d="M16 18.5v4.5M12.5 23h7v4.5h-7zM10 27.5h12"/></svg>',
 IC_PUERTA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="4" width="17" height="24" rx="1.5" fill="rgba(0,0,0,.35)"/><path d="M6 4l11 3.6v16.8L6 28z" fill="rgba(255,255,255,.2)"/><circle cx="14" cy="16" r="1.2" fill="currentColor" stroke="none"/><path d="M3 28.5h26"/></svg>';
 const IC_CUADRO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6v7H3M9 8.500h6M3 19h12V8.500M15 13.500h6"/></svg>';
+/* E-111 · «Jugar partida»: hoja inferior con tipo de partida y modo de tanteo (se recuerda el último modo) */
+const JS_MS=280;let JSLK=false;
+const jsModo=()=>{try{return localStorage.getItem('musModo')==='c'?'c':'l'}catch(e){return'l'}};
+function jugarSeguir(tipo,rid,cn){
+  const seguir=c=>{SETUP_CONN=c;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')};
+  if(tipo==='solo'){SETUP_RK=[];seguir(cn)}else if(rid){SETUP_RK=[rid];seguir(cn)}else rkElegir(()=>seguir(cn))}
 function jugarDlg(){
-  const d=document.createElement('div');d.className='ov c sl-modo jp';
-  d.innerHTML=`<div class="mp"><b>Jugar partida</b><div class="sl-m1"><button class="ghost sl-mb" id="j1" type="button"><span class="slic">${IC_CARTAS}</span><span class="slt">Partida rápida</span></button><button class="ghost sl-mb" id="j2" type="button"><span class="slic">${IC_TROFEO}</span><span class="slt">Partida de liga</span></button><button class="ghost sl-mb" id="j4" type="button"><span class="slic">${IC_CUADRO}</span><span class="slt">Partida de torneo</span></button><button class="ghost sl-mb${INV.length?' late':''}" id="j3" type="button"><span class="slic">${IC_PUERTA}</span><span class="slt">Unirme a sala</span>${INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':''}</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>`;
+  if(JSLK||document.querySelector('.jsheet'))return;
+  const OP=[['j1',IC_CARTAS,'Partida rápida','Solo el marcador. Cuenta para tu ELO'],['j2',IC_TROFEO,'Partida de liga','Suma puntos y ELO en tus ligas'],['j4',IC_CUADRO,'Partida de torneo','Juega tu cruce pendiente'],['j3',IC_PUERTA,'Unirme a una sala','Con un código o una invitación']];
+  let modo=jsModo();
+  const d=document.createElement('div');d.className='jsheet';
+  d.innerHTML='<div class="jsb"></div><div class="jsp" role="dialog" aria-modal="true" aria-label="Jugar partida"><i class="jsg"></i><b class="jst">Jugar partida</b><h3 class="jsh">¿Qué jugamos?</h3><div class="jso">'
+    +OP.map(([id,ic,t,sb])=>'<button type="button" class="jsx'+(id==='j3'&&INV.length?' late':'')+'" id="'+id+'"><span class="slic">'+ic+'</span><span class="jsq"><b>'+t+'</b><small>'+sb+'</small></span>'+(id==='j3'&&INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>').join('')
+    +'</div><div class="jsm" id="jsm"><h3 class="jsh">¿Cómo llevamos el tanteo?</h3>'+segHTML('segj',[['l','Un móvil'],['c','Varios móviles']],modo)+'</div></div>';
   document.body.appendChild(d);
-  d.querySelector('#m0').onclick=()=>d.remove();
-  d.querySelector('#j1').onclick=()=>{d.remove();modoDlg('solo')};
-  d.querySelector('#j2').onclick=()=>{d.remove();modoDlg('rank')};
-  d.querySelector('#j4').onclick=()=>{d.remove();tElige()};
-  d.querySelector('#j3').onclick=()=>{d.remove();conectarDlg()}}
+  const P=d.querySelector('.jsp'),M=d.querySelector('#jsm');
+  segInit(M.querySelector('.seg'),modo,k=>{modo=k;try{localStorage.setItem('musModo',k)}catch(e){}},0);
+  /* a prueba de toques: ignora todo mientras sube o baja la hoja (con tiempo de seguridad por si no llega el fin) */
+  JSLK=true;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));setTimeout(()=>{JSLK=false},JS_MS+40);
+  const cerrar=fn=>{if(JSLK)return;JSLK=true;P.style.transition='';P.style.transform='';d.classList.remove('on');setTimeout(()=>{d.remove();JSLK=false;if(fn)fn()},JS_MS)};
+  d.querySelector('.jsb').onclick=()=>cerrar();
+  /* deslizar hacia abajo para cerrar */
+  {let y0=null,dy=0;
+   P.addEventListener('touchstart',e=>{if(JSLK||e.touches.length!==1||e.target.closest('.seg'))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+   P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){P.style.transition='none';P.style.transform='translateY('+dy+'px)'}},{passive:true});
+   const fin=()=>{if(y0==null)return;const v=dy;y0=null;dy=0;P.style.transition='';if(v>80)cerrar();else P.style.transform=''};
+   P.addEventListener('touchend',fin);P.addEventListener('touchcancel',fin)}
+  d.querySelector('#j1').onclick=()=>cerrar(()=>jugarSeguir('solo',null,modo==='c'));
+  d.querySelector('#j2').onclick=()=>cerrar(()=>jugarSeguir('rank',null,modo==='c'));
+  d.querySelector('#j4').onclick=()=>cerrar(()=>tElige(modo==='c'));
+  d.querySelector('#j3').onclick=()=>{if(JSLK)return;M.classList.add('co');cerrar(()=>conectarDlg())}}
 function modoDlg(tipo,rid){
   const d=document.createElement('div');d.className='ov c sl-modo';
   d.innerHTML='<div class="mp"><b>¿Cómo quieres llevar el conteo?</b><div class="sl-m2"><button class="ghost sl-mb" id="m1" type="button"><span>Local</span>'+help('modoLocal')+'</button><button class="ghost sl-mb" id="m2" type="button"><span>Conectando dispositivos</span>'+help('modoConectado')+'</button></div><button class="ghost" id="m0" type="button">‹ Atrás</button></div>';
   document.body.appendChild(d);
   d.querySelector('#m0').onclick=()=>{d.remove();if(!rid)jugarDlg()};
-  const seguir=cn=>{SETUP_CONN=cn;SETUP_SALA=null;SETUP_AM=tipo==='solo'?1:0;go('setup')},ir=cn=>{d.remove();if(tipo==='solo'){SETUP_RK=[];seguir(cn)}else if(rid){SETUP_RK=[rid];seguir(cn)}else rkElegir(()=>seguir(cn))};
+  const ir=cn=>{d.remove();jugarSeguir(tipo,rid,cn)};
   d.querySelector('#m1').onclick=()=>ir(false);
   d.querySelector('#m2').onclick=()=>ir(true)}
 function conectarDlg(){

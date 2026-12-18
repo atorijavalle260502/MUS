@@ -500,7 +500,9 @@ async function prepararPerfil(user){
   if(error||!p)return S.uid===user.id?true:(cloudErr(),false); // sin conexión: si ya conocíamos la cuenta, se entra con los datos del dispositivo
   let nombre=p.nombre;if(!nombre)nombre=await nombreDlg();
   const me=S.friends.find(f=>f.id===S.me);adoptarId(me&&me.id,user.id);S.me=user.id;
-  const mi=S.friends.find(f=>f.id===user.id);mi.name=nombre;mi.musId=p.mus_id;S.uid=user.id;save();return true}
+  const mi=S.friends.find(f=>f.id===user.id);mi.name=nombre;mi.musId=p.mus_id;S.uid=user.id;
+   if(!p.nombre&&!(mi.av&&ACES.includes(mi.av.a))){mi.av={a:ACES[Math.floor(Math.random()*ACES.length)]};subirResumen()} /* E-111: perfil nuevo = uno de los cuatro ases al azar */
+   save();return true}
 let entrando=false;
 async function entrarUsuario(){if(entrando)return;entrando=true;
   try{const{data}=await sb.auth.getSession(),u=data&&data.session&&data.session.user;
@@ -574,7 +576,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-110';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-111';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
