@@ -267,7 +267,7 @@ function tJugar(t,mid,cn){
 function tElige(cn){
   const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x.i])});
   if(!L.length)return tAviso('No tienes ningún partido de torneo pendiente con rival.');
-  const d=overlay(`<h2 style="text-align:center">¿Qué torneo?</h2><div class="rkzs">${L.map(([t],i)=>`<button type="button" class="rkzc" data-i="${i}"><span class="rkze">${esc(t.sy)}</span><span class="rkzn">${esc(t.n)}</span></button>`).join('')}</div><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button></div>`);
+  const d=overlay(`<h2 style="text-align:center">¿Qué torneo?</h2><div class="rkzs">${L.map(([t],i)=>`<button type="button" class="rkzc" data-i="${i}"><span class="rkze">${esc(t.sy)}</span><span class="rkzn">${esc(t.n)}</span></button>`).join('')}</div><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button></div>`,'nov');
   d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()};
   d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{d.remove();tJugar(...L[b.dataset.i],cn)});
 }

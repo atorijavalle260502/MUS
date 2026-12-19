@@ -35,11 +35,12 @@ const ICO_RQ='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor
 const reqBtnHTML=()=>{const n=reqList().length;return n?'<button class="rqbtn" id="rq" type="button">'+ICO_RQ+'<span>Solicitud de amistad</span><b class="rqc">'+n+'</b></button>':''};
 /* Jugador que no es amigo: solo nombre, Mus ID y amarracos + botón de solicitud */
 function userCard(u){
-  const got=(S.reqIn||[]).includes(u.id),sent=(S.reqOut||[]).includes(u.id);
-  const btn=got?'<button class="sgb" type="button" data-acc="'+u.id+'">Aceptar solicitud</button>'
-    :sent?'<button class="sgb sent" type="button" disabled>Solicitud enviada</button>'
-    :'<button class="sgb" type="button" data-rq="'+u.id+'">Enviar solicitud de amistad</button>';
-  return '<div class="card"><div class="sg"><div class="sgt" data-p="'+u.id+'"><span class="frnb"><b class="frn">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span></div>'+btn+'</div></div>'}
+  const got=(S.reqIn||[]).includes(u.id),sent=(S.reqOut||[]).includes(u.id),V=vistaPerfil(u.id)||{f:u,p:blank()};
+  const btn=got?'<button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button>'
+    :sent?'<button class="sgb sent" type="button" disabled>'+ICO_SOL_OK+'Solicitud enviada</button>'
+    :'<button class="sgb" type="button" data-rq="'+u.id+'">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>';
+  const elo=RK.elo&&RK.elo[u.id]!=null?rkElo(u.id):'—';
+  return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div><div class="usb">'+btn+'</div></div>'}
 /* Menú con las solicitudes recibidas */
 function reqMenu(){
   const d=overlay('');
@@ -100,7 +101,7 @@ function friends(){
   l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
     const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
-    const cd=ev.target.closest('.amc');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
+    const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
   const go2=async()=>{const q=$('#sbq').value;await buscarMusId(q);rd(q)};
   $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
   $('#sbg').onclick=go2;
@@ -122,7 +123,7 @@ function vsStats(fid){
     +'<button id="dk" class="cr">Cerrar</button>');
   d.querySelector('#dk').onclick=()=>d.remove();
 }
-function overlay(html){const d=document.createElement('div');d.className='ov c';d.innerHTML='<div class="mp" style="max-height:min(calc(82*var(--vh)),calc(calc(100*var(--vh)) - 90px));overflow:hidden"><div class="mpi">'+html+'</div></div>';document.body.appendChild(d);return d}
+function overlay(html,cls){const d=document.createElement('div');d.className='ov c'+(cls?' '+cls:'');d.innerHTML='<div class="mp" style="max-height:min(calc(82*var(--vh)),calc(calc(100*var(--vh)) - 90px));overflow:hidden"><div class="mpi">'+html+'</div></div>';document.body.appendChild(d);return d}
 function flyMedal(d,hd,html,pend){
   const nw=hd.querySelector('.mnew');if(!nw)return;
   const r=hd.getBoundingClientRect(),f=document.createElement('div');
@@ -317,12 +318,12 @@ function profile(){
   const cands=[...(dm?[dm]:[]),...real.filter(m=>m!==dm&&effLvl(f,p,m.id)>0).sort((x,y)=>effLvl(f,p,y.id)-effLvl(f,p,x.id))].slice(0,4);
   const pend=mine&&pendCount(f.id)>0;
   app.innerHTML='<div class="top pf2t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Amigos')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
-  +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,82)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
+  +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(V.amigo||mine?'':'<div class="pf2rq">'+solBtn(f.id)+'</div>')
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b>'+fmt(p.w)+'</b><small>'+(p.w===1?'Victoria':'Victorias')+'</small></div><div class="pf2x"><b>'+fmt(p.best)+'</b><small>Mejor racha</small></div></div>'
   +'<div class="card pf2c"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver todas</button>':'')+'</div>'
-  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,40)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div><small class="pf2bd">'+pl(bm.g,'partida','partidas')+' · '+pl(bm.w,'victoria','victorias')+' · '+pl(bm.l,'derrota','derrotas')+'</small>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'
+  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'
   +'<div class="card pf2c"><div class="fr"><b>Medallas</b><button class="pf2v" id="mdall" type="button" style="position:relative">Ver todas'+(pend?'<span class="mbadge" style="top:-6px;right:-6px" aria-label="Medallas pendientes"></span>':'')+'</button></div>'
   +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),[0,104,94,80,68][cands.length])+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div>'
   +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'')

@@ -437,7 +437,7 @@ function jugarDlg(){
   const cerrar=fn=>{
     if(JS_ST==='opening'){JS_Q=()=>cerrar(fn);return}
     if(JS_ST!=='open')return;
-    JS_ST='closing';JS_RE=false;P.style.transition='';P.style.transform='';d.classList.remove('on');
+    JS_ST='closing';JS_RE=false;document.documentElement.classList.remove('jsop');P.style.transition='';P.style.transform='';d.classList.remove('on');
     setTimeout(()=>{d.remove();document.documentElement.classList.remove('jsop');JS_ST='closed';if(fn){JS_RE=false;fn()}else if(JS_RE){JS_RE=false;jugarDlg()}},JS_MS)};
   d.querySelector('.jsb').onclick=()=>cerrar();
   /* deslizar hacia abajo para cerrar */

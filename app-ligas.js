@@ -156,7 +156,7 @@ async function rkElegir(cb){
   const sel=new Set();
   const TK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.5"/></svg>';
   const cards=libres.map(r=>{const x=dis(r);return `<button type="button" class="rkzc${x?' off':''}${sel.has(r.id)?' on':''}"${x?' disabled':` data-i="${r.id}"`}><span class="rkze">${esc(rkSym(r.id))}</span><span class="rkzn">${esc(r.nombre)}</span>${x?`<small>${x}</small>`:''}<i class="rkzk" aria-hidden="true">${TK}</i></button>`}).join('');
-  const d=overlay(`<h2 style="text-align:center">¿Para qué liga cuenta?</h2><div id="rl" class="rkzs">${cards}</div><p id="re" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>`);
+  const d=overlay(`<h2 style="text-align:center">¿Para qué liga cuenta?</h2><div id="rl" class="rkzs">${cards}</div><p id="re" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>`,'nov');
   const e=d.querySelector('#re');let tm=0;
   const aviso=t=>{e.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{e.textContent=''},3800)};
   d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;

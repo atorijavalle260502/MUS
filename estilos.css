@@ -3567,3 +3567,25 @@ html body #app#app.pf2 #pmid::after{content:none!important;display:none!importan
 html body #app#app.pf2 .pf2id:not(#zz){font-size:18px;padding:7px 14px;max-width:100%}
 html body .ov.c .mp .rkzs button.rkzc:not(.on):not(#zz){background:#fffaf0!important;border:2.5px solid rgba(31,58,44,.28)!important;color:#1f3a2c!important;box-shadow:0 2px 0 rgba(31,58,44,.2)!important}
 html body .ov.c .mp .rkzs button.rkzc:not(.on) .rkze{filter:none}
+
+/* ===== E-114 ===== */
+html body .ov.c.nov:not(#zz){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html::after{transition:background-color .3s ease}
+html.jsop::after{background:#f6efdc!important}
+html body #app#app.friends:not(#zz){overflow-y:auto!important}
+html body #app#app.friends #list:not(#zz){overflow:visible!important}
+html body #app#app .amc.usr .usb{margin-top:10px}
+html body #app#app .amc.usr .usb button.sgb:not(#zz){width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;background:#1f3a2c!important;color:#f6efdc!important;border:2px solid #1f3a2c!important;border-radius:24px!important;font:800 16px "DM Sans",sans-serif;box-shadow:none!important}
+html body #app#app .amc.usr .usb button.sgb.sent:not(#zz),html body #app#app .amc.usr .usb button.sgb.acc:not(#zz){background:transparent!important;color:#1f3a2c!important}
+html body #app#app.pf2 .pf2rq button.sgb.acc:not(#zz){background:transparent!important;color:#F6F0DA!important;border:2px solid #F6F0DA!important;box-shadow:none!important}
+html body #app#app.pf2 .pf2rq button.sgb svg,html body #app#app .amc.usr .usb button.sgb svg{flex:0 0 auto}
+html body #app#app.pf2 .pcard.pf2c:not(#zz){padding-top:14px;padding-bottom:14px;overflow:hidden}
+html body #app#app.pf2 .pf2c .fr b{font-size:23px}
+html body #app#app.pf2 .pf2v:not(#zz){font-size:15px;padding:8px 18px}
+html body #app#app.pf2 .pf2bp{gap:14px;padding:4px 0}
+html body #app#app.pf2 .pf2bav{flex:0 0 auto;display:grid;place-items:center}
+html body #app#app.pf2 .pf2bn{gap:3px}
+html body #app#app.pf2 .pf2bn b{font-size:24px;line-height:1.1}
+html body #app#app.pf2 .pf2bn small{font:700 14px "DM Sans",sans-serif;color:#1f3a2c}
+html body #app#app.pf2 .pf2pc{font-size:32px}
+html body #app#app.pf2 .pf2m small:not(#zz){color:#1f3a2c!important;font-size:14px}

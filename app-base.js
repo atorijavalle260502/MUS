@@ -205,7 +205,8 @@ const rclStyle=i=>{const c=RCLC[Math.min(6,Math.max(0,i))];return ' style="--b1:
 const medalLbl=(m,l)=>l>=SPEC?'Especial':l?LV[l-1]:(m.soon?'Próximamente':'Sin conseguir');
 const dFmt=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
 let view='welcome',AUTH=null,PEND=null; // AUTH: null (sin sesión) | 'user' (con sesión)
-function go(v){const tb=document.getElementById('tabbar');if(tb&&getComputedStyle(tb).display!=='none')document.querySelectorAll('.ov.c:not(.vic):not(.uxt):not(.tpage)').forEach(e=>e.remove()); /* E-112: con la barra visible, los menús pequeños se cierran al cambiar de pantalla */
+function go(v){if(typeof LST!=='undefined')Object.values(LST).forEach(t=>{t.q=''}); /* E-114: los buscadores de ligas y torneos se vacían al cambiar de pantalla */
+  const tb=document.getElementById('tabbar');if(tb&&getComputedStyle(tb).display!=='none')document.querySelectorAll('.ov.c:not(.vic):not(.uxt):not(.tpage)').forEach(e=>e.remove()); /* E-112: con la barra visible, los menús pequeños se cierran al cambiar de pantalla */
   view=v;draw();
   if(v==='friends'&&AUTH==='user')sincAmistades().then(c=>{if(c&&view==='friends'&&!document.querySelector('.ov'))draw()}).catch(()=>{})}
 
@@ -577,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-113';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-114';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -636,8 +637,9 @@ async function abrirPerfil(id,desde){
   const fr=S.friends.find(x=>x.id===id&&!x.deleted);
   if(id!==meId()&&!fr&&!PUB[id]){if(desde)profPila.pop();dlg('Este perfil ya no existe.',{},()=>{});return}
   S.profile=id;if(desde)profBack='perfil';go('profile');app.scrollTop=0;requestAnimationFrame(()=>{app.scrollTop=0;window.scrollTo(0,0)})}
+const ICO_SOL_MAS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c0-3.5 2.8-5.8 6.2-5.8s6.2 2.3 6.2 5.8"/><path d="M19 8v6M16 11h6"/></svg>',ICO_SOL_OK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c0-3.5 2.8-5.8 6.2-5.8s6.2 2.3 6.2 5.8"/><path d="M16 11.5l2.3 2.3L22 9.5"/></svg>';
 const solBtn=id=>{const got=(S.reqIn||[]).includes(id),sent=(S.reqOut||[]).includes(id);
-  return got?'<button class="sgb" type="button" id="fsol" data-k="acc">Aceptar solicitud</button>':sent?'<button class="sgb sent" type="button" disabled>Solicitud enviada</button>':'<button class="sgb" type="button" id="fsol" data-k="env">Enviar solicitud de amistad</button>'};
+  return got?'<button class="sgb acc" type="button" id="fsol" data-k="acc">'+ICO_SOL_OK+'Aceptar solicitud</button>':sent?'<button class="sgb sent" type="button" disabled>'+ICO_SOL_OK+'Solicitud enviada</button>':'<button class="sgb" type="button" id="fsol" data-k="env">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>'};
 /* Búsqueda: por Mus ID exacto y/o por nombre (contiene el texto, sin distinguir mayúsculas, máx. 20) */
 async function buscarMusId(q){
   if(AUTH!=='user')return;q=String(q||'').trim();if(!q)return;
