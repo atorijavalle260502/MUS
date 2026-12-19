@@ -3609,3 +3609,8 @@ html body #app#app.pf2 .pcard.pf2c:not(#zz){flex:0 0 auto;min-height:auto;overfl
 html body #app#app.pf2 .top.pf2t:not(#zz){min-height:44px;margin:0}
 html body #app#app.pf2 .pf2x:not(#zz){min-height:70px;padding:8px 4px}
 html body #app#app.pf2 .pf2rq button.sgb:not(#zz){min-height:48px}
+
+/* ===== E-117 ===== */
+html body #app#app.pf2:not(#zz):not(#zy){padding-bottom:67px!important}
+html body #app#app.pf2 .pf2l:not(#zz):not(#zy){flex:0 0 auto;margin:auto 0!important;padding:6px 0}
+html body #app#app.pf2 .pf2rq button.sgb svg{width:22px;height:22px}
