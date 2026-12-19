@@ -34,10 +34,12 @@ const matchJ=(f,q)=>{q=nrmQ(q);if(!q)return true;if(nrmQ(f.name).includes(q))ret
 const ICO_RQ='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.9 2.8-6.3 6.5-6.3s6.5 2.4 6.5 6.3z"/><path d="M18.5 7v6M15.5 10h6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"/></svg>';
 const reqBtnHTML=()=>{const n=reqList().length;return n?'<button class="rqbtn" id="rq" type="button">'+ICO_RQ+'<span>Solicitud de amistad</span><b class="rqc">'+n+'</b></button>':''};
 /* Jugador que no es amigo: solo nombre, Mus ID y amarracos + botón de solicitud */
+/* E-115 · Cancelar una solicitud enviada, solo si se confirma */
+function cancelSolDlg(id,done){dlg('¿Deseas cancelar la solicitud?',{cancel:1,no:'No',ok:'Sí, cancelar',cr:1},async()=>{if(await borrarAmigo(id))done()})}
 function userCard(u){
   const got=(S.reqIn||[]).includes(u.id),sent=(S.reqOut||[]).includes(u.id),V=vistaPerfil(u.id)||{f:u,p:blank()};
   const btn=got?'<button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button>'
-    :sent?'<button class="sgb sent" type="button" disabled>'+ICO_SOL_OK+'Solicitud enviada</button>'
+    :sent?'<button class="sgb sent" type="button" data-cx="'+u.id+'">'+ICO_SOL_OK+'Solicitud enviada</button>'
     :'<button class="sgb" type="button" data-rq="'+u.id+'">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>';
   const elo=RK.elo&&RK.elo[u.id]!=null?rkElo(u.id):'—';
   return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div><div class="usb">'+btn+'</div></div>'}
@@ -98,7 +100,7 @@ function friends(){
   const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
   const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>';if(window.fitFx)fitFx(l)};
   rd('');
-  l.onclick=ev=>{const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
+  l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd($('#sbq').value));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
     const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
     const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
@@ -322,10 +324,10 @@ function profile(){
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(V.amigo||mine?'':'<div class="pf2rq">'+solBtn(f.id)+'</div>')
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b>'+fmt(p.w)+'</b><small>'+(p.w===1?'Victoria':'Victorias')+'</small></div><div class="pf2x"><b>'+fmt(p.best)+'</b><small>Mejor racha</small></div></div>'
-  +'<div class="card pf2c"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver todas</button>':'')+'</div>'
-  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div>'
-  +'<div class="card pf2c"><div class="fr"><b>Medallas</b><button class="pf2v" id="mdall" type="button" style="position:relative">Ver todas'+(pend?'<span class="mbadge" style="top:-6px;right:-6px" aria-label="Medallas pendientes"></span>':'')+'</button></div>'
-  +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),[0,104,94,80,68][cands.length])+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div>'
+  +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver todas</button>':'')+'</div><div class="pf2by">'
+  +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
+  +'<div class="card pf2c pf2med"><div class="fr"><b>Medallas</b><button class="pf2v" id="mdall" type="button" style="position:relative">Ver todas'+(pend?'<span class="mbadge" style="top:-6px;right:-6px" aria-label="Medallas pendientes"></span>':'')+'</button></div><div class="pf2by">'
+  +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),[0,104,94,80,68][cands.length])+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div></div>'
   +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'')
   +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
   app.classList.add('pf2');
@@ -357,7 +359,7 @@ $('#pmid').onclick=()=>musCopiar(f);
   const goP=(b,d)=>{b.onclick=()=>{if(d)d.remove();abrirPerfil(b.dataset.pid,true)};b.onkeydown=e=>{if(e.key==='Enter')b.onclick()}};
   app.querySelectorAll('.mt [data-pid],.pf2bp [data-pid]').forEach(b=>goP(b));
   const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
-  const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
+  const cxb=$('[data-cx]');if(cxb)cxb.onclick=()=>cancelSolDlg(f.id,()=>profile());const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
 }
 
 function setup(){

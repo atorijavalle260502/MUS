@@ -259,7 +259,7 @@ function tryImport(t,auto){
 }
 function dlg(text,o,cb){
   const d=document.createElement('div');d.className='ov c';
-  d.innerHTML='<div class="mp"><b></b>'+(o.input!==undefined?(o.area?'<textarea id="dl" rows="7"></textarea>':'<input id="dl">'):'')+'<div class="row">'+(o.cancel?'<button class="ghost'+(o.cr?' cr2':'')+'" id="dc">Cancelar</button>':'')+'<button id="dk"'+(o.cr?' class="cr"':'')+'>'+(o.ok||'Aceptar')+'</button></div></div>';
+  d.innerHTML='<div class="mp"><b></b>'+(o.input!==undefined?(o.area?'<textarea id="dl" rows="7"></textarea>':'<input id="dl">'):'')+'<div class="row">'+(o.cancel?'<button class="ghost'+(o.cr?' cr2':'')+'" id="dc">'+(o.no||'Cancelar')+'</button>':'')+'<button id="dk"'+(o.cr?' class="cr"':'')+'>'+(o.ok||'Aceptar')+'</button></div></div>';
   d.querySelector('b').textContent=text;
   const inp=d.querySelector('#dl');if(inp)inp.value=o.input;
   document.body.appendChild(d);
@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-114';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-115';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -639,7 +639,7 @@ async function abrirPerfil(id,desde){
   S.profile=id;if(desde)profBack='perfil';go('profile');app.scrollTop=0;requestAnimationFrame(()=>{app.scrollTop=0;window.scrollTo(0,0)})}
 const ICO_SOL_MAS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c0-3.5 2.8-5.8 6.2-5.8s6.2 2.3 6.2 5.8"/><path d="M19 8v6M16 11h6"/></svg>',ICO_SOL_OK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c0-3.5 2.8-5.8 6.2-5.8s6.2 2.3 6.2 5.8"/><path d="M16 11.5l2.3 2.3L22 9.5"/></svg>';
 const solBtn=id=>{const got=(S.reqIn||[]).includes(id),sent=(S.reqOut||[]).includes(id);
-  return got?'<button class="sgb acc" type="button" id="fsol" data-k="acc">'+ICO_SOL_OK+'Aceptar solicitud</button>':sent?'<button class="sgb sent" type="button" disabled>'+ICO_SOL_OK+'Solicitud enviada</button>':'<button class="sgb" type="button" id="fsol" data-k="env">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>'};
+  return got?'<button class="sgb acc" type="button" id="fsol" data-k="acc">'+ICO_SOL_OK+'Aceptar solicitud</button>':sent?'<button class="sgb sent" type="button" data-cx="'+id+'">'+ICO_SOL_OK+'Solicitud enviada</button>':'<button class="sgb" type="button" id="fsol" data-k="env">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>'};
 /* Búsqueda: por Mus ID exacto y/o por nombre (contiene el texto, sin distinguir mayúsculas, máx. 20) */
 async function buscarMusId(q){
   if(AUTH!=='user')return;q=String(q||'').trim();if(!q)return;

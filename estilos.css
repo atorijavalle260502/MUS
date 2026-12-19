@@ -3589,3 +3589,16 @@ html body #app#app.pf2 .pf2bn b{font-size:24px;line-height:1.1}
 html body #app#app.pf2 .pf2bn small{font:700 14px "DM Sans",sans-serif;color:#1f3a2c}
 html body #app#app.pf2 .pf2pc{font-size:32px}
 html body #app#app.pf2 .pf2m small:not(#zz){color:#1f3a2c!important;font-size:14px}
+
+/* ===== E-115 ===== */
+html body #app#app.pf2 .pav .avb>.av:not(#zz){margin:0!important}
+html body #app#app.pf2 .pf2bav .av:not(#zz),html body #app#app.pf2 .pf2bav>*:not(#zz){margin:0!important}
+html body #app#app.pf2 .pf2par:not(#zz){flex:0 0 168px;height:168px;min-height:168px}
+html body #app#app.pf2 .pf2med:not(#zz){flex:0 0 182px;height:182px;min-height:182px}
+html body #app#app.pf2 .pf2by{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+html body #app#app.pf2 .pf2by>.pf2bp{width:100%}
+html body #app#app.pf2 .pf2by>.pf2mu{text-align:center}
+html body #app#app.friends #list::after{content:'';display:block;flex:0 0 100px;height:100px}
+html body #app#app.pf2 .pf2rq button.sgb:not(#zz),html body #app#app .amc.usr .usb button.sgb:not(#zz){background:#183327!important;color:#f6efdc!important;border:1.5px solid rgba(255,255,255,.92)!important;box-shadow:none!important}
+html body #app#app.pf2 .pf2rq button.sgb.sent:not(#zz),html body #app#app .amc.usr .usb button.sgb.sent:not(#zz){background:#cfe9d6!important;color:#17402b!important;border:0!important}
+html body #app#app.pf2 .pf2c .pf2bn small:not(#zz):not(#zy):not(#zx),html body #app#app.pf2 .pf2c .pf2m small:not(#zz):not(#zy):not(#zx){color:#1f3a2c!important}
