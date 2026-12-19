@@ -3593,12 +3593,19 @@ html body #app#app.pf2 .pf2m small:not(#zz){color:#1f3a2c!important;font-size:14
 /* ===== E-115 ===== */
 html body #app#app.pf2 .pav .avb>.av:not(#zz){margin:0!important}
 html body #app#app.pf2 .pf2bav .av:not(#zz),html body #app#app.pf2 .pf2bav>*:not(#zz){margin:0!important}
-html body #app#app.pf2 .pf2par:not(#zz){flex:0 0 168px;height:168px;min-height:168px}
-html body #app#app.pf2 .pf2med:not(#zz){flex:0 0 182px;height:182px;min-height:182px}
+html body #app#app.pf2 .pf2par:not(#zz){flex:0 0 140px;height:140px;min-height:140px}
+html body #app#app.pf2 .pf2med:not(#zz){flex:0 0 170px;height:170px;min-height:170px}
 html body #app#app.pf2 .pf2by{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
 html body #app#app.pf2 .pf2by>.pf2bp{width:100%}
 html body #app#app.pf2 .pf2by>.pf2mu{text-align:center}
-html body #app#app.friends #list::after{content:'';display:block;flex:0 0 100px;height:100px}
+html body #app#app.friends:not(#zz){padding-bottom:83px!important}
 html body #app#app.pf2 .pf2rq button.sgb:not(#zz),html body #app#app .amc.usr .usb button.sgb:not(#zz){background:#183327!important;color:#f6efdc!important;border:1.5px solid rgba(255,255,255,.92)!important;box-shadow:none!important}
 html body #app#app.pf2 .pf2rq button.sgb.sent:not(#zz),html body #app#app .amc.usr .usb button.sgb.sent:not(#zz){background:#cfe9d6!important;color:#17402b!important;border:0!important}
 html body #app#app.pf2 .pf2c .pf2bn small:not(#zz):not(#zy):not(#zx),html body #app#app.pf2 .pf2c .pf2m small:not(#zz):not(#zy):not(#zx){color:#1f3a2c!important}
+
+/* ===== E-116 ===== */
+html body #app#app.pf2:not(#zz){gap:8px}
+html body #app#app.pf2 .pcard.pf2c:not(#zz){flex:0 0 auto;min-height:auto;overflow:visible}
+html body #app#app.pf2 .top.pf2t:not(#zz){min-height:44px;margin:0}
+html body #app#app.pf2 .pf2x:not(#zz){min-height:70px;padding:8px 4px}
+html body #app#app.pf2 .pf2rq button.sgb:not(#zz){min-height:48px}
