@@ -1385,22 +1385,22 @@ table.mt .mnl:active{filter:brightness(1.25)}
 .pnerr:empty{display:none}
 /* ===== e73 (línea original 1478) ===== */
 /* E-74 · Torneos: usa las clases de Ligas; aquí solo lo propio */
-html body #app#app.torneos .tbtn,html body #app#app .tbtn,html body .ov.rkcr2 .tbtn{display:block;width:100%;flex:none;padding:13px;border:0;border-radius:999px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#183327!important;font:800 17px "DM Sans",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
+html body #app#app.torneos .tbtn,html body #app#app .tbtn,html body .ov.rkcr2 .tbtn{display:block;width:100%;flex:none;padding:13px;border:0;border-radius:999px;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#123C26!important;font:800 17px "DM Sans",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
 html body .ov.rkcr2 .tdel{background:#a4473c!important;color:#fff!important}
 #app.torneos .th3{color:#fff;margin:14px 0 4px;font-size:17px}
-html body #app#app.torneos .card{background:#f6efdc!important;color:#183327!important;border:0!important;border-radius:22px;padding:14px;text-align:left;width:100%;box-sizing:border-box;flex:none}
+html body #app#app.torneos .card{background:#f6efdc!important;color:#123C26!important;border:0!important;border-radius:22px;padding:14px;text-align:left;width:100%;box-sizing:border-box;flex:none}
 #app .tcard b{display:block;font-size:18px;margin-bottom:8px}
 .trow{display:flex;align-items:center;gap:8px}.tw{flex-wrap:wrap}
 .tduo{display:inline-flex;flex:none}html body #app#app.torneo .rkf>.tduo{flex:0 0 auto!important;width:auto!important;min-width:0}.tduo>*+*:not(#zz){margin-left:-12px}
-.tg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--h),55%,72%);color:#183327;font-weight:800;border:2px solid #fff;box-sizing:border-box}
+.tg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--h),55%,72%);color:#123C26;font-weight:800;border:2px solid #fff;box-sizing:border-box}
 #app .trow em{font-style:normal;font-weight:800}
 .tmute{margin:0;color:#7c7766;font-size:13px;font-weight:700}
 .tsym{font-size:34px}
-#app .tnav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;padding:0 0 10px;color:#183327}
+#app .tnav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;padding:0 0 10px;color:#123C26}
 #app .tnav b{display:block;font-size:19px}#app .tnav small{display:block;color:#7c7766;font-weight:700;font-size:13px}
-html body #app#app .tnav button:not(#zz){width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid #e0d4b0!important;background:#f1e7ca!important;color:#183327!important;font-size:24px;padding:0}
+html body #app#app .tnav button:not(#zz){width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid #e0d4b0!important;background:#f1e7ca!important;color:#123C26!important;font-size:24px;padding:0}
 #app .tnav button:disabled{opacity:.35}
-#app .tm{border:1.5px solid #e5d9b6;border-radius:16px;background:#fbf7ea;overflow:hidden;margin-bottom:10px;color:#183327}
+#app .tm{border:1.5px solid #e5d9b6;border-radius:16px;background:#fbf7ea;overflow:hidden;margin-bottom:10px;color:#123C26}
 #app .tl{display:flex;align-items:center;gap:10px;padding:9px 12px;font-weight:800}
 #app .tl+.tl{border-top:1px solid #e5d9b6}
 #app .tl>span:not(.tduo),.tpar>span:not(.tduo){flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1436,7 +1436,7 @@ html body #app#app .tpchip button:not(#zz){border:0!important;background:none!im
 #app .tpj{border:1.5px solid #e5d9b6;border-radius:18px;background:#fbf7ea;padding:10px 10px;margin-bottom:10px}
 #app .tjr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;height:27px}
 #app .tja{display:flex;position:relative}#app .tjr+.tjr .tja{padding-left:11px;z-index:1}
-#app .tjr .rknm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#183327;font-weight:800}#app .tjr i{font-style:normal;color:#a67814}
+#app .tjr .rknm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#123C26;font-weight:800}#app .tjr i{font-style:normal;color:#a67814}
 #app .tjr>small{color:#7c7766;font-weight:700}
 html body #app#app.torneo .tjr .rkel:not(#zz){padding:1px 8px;box-shadow:none}
 /* E-75 */
@@ -1445,15 +1445,15 @@ html body #app#app .ov.c.rkcr2.tpage{position:static;inset:auto;display:flex;fle
 html body #app .tpage .cr2s{background:#f6efdc;border-radius:22px;padding:14px;width:100%;box-sizing:border-box;min-width:0;flex:none}
 #app .tpage .tmute{margin:8px 0 6px}
 #app .tcols{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(128px,44%);gap:7px;overflow-x:auto;padding:2px 0 6px;align-items:start}
-html body #app#app .tpage button.tpj:not(#zz){display:flex;align-items:center;gap:7px;min-width:0;padding:5px 8px;border-radius:12px;border:1.5px solid #2f7a4e!important;background:#d9eedc!important;color:#183327!important;box-shadow:none!important;font:800 14px "DM Sans",sans-serif}
-html body #app#app .tpage button.tpj.on:not(#zz){background:#183327!important;color:#fff!important}
+html body #app#app .tpage button.tpj:not(#zz){display:flex;align-items:center;gap:7px;min-width:0;padding:5px 8px;border-radius:12px;border:1.5px solid #2f7a4e!important;background:#d9eedc!important;color:#123C26!important;box-shadow:none!important;font:800 14px "DM Sans",sans-serif}
+html body #app#app .tpage button.tpj.on:not(#zz){background:#123C26!important;color:#fff!important}
 #app .tpj b,#app .tpb b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #app .tpares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#app .tpb{display:flex;align-items:center;gap:7px;min-width:0;border:1.5px solid #e5d9b6;border-radius:14px;background:#fbf7ea;padding:7px 6px;color:#183327;font-size:13px}
+#app .tpb{display:flex;align-items:center;gap:7px;min-width:0;border:1.5px solid #e5d9b6;border-radius:14px;background:#fbf7ea;padding:7px 6px;color:#123C26;font-size:13px}
 #app .tpb>span:not(.tduo){flex:1;min-width:0;display:flex;flex-direction:column}
 html body #app#app .tpb button:not(#zz){border:0!important;background:none!important;color:#a4473c!important;padding:2px;box-shadow:none!important}
 html body #app#app .tm button.tres:not(#zz){width:auto;margin:2px auto 8px;padding:5px 16px;border-radius:999px;border:0!important;font-size:13px}
-#app .tpe{display:flex;align-items:center;gap:12px;border:1.5px solid #e5d9b6;border-radius:18px;background:#fbf7ea;padding:10px 12px;margin-bottom:9px;color:#183327}
+#app .tpe{display:flex;align-items:center;gap:12px;border:1.5px solid #e5d9b6;border-radius:18px;background:#fbf7ea;padding:10px 12px;margin-bottom:9px;color:#123C26}
 #app .tstk{position:relative;width:46px;height:64px;flex:none}
 #app .tstk i{position:absolute;left:0;top:0}#app .tstk i+i{left:13px;top:30px}
 #app .tnoms{flex:1;min-width:0}
@@ -2336,7 +2336,7 @@ html body .ov.c.rkcr2 .mpi{padding:0!important;gap:0!important;background:transp
 .rkcr2 .cr2h{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 52px;background:linear-gradient(180deg,#2c6445,#1c4030);color:#fff;border-bottom:2px solid #c9a24e;flex:0 0 auto}
 .rkcr2 .cr2h svg{color:#f0cd6a;display:block;flex:0 0 auto}
 .rkcr2 .cr2h h2{margin:0;color:#fff;font:800 22px Literata,Georgia,serif;text-align:center}
-html body .ov.rkcr2 .cr2x{position:absolute;right:10px;top:0;bottom:0;margin:auto 0;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:0!important;background:#183327!important;color:#fff!important;box-shadow:none!important;line-height:0;font-size:0}
+html body .ov.rkcr2 .cr2x{position:absolute;right:10px;top:0;bottom:0;margin:auto 0;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:0!important;background:#123C26!important;color:#fff!important;box-shadow:none!important;line-height:0;font-size:0}
 .rkcr2 .cr2x svg{color:#fff}
 .rkcr2 .cr2b{padding:12px 14px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;min-height:0;-webkit-overflow-scrolling:touch}
 .rkcr2 .cr2t{display:flex;align-items:center;gap:9px;margin-bottom:6px;color:#fff}
@@ -2681,16 +2681,16 @@ html body #app#app :is(.menu .hico,.menu #rk .hico,.rkcr .rkpl,.rkman .rkpl,.rkb
 html body #app#app.profile .top .pmid:not(#zz){background:#f3e2a8!important;color:#7a5f1a!important;border:0!important;border-radius:999px!important;padding:4px 12px!important}
 html body #app#app:not(.game) .card :is(button:not(.med):not(.slotb):not(.avb):not(.csel):not(.hq):not(.rked):not(.rkdt):not(.rkdel)):not(#zz),
 html body .ov.c .mp :is(button.ghost,button.cr2,.row>button:not(.cr)):not(#zz),html body #app#app #list .amc .amb:not(#zz),html body #app#app .card button.sgb:not(#zz){
- background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
+ background:#123C26!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
 html body #app#app:not(.game) .card button:active,html body .ov.c .mp button:active{}
 html body #app#app .card button.sgb.sent:not(#zz){background:#ece2c6!important;color:#7c7766!important}
 html body #app#app :is(#de,#rf,#rd):not(#zz),html body .ov.rkcr2 :is(.cr2ab,.cr2op.red):not(#zz){background:#c9463d!important;color:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
 html body #app#app :is(#lo,#bq,#bk):not(#zz){background:#f6efdc!important;color:#1f3a2c!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
 html body #app#app.friends .rqbtn:not(#zz){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important}
-html body #app#app.friends .rqbtn .rqc:not(#zz){background:#183327!important;color:#f6efdc!important;box-shadow:none!important}
+html body #app#app.friends .rqbtn .rqc:not(#zz){background:#123C26!important;color:#f6efdc!important;box-shadow:none!important}
 html body #app#app.rks .rktabs button:not(#zz){background:#f6efdc!important;color:#7c7766!important;border:0!important;box-shadow:0 3px 0 rgba(0,0,0,.12)!important;border-radius:16px!important}
 html body #app#app.rks .rktabs button span:not(#zz){color:#7c7766!important}
-html body #app#app.rks .rktabs button.on:not(#zz){background:#183327!important;color:#f6efdc!important}
+html body #app#app.rks .rktabs button.on:not(#zz){background:#123C26!important;color:#f6efdc!important}
 html body #app#app.rks .rktabs button.on span:not(#zz){color:#f1cf78!important}
 html body #app#app.rks .rkpill:not(#zz){background:rgba(0,0,0,.15)!important;border:0!important;color:#fff!important}
 html body #app#app.rks .rkch:not(#zz){background:#dcefd9!important;color:#1f5a35!important}
@@ -2704,12 +2704,12 @@ html body .ov.c.rkcr2 .cr2h h2:not(#zz),html body .ov.c .mp.pkr .pkr-bar b:not(#
 html body .ov.rkcr2 :is(.cr2t b,.cr2f b,.cr2pp b,.cr2pn b,.cr2n,.cr2nt,.cr2st,.cr2t svg):not(#zz){color:#1f3a2c!important}
 html body .ov.rkcr2 :is(.cr2pp,.cr2f,.cr2pj,.cr2em,.cr2sy,.cr2dd,.cr2st):not(#zz){background:#ece2c6!important;border-color:transparent!important;color:#1f3a2c!important}
 html body .ov.rkcr2 .cr2c:not(#zz){background:#ece2c6!important;color:#1f3a2c!important;border:0!important}
-html body .ov.rkcr2 .cr2c.on:not(#zz){background:#183327!important;color:#f6efdc!important}
+html body .ov.rkcr2 .cr2c.on:not(#zz){background:#123C26!important;color:#f6efdc!important}
 html body .ov.rkcr2 .cr2inv:not(#zz){background:transparent!important;color:#1f3a2c!important;border:2px dashed rgba(31,58,44,.35)!important}
 html body .ov.c.sl-modo .mp button:not(#zz){background:#fff!important;color:#1f3a2c!important;border:0!important;border-radius:20px!important;box-shadow:0 4px 0 rgba(0,0,0,.1)!important;text-shadow:none!important}
 html body .ov.c.sl-modo .mp .slic:not(#zz){color:#fff!important;background:#2f7a4e;border-radius:14px;width:44px!important;height:44px!important;filter:none!important}
 html body .ov.c.sl-modo .mp .slic svg{width:26px!important;height:26px!important}
-html body .ov.c.sl-modo #m0:not(#zz){background:#183327!important;color:#f6efdc!important}
+html body .ov.c.sl-modo #m0:not(#zz){background:#123C26!important;color:#f6efdc!important}
 .hq{border-color:#2f7a4e!important;color:#2f7a4e!important;background:#f3e2a8!important}
 /* ===== ux-mejoras (línea original 5629) ===== */
 /* ===== MEJORAS DE USABILIDAD ===== */
@@ -2738,11 +2738,11 @@ html body #app#app.tabs.home{padding-top:max(24px,calc(3.5*var(--vh)))!important
 .hsum small{font:800 10.5px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7c7766}
 .hsum>div.elo small{color:#6b5420}
 /* Mus ID: que se vea que se puede copiar */
-#pmid::after{content:"Copiar";margin-left:8px;padding:2px 8px;border-radius:99px;background:#183327;color:#f6efdc;font-size:11px;font-weight:800}
+#pmid::after{content:"Copiar";margin-left:8px;padding:2px 8px;border-radius:99px;background:#123C26;color:#f6efdc;font-size:11px;font-weight:800}
 /* Estados vacíos */
 .uxe{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .uxe b{font-size:17px}
-.uxe button{all:unset;cursor:pointer;background:#183327;color:#f6efdc;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
+.uxe button{all:unset;cursor:pointer;background:#123C26;color:#f6efdc;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
 /* Guía de bienvenida */
 .uxt .mp{text-align:center;max-width:340px}
 .uxt .uxi{width:84px;height:84px;margin:6px auto 10px;border-radius:24px;background:#dcefd9;color:#2f7a4e;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.08)}
@@ -2784,7 +2784,7 @@ html body #app#app.rks .rkfp .rkn2{flex:1 1 0;min-width:0}
 html body #app#app.rks .rkfp .rol{white-space:nowrap;font-size:11.5px;padding:2px 7px}
 html body #app#app.rks .rkfp .rkel{padding:4px 8px;min-width:0}
 html body #app#app.rks .rkfp .rktp{min-width:40px}
-html body #app#app.rks .card .rkfp button.rked:not(#zz){width:32px!important;height:32px!important;background:#183327!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
+html body #app#app.rks .card .rkfp button.rked:not(#zz){width:32px!important;height:32px!important;background:#123C26!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
 html body #app#app.rks .rkman .rkpl:not(#zz):not(#zy):not(#zx){border-color:#c9a24e!important}
 /* ===== e59 (línea original 5794) ===== */
 /* E-59 · Inicio: MUS arriba, marcos y «Jugar partida», palos debajo */
@@ -2889,7 +2889,7 @@ html body #app#app.profile .rkp2.mdp .rkts:not(#zz){white-space:normal;line-heig
 html body table.mt th:not(#zz){color:#ad770a!important;border-bottom-color:rgba(173,119,10,.55)!important}
 html body table.mt td.mpc:not(#zz),html body table.mt .mnl:not(#zz){color:#ad770a!important}
 html body #app.rks .rkmanl:not(#zz){color:#ad770a!important}
-html body #app#app.rks .card .rkcl button.rkdt:not(.on):not(#zz){width:32px!important;height:32px!important;background:#183327!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
+html body #app#app.rks .card .rkcl button.rkdt:not(.on):not(#zz){width:32px!important;height:32px!important;background:#123C26!important;border:0!important;color:#f1cf78!important;border-radius:10px!important}
 /* 3. Crear liga / invitar jugadores: verde suave con borde fino de verde más oscuro */
 html body .ov.rkcr2 .cr2pp:not(#zz):not(#zy),html body .ov.rkcr2 .cr2pp.me:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f:not(#zz):not(#zy){background:#d8eddc!important;border:1.5px solid #2f7a4e!important}
 html body .ov.rkcr2 .cr2pp b:not(#zz):not(#zy),html body .ov.rkcr2 .cr2f b:not(#zz):not(#zy){color:#1f3a2c!important}
@@ -3236,7 +3236,7 @@ html body #app#app.rks .rkt b:not(#z1){min-width:0;overflow-wrap:anywhere}
 html body #app#app .card.inv .invt b:not(#z1){min-width:0;overflow-wrap:anywhere}
 html body #app#app .card.inv .invt:not(#z1){min-width:0}
 .rkcr2 .cr2fl{position:relative}
-html body .ov.c .mp .sl-inv button.bl:not(#z1):not(#z2):not(#zz){background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
+html body .ov.c .mp .sl-inv button.bl:not(#z1):not(#z2):not(#zz){background:#123C26!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
 
 /* E-98 · botones del cruce (torneo) y de liga: fila fina, botón compacto, zona táctil ampliada */
 html body #app#app .tm .tbr:not(#zz){display:flex;justify-content:center;align-items:center;gap:10px;padding:7px 10px 9px;border-top:1px solid #e5d9b6}
@@ -3591,7 +3591,7 @@ html body #app#app.pf2 .pf2by{flex:1 1 auto;min-height:0;display:flex;align-item
 html body #app#app.pf2 .pf2by>.pf2bp{width:100%}
 html body #app#app.pf2 .pf2by>.pf2mu{text-align:center}
 html body #app#app.friends:not(#zz){padding-bottom:83px!important}
-html body #app#app.pf2 .pf2rq button.sgb:not(#zz),html body #app#app .amc.usr .usb button.sgb:not(#zz){background:#183327!important;color:#f6efdc!important;border:1.5px solid rgba(255,255,255,.92)!important;box-shadow:none!important}
+html body #app#app.pf2 .pf2rq button.sgb:not(#zz),html body #app#app .amc.usr .usb button.sgb:not(#zz){background:#123C26!important;color:#f6efdc!important;border:1.5px solid rgba(255,255,255,.92)!important;box-shadow:none!important}
 html body #app#app.pf2 .pf2rq button.sgb.sent:not(#zz),html body #app#app .amc.usr .usb button.sgb.sent:not(#zz){background:#cfe9d6!important;color:#17402b!important;border:0!important}
 html body #app#app.pf2 .pf2c .pf2bn small:not(#zz):not(#zy):not(#zx),html body #app#app.pf2 .pf2c .pf2m small:not(#zz):not(#zy):not(#zx){color:#1f3a2c!important}
 
@@ -3652,3 +3652,25 @@ html body .ov.c .rqb button.rqn:not(#q):not(#q):not(#q){background:#b5483c!impor
 /* 3. Franjas de arriba y abajo (zonas seguras): también se oscurecen con un diálogo abierto (rgba(16,40,26,.55) sobre #2f7a4e) */
 html:has(body>.ov.c:not(.gpn):not(#q))::before,html:has(body>.ov.c:not(.gpn):not(#q))::after{background:#1e4d31!important}
 html::before{transition:background-color .3s ease}
+
+/* ===== E-121 · Dorado solo para entrar en partida, verde oscuro único, invitaciones, vacíos y píldora ===== */
+/* 1. Principal de gestión = verde oscuro; secundario = verde apagado. Siguen dorados: Jugar/Continuar partida, Unirme, Entrar, Aceptar y empezar, Empezar en local, ganador, medallas y ELO. */
+html body #app#app button.gold:not(#go):not(#cont):not(#ok):not(.tcard):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.c .mp button.cr:not(#ia):not(#ck):not(.sec):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.rkcr2 .cr2ok:not(#jok):not(#jcn):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.rkmn .mnw:not(:disabled):not(#q):not(#q):not(#q):not(#q):not(#q),html body #app#app .tbtn:not(#q):not(#q):not(#q):not(#q):not(#q),html body #app#app.friends .rqbtn:not(#q):not(#q):not(#q):not(#q):not(#q){background:#123C26!important;color:#f6efdc!important;border:0!important;text-shadow:none!important}
+html body .ov.c .mp button.cr.sec:not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.c .mp button#dc:not(#q):not(#q):not(#q):not(#q):not(#q){background:#8FAE9B!important;color:#123C26!important;border:0!important;text-shadow:none!important}
+html body #app#app.friends .rqbtn .rqc:not(#q):not(#q):not(#q):not(#q):not(#q){background:#f6efdc!important;color:#123C26!important;box-shadow:none!important}
+html body #app#app.friends .rqbtn .rqc::before:not(#q):not(#q):not(#q):not(#q):not(#q){display:none!important}
+/* 2. «¿Aceptar solicitud?» */
+html body .ov.c .rqa small:not(#q):not(#q):not(#q):not(#q):not(#q){font:700 18px/1.2 "DM Sans",ui-rounded,system-ui,sans-serif;letter-spacing:0;color:#123C26!important}
+/* 4. Invitaciones de liga y torneo: pastillas planas, mismo tamaño */
+html body #app#app .card.inv .invb:not(#q):not(#q):not(#q):not(#q):not(#q){display:flex;gap:10px}
+html body #app#app .card.inv .invb button:not(#q):not(#q):not(#q):not(#q):not(#q){flex:1 1 0;width:auto;height:44px;padding:0 14px;border:0!important;border-radius:22px;font:800 16px "DM Sans",ui-rounded,system-ui,sans-serif;box-shadow:none!important;text-shadow:none!important}
+html body #app#app .card.inv .invb [data-si]:not(#q):not(#q):not(#q):not(#q):not(#q){background:#123C26!important;color:#f6efdc!important}
+html body #app#app .card.inv .invb [data-no]:not(#q):not(#q):not(#q):not(#q):not(#q){background:#8FAE9B!important;color:#123C26!important}
+/* 5. Unirme a sala: Rechazar y Unirme con la misma letra */
+html body .ov.c .sl-inv .row button:not(#q):not(#q):not(#q):not(#q){font-size:17px;height:44px}
+/* 6. Cuadros vacíos dentro de liga: texto centrado en horizontal y vertical */
+html body #app.rks .rkcard:has(.rkscr>.rkn0):not(#q):not(#q):not(#q){display:flex;flex-direction:column}
+html body #app.rks .rkcard .rkscr:has(>.rkn0):not(#q):not(#q):not(#q){flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center}
+html body #app.rks .rkcard .rkscr>.rkn0:not(#q):not(#q):not(#q){margin:0;text-align:center}
+/* 3. Franjas de las zonas seguras: el fondo de la página también se oscurece con un diálogo abierto */
+html:has(body>.ov.c:not(.gpn):not(#q):not(#q)){background-color:#1e4d31!important}
