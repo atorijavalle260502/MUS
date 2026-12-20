@@ -892,9 +892,7 @@ html body .ov.c .csbar>button.csback{display:block;width:100%;padding:11px 14px;
 html body .ov.c .csbar>button.csback:active{}
 /* ===== Insignia de medallas pendientes en «Mi perfil» ===== */
 #app.home #mp{position:relative;overflow:visible}
-.mbadge{position:absolute;top:-5px;right:-4px;box-sizing:border-box;width:16px;height:16px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff7a6b,#d4281f 68%,#a81810);border:2px solid #f3ecd8;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:3;pointer-events:none;animation:medlat 1.8s ease-in-out infinite}
-@keyframes mplat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-#app.home #mp:has(.mbadge){animation:mplat 1.8s ease-in-out infinite}
+.mbadge{position:absolute;top:-5px;right:-4px;box-sizing:border-box;width:16px;height:16px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff7a6b,#d4281f 68%,#a81810);border:2px solid #f3ecd8;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:3;pointer-events:none}
 /* Medalla pendiente de reclamar: late en el perfil */
 @keyframes medlat{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
 @keyframes medglow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.55)}}
@@ -2044,9 +2042,6 @@ html body #app.friends .rqbtn .rqc>*{position:relative}
 .sl-or{margin:2px 0;text-align:center;font-size:14px;opacity:.85}
 .sl-inv{border:1.5px solid rgba(200,160,80,.55);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
 .sl-inv p{margin:0;font-size:16px}
-#app.home .menu button.late{animation:late 2.4s ease-in-out infinite}
-@keyframes late{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.025);filter:brightness(1.22)}}
-@media (prefers-reduced-motion:reduce){#app.home .menu button.late{animation:none}}
 .setup-code{margin-left:auto}
 .sl-chip3{margin-left:auto;padding:6px 10px;border-radius:12px;background:#cfa63d;color:#2a1a08;font:700 10px Literata,Georgia,serif;letter-spacing:.12em;white-space:nowrap;flex:0 0 auto}
 .sl-chip3 b{font:800 16px Literata,Georgia,serif;letter-spacing:.08em}
@@ -3636,3 +3631,24 @@ html body #app#app#app.friends:not(.rks)>.top h2:not(#zz):not(#zy){flex:1 1 0;te
 html body #app#app .lstop .sbx:not(#zz){flex:0 1 190px;min-width:0}
 html body #app#app.pf2 .pf2g:not(#zz):not(#zy){padding:0!important}
 html body #app#app #socb{display:contents}
+
+/* ===== E-120 · Punto de aviso único, Aceptar/Rechazar planos y franjas de los diálogos ===== */
+/* 1. Punto de aviso: 10 px, plano, sin borde, brillo ni animación. Cada uno conserva el centro que tenía. */
+html body .mbadge:not(#q):not(#q):not(#q):not(#q),html body #tabbar .tdot:not(#q):not(#q):not(#q):not(#q),html body #app#app .segd:not(#q):not(#q):not(#q){box-sizing:border-box;width:10px;height:10px;padding:0;border:0!important;border-radius:50%;background:#e0453a!important;box-shadow:none!important;animation:none!important}
+html body .mbadge:not(#q){top:-2px;right:-1px}
+html body .mbadge[style]:not(#q):not(#q):not(#q):not(#q):not(#q){translate:-3px 3px}
+html body #app.home .menu #sd .mbadge:not(#q):not(#q):not(#q):not(#q):not(#q){top:-8px;right:-5px}
+html body .jsheet .jsx .mbadge:not(#q):not(#q):not(#q):not(#q):not(#q){top:9px;right:11px}
+html body .ov.c .sl-mb .mbadge:not(#q):not(#q):not(#q):not(#q):not(#q){top:10px;right:10px}
+html body #app#app #go:not(#q):not(#q):not(#q):not(#q):not(#q){overflow:visible}
+html body #app#app #go .mbadge:not(#q):not(#q):not(#q):not(#q):not(#q){top:0;right:0}
+/* 2. Aceptar / Rechazar de solicitudes de amistad: pastillas planas con texto */
+html body .ov.c .rqr:not(#q):not(#q){flex-direction:column;align-items:stretch;gap:10px}
+html body .ov.c .rqa:not(#q):not(#q){align-items:stretch}
+html body .ov.c .rqb:not(#q):not(#q){gap:10px}
+html body .ov.c .rqb button:not(#q):not(#q):not(#q){flex:1 1 0;width:auto;height:44px;padding:0 14px;border:0!important;border-radius:22px;font:800 16px "DM Sans",ui-rounded,system-ui,sans-serif;color:#f6efdc!important;box-shadow:none!important}
+html body .ov.c .rqb button.rqy:not(#q):not(#q):not(#q){background:#2f7a4e!important}
+html body .ov.c .rqb button.rqn:not(#q):not(#q):not(#q){background:#b5483c!important}
+/* 3. Franjas de arriba y abajo (zonas seguras): también se oscurecen con un diálogo abierto (rgba(16,40,26,.55) sobre #2f7a4e) */
+html:has(body>.ov.c:not(.gpn):not(#q))::before,html:has(body>.ov.c:not(.gpn):not(#q))::after{background:#1e4d31!important}
+html::before{transition:background-color .3s ease}
