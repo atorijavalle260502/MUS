@@ -91,24 +91,36 @@ function equipoDlg(fid){
 window.fitFx=l=>{const tw=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width},f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');const bw=()=>el.getBoundingClientRect().width-2;if(tw(el)<=bw())return;const b=parseFloat(getComputedStyle(el).fontSize);let fs=Math.max(9,Math.floor(b*bw()/tw(el)*2)/2);el.style.fontSize=fs+'px';while(tw(el)>bw()&&fs>9){fs-=.5;el.style.fontSize=fs+'px'}});f();requestAnimationFrame(f);setTimeout(f,350);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);if(!window._fitRz){window._fitRz=1;addEventListener('resize',()=>{const x=document.querySelector('#list');if(x&&x.querySelector('.amnm'))window.fitFx(x)})}};
 var AM_OPEN=null;
 const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',AM_IC_EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.7 3.5 5.6"/></svg>';
+var SOC_TAB='am',SOC_Q=''; /* E-118: pestaña de Social («am» Amigos | «bq» Buscar jugadores) y última búsqueda hecha */
 function friends(){
   if((S.avisoAm||[]).length){app.innerHTML='';avisoAmigos(friends);return}
-  const P=progress(),mid=meId();
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Amigos</h2>'
-  +'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Buscar jugadores" enterkeyhint="search" aria-label="Buscar jugadores"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form></div>'
-  +reqBtnHTML()+'<div id="list"></div>';
+  const P=progress(),mid=meId(),bq=SOC_TAB==='bq';
+  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Social</h2></div>'
+  +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)
+  +(bq?'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form>':reqBtnHTML())+'<div id="list"></div>';
   const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-  const rd=q=>{const amigos=q?todos.filter(f=>matchJ(f,q)):todos;const otros=q?usersAll().filter(u=>!live().some(f=>f.id===u.id)&&matchJ(u,q)).map(userCard).join(''):'';l.innerHTML=(amigos.length||otros)?amigos.map(f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`}).join('')+otros:'<div class="card"><span style="color:var(--mute)">'+(q?'Sin resultados para «'+esc(q)+'».':'Aún no hay amigos.')+'</span></div>';if(window.fitFx)fitFx(l)};
-  rd('');
-  l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd($('#sbq').value));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd($('#sbq').value));return}
-    const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(friends);return}
+  const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`};
+  const rd=q=>{
+    if(!bq){l.innerHTML=todos.length?todos.map(amC).join(''):'<div class="card"><span style="color:var(--mute)">Aún no hay amigos.</span></div>';if(window.fitFx)fitFx(l);return}
+    q=String(q||'').trim();
+    if(!q){l.innerHTML='';return}
+    const ya=todos.filter(f=>matchJ(f,q)).slice(0,3),otros=usersAll().filter(u=>u.id!==mid&&!live().some(f=>f.id===u.id)&&matchJ(u,q));
+    l.innerHTML=ya.map(f=>'<div class="card amya"><b>'+esc(f.name)+'</b> ya es tu amigo</div>').join('')+otros.map(userCard).join('')
+      +(ya.length||otros.length?'':'<div class="card"><span style="color:var(--mute)">Sin resultados para «'+esc(q)+'».</span></div>');
+    if(window.fitFx)fitFx(l)};
+  rd(bq?SOC_Q:'');
+  l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd(SOC_Q));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd(SOC_Q));return}
+    const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(()=>{SOC_TAB='am';SOC_Q='';friends()});return}
     const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
     const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
-  const go2=async()=>{const q=$('#sbq').value;await buscarMusId(q);rd(q)};
-  $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
-  $('#sbg').onclick=go2;
-  $('#sbg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go2()}};
-  $('#sbq').oninput=()=>{if(!$('#sbq').value)rd('')};
+  segInit(app.querySelector('.segl'),SOC_TAB,k=>{SOC_TAB=k;friends()});
+  if(bq){
+    const I=$('#sbq');I.value=SOC_Q;
+    const go2=async()=>{const q=I.value.trim();SOC_Q=q;if(q)await buscarMusId(q);if(view==='friends'&&SOC_TAB==='bq')rd(q)};
+    $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
+    $('#sbg').onclick=go2;
+    $('#sbg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go2()}};
+    I.oninput=()=>{if(!I.value){SOC_Q='';rd('')}}}
   $('#b').onclick=()=>go('home');
   const rb=$('#rq');if(rb)rb.onclick=reqMenu;
 }
@@ -319,7 +331,7 @@ function profile(){
   const lv=m=>SEC.includes(m)?SPEC:effLvl(f,p,m.id),dm=medDest(f,p);
   const cands=[...(dm?[dm]:[]),...real.filter(m=>m!==dm&&effLvl(f,p,m.id)>0).sort((x,y)=>effLvl(f,p,y.id)-effLvl(f,p,x.id))].slice(0,4);
   const pend=mine&&pendCount(f.id)>0;
-  app.innerHTML='<div class="top pf2t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Amigos')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
+  app.innerHTML='<div class="top pf2t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
   +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')

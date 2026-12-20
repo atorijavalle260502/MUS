@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-117';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-118';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -834,12 +834,12 @@ const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill=
 function home(){
   app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu">'+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold'+(INV.length?' late':'')+'" style="width:100%" id="go">Jugar partida'+(INV.length?'<span class="mbadge" aria-label="Tienes una invitación"></span>':'')+'</button>')
   +'<button class="ghost'+(rkInv().length||rkAvisos()?' late':'')+'" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Ligas</span>'+(rkInv().length||rkAvisos()?'<span class="mbadge" aria-label="Novedades en ligas"></span>':'')+'</button>'
-  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Amigos'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+mpBadge()+'</button></div></div>';
+  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Social'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+mpBadge()+'</button></div></div>';
   if($('#go'))$('#go').onclick=jugarDlg;
   if($('#cont'))$('#cont').onclick=()=>go('game');
   $('#rk').onclick=()=>go('rankings');
   $('#mp').onclick=()=>ensureMe(()=>{S.profile=S.me;profBack='home';profPila.length=0;go('profile')});
-  $('#fr').onclick=()=>go('friends');
+  $('#fr').onclick=()=>{SOC_TAB='am';SOC_Q='';go('friends')};
 }
 
 /* E-89: en Inicio, los puntos de aviso de Ligas y Torneos se actualizan solos */

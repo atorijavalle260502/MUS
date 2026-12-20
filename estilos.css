@@ -315,9 +315,9 @@ border-radius:var(--rad);background:radial-gradient(ellipse at 28% 30%,var(--t1)
 
 /* ===== Efecto de hundirse al pulsar ===== */
 button{transition:transform .09s ease-out,filter .09s ease-out,box-shadow .09s ease-out}
-button:active:not(:disabled){transform:translateY(3px) scale(.965);filter:brightness(.85)}
-#app:not(.game) .top button:active,#app:not(.game) .nav button:active,#app.home .menu button.ghost:active{box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #bf9a44,inset 0 0 0 4px #101010,inset 0 4px 10px rgba(0,0,0,.6)!important}
-#app.home .menu button.gold:active{box-shadow:inset 0 4px 10px rgba(0,0,0,.35)}
+button:active:not(:disabled){}
+#app:not(.game) .top button:active,#app:not(.game) .nav button:active,#app.home .menu button.ghost:active{}
+#app.home .menu button.gold:active{}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 /* ===== Botones del inicio más grandes (Senda > Amigos / Mi perfil) ===== */
 #app.home .menu{gap:12px}
@@ -334,14 +334,14 @@ box-shadow:inset 0 0 0 2px #30220c,inset 0 0 0 4px #c5b27c,inset 0 0 0 5.5px #72
 #app.home .menu button.gold::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);display:none;pointer-events:none;z-index:-1}
 @keyframes brillo{0%,60%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){#app.home .menu button.gold::after{animation:none;display:none}}
-#app.home .menu button.gold:active:not(:disabled){box-shadow:inset 0 0 0 2px #30220c,inset 0 0 0 4px #c5b27c,inset 0 0 0 5.5px #725421,inset 0 5px 12px rgba(60,36,2,.55),0 1px 0 #573f15!important}
+#app.home .menu button.gold:active:not(:disabled){}
 /* Senda del Órdago: tapete con triple aro y costura */
 #app.home .menu #sd{color:#f4e7be;text-shadow:0 2px 0 rgba(0,0,0,.5);
 background:var(--weave),radial-gradient(ellipse at 30% 20%,#3d7b5a 0%,#244f37 55%,#132e20 100%)!important;
 box-shadow:inset 0 0 0 2px #101010,inset 0 0 0 4.5px #c7a152,inset 0 0 0 6px #101010,inset 0 0 0 8px #bf9a44,inset 0 0 0 9px #101010,inset 0 0 22px rgba(0,0,0,.5),0 4px 0 #0d1e15,0 8px 14px rgba(0,0,0,.5)}
 #app.home .menu #sd::before{content:'';position:absolute;inset:13px;border:1.5px dashed rgba(200,160,80,.45);border-radius:8px;pointer-events:none;z-index:-1}
 #app.home .menu #sd::after{content:'◆ ◆';position:absolute;top:50%;left:22px;right:22px;transform:translateY(-50%);text-align:justify;text-align-last:justify;pointer-events:none;color:#c7a152;font-size:13px;line-height:1;z-index:-1}
-#app.home .menu #sd:active:not(:disabled){box-shadow:inset 0 0 0 2px #101010,inset 0 0 0 4.5px #c7a152,inset 0 0 0 6px #101010,inset 0 0 0 8px #bf9a44,inset 0 0 0 9px #101010,inset 0 6px 14px rgba(0,0,0,.65),0 1px 0 #0d1e15!important}
+#app.home .menu #sd:active:not(:disabled){}
 
 /* ===== Marco fijo: el contenido se desliza por debajo y no se sale ===== */
 #app{box-shadow:none!important}
@@ -481,9 +481,9 @@ box-shadow:inset 0 0 0 2px #101010,inset 0 0 0 4px var(--rim),inset 0 0 0 5.5px 
 
 /* ===== Hundirse al pulsar (también con el dedo) ===== */
 button{transition:transform .08s ease-out,filter .08s ease-out,box-shadow .08s ease-out}
-button.pr:not(:disabled),button:active:not(:disabled){transform:translateY(4px) scale(.95);filter:brightness(.8)}
-#app:not(.game) .top button.pr,#app:not(.game) .nav button.pr,#app.home .menu button.ghost.pr,#app.home .menu #sd.pr{box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px var(--rim),inset 0 0 0 4.5px #101010,inset 0 5px 12px rgba(0,0,0,.65)!important}
-#app.home .menu button.gold.pr{box-shadow:inset 0 0 0 2px #3a2606,inset 0 0 0 4px #f6dd92,inset 0 0 0 5.5px #8a5e12,inset 0 6px 12px rgba(60,36,2,.6),0 1px 0 #6a4609!important}
+button.pr:not(:disabled),button:active:not(:disabled){}
+#app:not(.game) .top button.pr,#app:not(.game) .nav button.pr,#app.home .menu button.ghost.pr,#app.home .menu #sd.pr{}
+#app.home .menu button.gold.pr{}
 /* ===== Sin bordados dentro: relleno liso, detalle solo en el borde ===== */
 #app:not(.game) .card::before,.ov.c .mp::before,.nd[data-l]::before,#app.home .menu #sd::before,#app.home .menu #sd::after{display:none!important}
 /* ===== Contador en tapete ===== */
@@ -528,7 +528,7 @@ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(120,86,24,
 box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.3),0 2px 0 rgba(0,0,0,.4),0 4px 7px rgba(0,0,0,.3);text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .half .ord{border:0;background:linear-gradient(180deg,#f0cd6a 0%,#d4a63c 50%,#a97c1f 100%);color:#2a1c06;text-shadow:0 1px 0 rgba(255,240,190,.6);
 box-shadow:inset 0 1.5px 0 rgba(255,246,200,.85),inset 0 -3px 6px rgba(90,56,4,.4),0 0 0 1.5px #3a2606,0 3px 0 #6a4609,0 6px 9px rgba(0,0,0,.45)}
-.half button.pr:not(:disabled){box-shadow:inset 0 3px 7px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.4)!important}
+.half button.pr:not(:disabled){}
 
 /* ===== Ventanas del perfil (avatar, medallas): scroll DENTRO del reborde ===== */
 .ov.c .mp .mpi{display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;min-height:0;max-height:min(calc(calc(82*var(--vh)) - 40px),calc(calc(100*var(--vh)) - 130px));scrollbar-width:none}
@@ -551,7 +551,7 @@ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(120,86,24,
 .mp button.ghost,#app:not(.game) .card button.ghost,#app:not(.game) .card .fr>button:not(.avb){
 background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 55%,rgba(0,0,0,.14) 100%)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.3),0 2px 0 rgba(0,0,0,.4),0 4px 7px rgba(0,0,0,.3)!important;text-shadow:0 1px 1px rgba(0,0,0,.4)}
-.mp button.pr:not(:disabled),#app:not(.game) .card button.pr:not(:disabled){box-shadow:inset 0 3px 7px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.4)!important}
+.mp button.pr:not(:disabled),#app:not(.game) .card button.pr:not(:disabled){}
 /* ===== Desplegable propio de la app ===== */
 select[data-cs]{display:none!important}
 button.csel{display:block;width:100%;text-align:left;font-weight:600;font-size:16px;padding:12px 42px 12px 14px;border:2px solid var(--rim)!important;border-radius:12px;color:var(--ink)!important;
@@ -572,7 +572,7 @@ background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,0) 46
 box-shadow:inset 0 0 0 2px #3a2606,inset 0 0 0 4px #f6dd92,inset 0 0 0 5.5px #8a5e12,inset 0 -6px 10px rgba(90,56,4,.35),0 4px 0 #6a4609,0 8px 14px rgba(0,0,0,.5)}
 #app.setup #ok::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:brillo 4.5s ease-in-out infinite;pointer-events:none;z-index:-1}
 @media (prefers-reduced-motion:reduce){#app.setup #ok::after{display:none}}
-#app.setup #ok.pr:not(:disabled){box-shadow:inset 0 0 0 2px #3a2606,inset 0 0 0 4px #f6dd92,inset 0 0 0 5.5px #8a5e12,inset 0 6px 12px rgba(60,36,2,.6),0 1px 0 #6a4609!important}
+#app.setup #ok.pr:not(:disabled){}
 #app.setup{padding-bottom:22px}
 
 /* ===== Cartas de la mesa: reborde sutil ===== */
@@ -872,13 +872,10 @@ linear-gradient(180deg,#f2cf6a 0%,#e1b040 50%,#d3a132 100%) padding-box,
 linear-gradient(160deg,#fff3c4 0%,#f0cd6a 35%,#e1b040 65%,#b88620 100%) border-box!important;
 box-shadow:inset 0 0 0 1.5px rgba(60,36,2,.3),0 0 0 2px #2c1c04,0 5px 0 2px #2c1c04,0 10px 12px rgba(0,0,0,.22)!important}
 /* pulsado */
-#app:not(.game) .top button.pr,#app:not(.game) .nav button.pr,#app.home .menu button.ghost.pr,#app.home .menu #sd.pr,#app:not(.game) .top button:active,#app:not(.game) .nav button:active,#app.home .menu button.ghost:active,#app.home .menu #sd:active{
-box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010,0 3px 5px rgba(0,0,0,.2)!important;transform:translateY(3px)!important;filter:none!important}
-#app:not(.game) button.gold.pr,#app:not(.game) button.gold:active:not(:disabled){
-box-shadow:inset 0 0 0 1.5px rgba(60,36,2,.3),0 0 0 2px #2c1c04,0 1px 0 2px #2c1c04,0 3px 5px rgba(0,0,0,.25)!important;transform:translateY(4px)!important;filter:none!important}
+#app:not(.game) .top button.pr,#app:not(.game) .nav button.pr,#app.home .menu button.ghost.pr,#app.home .menu #sd.pr,#app:not(.game) .top button:active,#app:not(.game) .nav button:active,#app.home .menu button.ghost:active,#app.home .menu #sd:active{}
+#app:not(.game) button.gold.pr,#app:not(.game) button.gold:active:not(:disabled){}
 #app:not(.game) .card button.ghost.pr,.ov.c .mp button.ghost.pr,#app:not(.game) .card button.ghost:active,.ov.c .mp button.ghost:active,
-#app:not(.game) .card button:not(.ghost):not(.med):not(.slotb):not(.avb):not(.gold):not([data-id]):not([data-e]):not(.hq):not(.csel):active,.ov.c .mp .row button:not(.ghost):active,.ov.c .mp .row button:not(.ghost).pr{
-box-shadow:0 1px 0 rgba(0,0,0,.45)!important;transform:translateY(2px)!important;filter:none!important}
+#app:not(.game) .card button:not(.ghost):not(.med):not(.slotb):not(.avb):not(.gold):not([data-id]):not([data-e]):not(.hq):not(.csel):active,.ov.c .mp .row button:not(.ghost):active,.ov.c .mp .row button:not(.ghost).pr{}
 /* opciones del desplegable */
 button.csopt:not(.on){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),0 2px 0 rgba(0,0,0,.4)!important;margin-bottom:2px}
 button.csopt.on{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #5a3b0a!important;margin-bottom:2px}
@@ -892,7 +889,7 @@ button.csopt.on{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #5a3b0a!
 .ov.c .mp .mpi.hasbar{padding-bottom:74px}
 .ov.c .mp>.csbar{position:absolute;left:11px;right:11px;bottom:11px;padding:10px 12px 8px;background:#0f1834;border-top:1.5px solid rgba(206,169,83,.45);border-radius:0 0 8px 8px;z-index:3}
 html body .ov.c .csbar>button.csback{display:block;width:100%;padding:11px 14px;font-size:16px;font-weight:600;text-align:center;border:2.5px solid transparent!important;border-radius:12px;color:#eae2cc!important;background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,0) 46%) padding-box,linear-gradient(#0f1a3a,#0f1a3a) padding-box,linear-gradient(160deg,#e6e1d2 0%,#d9d4c4 35%,#d9d4c4 65%,#b9b4a4 100%) border-box!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 3px 0 2px #101010,0 5px 7px rgba(0,0,0,.2)!important;text-shadow:0 1px 0 rgba(0,0,0,.35)}
-html body .ov.c .csbar>button.csback:active{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010!important;transform:translateY(2px)}
+html body .ov.c .csbar>button.csback:active{}
 /* ===== Insignia de medallas pendientes en «Mi perfil» ===== */
 #app.home #mp{position:relative;overflow:visible}
 .mbadge{position:absolute;top:-5px;right:-4px;box-sizing:border-box;width:16px;height:16px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff7a6b,#d4281f 68%,#a81810);border:2px solid #f3ecd8;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:3;pointer-events:none;animation:medlat 1.8s ease-in-out infinite}
@@ -936,7 +933,7 @@ html body .ov.c .csbar>button.csback:active{box-shadow:inset 0 0 0 1.5px rgba(0,
 .med.pend>svg,.med.pend>.mdl{position:relative;z-index:1;animation:medlat 1.8s ease-in-out infinite}
 /* ===== Perfil: botones «Cambiar avatar» y «Todas las parejas» con el formato de «Mi perfil» ===== */
 #app.profile #avc,#app.profile #ap{border:2.5px solid transparent!important;border-radius:12px;color:#eae2cc;background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,0) 46%) padding-box,linear-gradient(#0f1a3a,#0f1a3a) padding-box,linear-gradient(160deg,#e6e1d2 0%,#d9d4c4 35%,#d9d4c4 65%,#b9b4a4 100%) border-box!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 3px 0 2px #101010,0 5px 7px rgba(0,0,0,.2)!important;text-shadow:0 1px 0 rgba(0,0,0,.35);margin-bottom:5px}
-#app.profile #avc:active,#app.profile #ap:active{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010!important;transform:translateY(2px)}
+#app.profile #avc:active,#app.profile #ap:active{}
 /* ===== Perfil: recuadros de victorias y mejor racha (Liga actual) ===== */
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
 .stt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;padding:9px 10px;border-radius:14px;border:1.5px solid rgba(200,160,80,.55);background:rgba(0,0,0,.2);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
@@ -1067,7 +1064,7 @@ button.csopt .cstag{display:inline-block;margin-left:8px;padding:1px 7px;border-
 border:3px solid transparent!important;border-radius:18px;
 background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,0) 46%) padding-box,linear-gradient(color-mix(in srgb,var(--tp2) 52%,var(--tp1)),color-mix(in srgb,var(--tp2) 52%,var(--tp1))) padding-box,linear-gradient(160deg,var(--rl) 0%,var(--rim) 32%,var(--rim) 64%,var(--rd) 100%) border-box!important;
 box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 4px 0 2px #101010,0 8px 10px rgba(0,0,0,.2)!important;text-shadow:0 1px 0 rgba(0,0,0,.35)}
-.vic .vrow #vx:active,.vic .vrow #vx.pr{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010,0 3px 5px rgba(0,0,0,.2)!important;transform:translateY(3px)}
+.vic .vrow #vx:active,.vic .vrow #vx.pr{}
 /* Perfil: etiqueta «Nombre» destacada, amarracos grandes bajo el nombre; el tapete de liga sin amarracos */
 .pcard .pid .lbh{font:800 17px Literata,Georgia,serif;letter-spacing:.04em;color:#e0b04a;text-shadow:0 1px 0 rgba(0,0,0,.45)}
 .pcard .pamr{display:flex;align-items:center;gap:10px;margin-top:2px}
@@ -1762,7 +1759,7 @@ html body #app.game .half.team::after{display:none!important}
 .ov.gpn .mp .opts.g1{display:flex;flex-direction:column;gap:7px;min-height:0}
 .ov.gpn .mp .opts.g1>button{flex:0 1 auto;min-height:0;padding:9px 8px;font-size:16px;line-height:1.15;border-radius:10px;color:#f2ecd6!important;text-shadow:0 1px 0 rgba(0,0,0,.4);background:linear-gradient(180deg,#2f7a4f,#1d5a39)!important;border:1px solid #8fd0a6!important;box-shadow:none!important}
 .ov.gpn .mp .opts.g1>button.ghost{background:linear-gradient(180deg,#58b97c,#3b9560)!important;border:1px solid #d3f2dc!important;color:#10281a!important;text-shadow:none;font-weight:800}
-.ov.gpn .mp .opts.g1>button:active{filter:brightness(.88);transform:none}
+.ov.gpn .mp .opts.g1>button:active{}
 @media (max-height:600px){.ov.gpn .mp .opts.g1{gap:5px}.ov.gpn .mp .opts.g1>button{padding:6px;font-size:14px}}
 /* 2b · Menú de partida (v4): dentro del marco, centrado y con colores suaves */
 html body .ov.gpn{top:calc(env(safe-area-inset-top,0px) + 13px);bottom:calc(env(safe-area-inset-bottom,0px) + 13px);padding:16px 18px;gap:14px;background:rgba(8,18,12,.78)}
@@ -1775,7 +1772,7 @@ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(120,86,24,
 html body .ov.gpn .mp .opts.g1>button.ghost{font-weight:800;color:#2a1c06!important;text-shadow:0 1px 0 rgba(255,240,190,.6);
 background:linear-gradient(180deg,#f0cd6a 0%,#d9ac45 52%,#b98a26 100%)!important;
 box-shadow:inset 0 1.5px 0 rgba(255,246,200,.85),inset 0 -3px 6px rgba(90,56,4,.35),0 3px 0 #6a4609,0 6px 9px rgba(0,0,0,.4)!important}
-html body .ov.gpn .mp .opts.g1>button:active{filter:none;transform:translateY(3px);box-shadow:inset 0 3px 7px rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.4)!important}
+html body .ov.gpn .mp .opts.g1>button:active{}
 @media (max-height:700px){html body .ov.gpn:not(.c):not(.vic):not(.vsi) .mp{padding:12px 18px;gap:8px}html body .ov.gpn .mp>b{font-size:16px}html body .ov.gpn .mp .opts.g1{gap:6px}html body .ov.gpn .mp .opts.g1>button{padding:8px;font-size:15px}}
 @media (max-height:560px){html body .ov.gpn .mp .opts.g1>button{padding:5px;font-size:14px}html body .ov.gpn{padding:10px 14px;gap:8px}}
 /* 3 · Pantalla final: marco inferior despegado del borde */
@@ -1837,7 +1834,7 @@ html body .ov.gpn .mp .opts.odo>button.odb{margin-top:8px;color:#f6efdc!importan
 html body .ov.c .mp button.cr.cr.cr{padding:12px 10px;font:600 17px/1.15 Literata,Georgia,serif;border:0!important;border-radius:12px;color:#2a1a14!important;text-shadow:0 1px 0 rgba(255,255,255,.6);margin:0;transform:none;
 background:linear-gradient(180deg,#fbf3dc 0%,#efe4c6 48%,#d8c9a2 100%)!important;
 box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(120,86,24,.3),0 3px 0 #9d8f68,0 6px 9px rgba(0,0,0,.4)!important}
-html body .ov.c .mp button.cr.cr.cr:active,html body .ov.c .mp button.cr.cr.cr.pr{filter:none!important;transform:translateY(3px)!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.4)!important}
+html body .ov.c .mp button.cr.cr.cr:active,html body .ov.c .mp button.cr.cr.cr.pr{}
 /* aire entre el final del botón y el marco: que la sombra no se corte ni toque el borde */
 html body .ov.c .mp:has(button.cr){padding-bottom:30px}
 html body .ov.c .mp .mpi:has(button.cr):not(.mdet){padding:3px 6px 12px}
@@ -1847,7 +1844,7 @@ html body .ov.c .mp .mpi.mdet:has(button.cr){padding-bottom:26px}
 html body .ov.c .mp button.cr2.cr2.cr2{padding:12px 10px;font:600 17px/1.15 Literata,Georgia,serif;border:1.5px solid #c9a24e!important;border-radius:12px;color:#f6efdc!important;text-shadow:0 1px 0 rgba(0,0,0,.5);margin:0;transform:none;
 background:linear-gradient(180deg,#3f7a58 0%,#2c5a40 52%,#1f4430 100%)!important;
 box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -3px 6px rgba(0,0,0,.3),0 3px 0 #0f2418,0 6px 9px rgba(0,0,0,.4)!important}
-html body .ov.c .mp button.cr2.cr2.cr2:active,html body .ov.c .mp button.cr2.cr2.cr2.pr{filter:none!important;transform:translateY(3px)!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.4)!important}
+html body .ov.c .mp button.cr2.cr2.cr2:active,html body .ov.c .mp button.cr2.cr2.cr2.pr{}
 
 /* Cancelar en Mi perfil: azul de la sección con filo dorado (en la partida sigue en verde) */
 html[data-v="profile"] body .ov.c .mp button.cr2.cr2.cr2,html[data-v="profile"] .ov.c .mp button.cr2.cr2.cr2{border-color:#cea953!important;
@@ -1871,7 +1868,7 @@ html body #app #list .fr>button.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.
 background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 52%),linear-gradient(180deg,#37785a,#2c6347 55%,#22513a)!important;
 border:1.5px solid #fff!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.22),0 2px 0 #123122,0 3px 5px rgba(0,0,0,.3)!important}
-html body #app #list .fr>button.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 #123122!important}
+html body #app #list .fr>button.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs.frs:active{}
 /* Medallas especiales bloqueadas: diseño muy oscurecido, apenas se distingue */
 .mg.sp .mdl.off,.mhd.sp .mdl.off{filter:grayscale(1) brightness(.3) contrast(.85) blur(.6px);opacity:.75}
 .mg.sp .med.lkd span,.mg.sp .med.lkd small{opacity:.7}
@@ -1958,7 +1955,7 @@ background:linear-gradient(180deg,rgba(255,255,255,.38) 0,rgba(255,255,255,0) 52
 box-shadow:inset 0 1.5px 0 rgba(255,240,205,.85),inset 0 -3px 6px rgba(120,48,0,.35),0 0 0 1.5px #ffcf8a,0 4px 0 #7a3600,0 8px 12px rgba(0,0,0,.4)}
 html body #app.friends .rqbtn svg{flex:0 0 auto;filter:drop-shadow(0 1px 0 rgba(255,225,170,.6))}
 html body #app.friends .rqbtn .rqc{flex:0 0 auto;min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:13px;background:#6e2a00;color:#fff3dc;font:800 15px/1 Literata,Georgia,serif;text-shadow:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1.5px #ffcf8a}
-html body #app.friends .rqbtn:active,html body #app.friends .rqbtn.pr{transform:translateY(4px);filter:none;box-shadow:inset 0 3px 7px rgba(120,48,0,.5),0 0 0 1.5px #ffcf8a,0 1px 0 #7a3600}
+html body #app.friends .rqbtn:active,html body #app.friends .rqbtn.pr{}
 /* jugador que no es amigo (resultado de búsqueda) */
 .sg{display:flex;flex-direction:column;gap:10px}
 .sgt{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1968,7 +1965,7 @@ html body #app.friends .rqbtn:active,html body #app.friends .rqbtn.pr{transform:
 html body #app .card button.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb{width:100%;padding:10px 12px;font:700 15px/1.15 Literata,Georgia,serif;color:#fff!important;text-shadow:none;border-radius:10px;border:1.5px solid #fff!important;
 background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 52%),linear-gradient(180deg,#37785a,#2c6347 55%,#22513a)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.22),0 2px 0 #123122,0 3px 5px rgba(0,0,0,.3)!important;transform:none}
-html body #app .card button.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb:active:not(:disabled){box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 #123122!important;transform:translateY(2px)}
+html body #app .card button.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb:active:not(:disabled){}
 html body #app .card button.sgb.sent.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb{background:rgba(0,0,0,.3)!important;border:1.5px solid rgba(246,239,220,.4)!important;color:#d9ceb4!important;box-shadow:none!important;opacity:1;filter:none}
 /* menú de solicitudes recibidas */
 .rqls{display:flex;flex-direction:column;gap:10px}
@@ -1981,7 +1978,7 @@ html body #app .card button.sgb.sent.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb.sgb
 html body .ov.c .rqb button{width:44px;height:44px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1.5px solid #101010!important;color:#fff!important;text-shadow:none;transform:none}
 html body .ov.c .rqb .rqy{background:linear-gradient(180deg,rgba(255,255,255,.3) 0,rgba(255,255,255,0) 52%),linear-gradient(180deg,#52c27f,#2f9658 55%,#21743f)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.25),0 3px 0 #0f3a20,0 5px 7px rgba(0,0,0,.35)!important}
 html body .ov.c .rqb .rqn{background:linear-gradient(180deg,rgba(255,255,255,.3) 0,rgba(255,255,255,0) 52%),linear-gradient(180deg,#e0645a,#bd3a2f 55%,#8f261d)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.25),0 3px 0 #4a120c,0 5px 7px rgba(0,0,0,.35)!important}
-html body .ov.c .rqb button:active{transform:translateY(3px);filter:none;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),0 1px 0 rgba(0,0,0,.4)!important}
+html body .ov.c .rqb button:active{}
 @media (max-width:360px){.rqr{padding:8px;gap:6px}.rqi .frn{font-size:15px}.rqa small{font-size:10px}html body .ov.c .rqb button{width:40px;height:40px}.rqb{gap:6px}}
 /* ===== ajustes-buscador-solicitudes (línea original 4781) ===== */
 /* Buscador de Amigos: marco único dorado con la lupa en un cuadrado con cuerpo (el dibujo de la lupa sigue siendo de línea fina) */
@@ -2080,7 +2077,7 @@ html body #app.friends .rqbtn .rqc>*{position:relative}
 .vic.one .mp.vp .vrow{position:relative;z-index:3;flex:0 0 auto;width:100%;display:flex;justify-content:center;padding:6px 0 0}
 /* botones azules con borde dorado (cuadro de modo) */
 .ov.c.sl-modo .mp button{background:linear-gradient(180deg,#34509a 0%,#27407f 45%,#1c2f63 100%)!important;border:2.5px solid #c9a24e!important;border-radius:16px!important;color:#f6efdc!important;font-weight:700!important;text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.55),0 6px 10px rgba(0,0,0,.35)!important}
-.ov.c.sl-modo .mp button:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.55)!important}
+.ov.c.sl-modo .mp button:active{}
 .ov.c.sl-modo #m0{padding:14px!important;font-size:18px!important}
 .sl-bw .b3 button[data-n="-1"]{background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 55%,rgba(0,0,0,.14) 100%),var(--m)!important}
 .vic.one .vrow #vx{color:#f6efdc!important;opacity:1!important}
@@ -2220,7 +2217,7 @@ html body #app.rks .card::before,html body #app.rks .card::after{display:none!im
 
 /* Pantalla «Rankings» */
 html body #app.rks .rkcr{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 26px;border-radius:999px;border:1.5px solid #c9a24e;background:radial-gradient(ellipse at 30% 20%,#33684b,#204733 60%,#13281d);color:#f6efdc;font:800 18px Literata,Georgia,serif;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.35),0 3px 0 #0a140e,0 5px 9px rgba(0,0,0,.4)}
-html body #app.rks .rkcr:active{box-shadow:inset 0 4px 10px rgba(0,0,0,.55),0 1px 0 #0a140e;transform:translateY(2px)}
+html body #app.rks .rkcr:active{}
 html body #app.rks .rkcr .rkpl{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1.5px solid #e3bf5e;border-radius:50%;color:#e3bf5e;font-size:0;line-height:0;flex:0 0 auto}
 html body #app.rks .rkcr .rkpl svg{display:block;width:14px;height:14px}
 html body #app.rks .rkh{font-weight:800}
@@ -2241,7 +2238,7 @@ html body #app.rks .rkg svg{display:block}
 
 /* Cabecera del ranking: botones de atrás y engranaje iguales, con relieve y símbolo centrado */
 html body #app.rks .rkb{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:15px;color:#f0d98a;line-height:0;font-size:0;background:var(--weave),radial-gradient(ellipse at 30% 20%,#33684b,#204733 60%,#13281d)!important;box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #bf9a44,inset 0 0 0 4px #101010,inset 0 8px 10px rgba(255,255,255,.05),0 3px 7px rgba(0,0,0,.45)!important}
-html body #app.rks .rkb:active{box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #bf9a44,inset 0 0 0 4px #101010,inset 0 4px 10px rgba(0,0,0,.6)!important}
+html body #app.rks .rkb:active{}
 html body #app.rks .rkb svg{display:block;margin:0}
 html body #app.rks .rkbig{color:#e8c766;display:grid;place-items:center;font-size:0}
 html body #app.rks .rkbig svg{display:block}
@@ -2257,7 +2254,7 @@ html body #app.rks .rktabs button span{display:grid;place-items:center;font-size
 html body #app.rks .rktabs button span svg{display:block}
 html body #app.rks .rktabs button.on{color:#1d2a44;border-color:#ffe9a6;background:linear-gradient(180deg,#f3d578 0%,#cfa240 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -4px 6px rgba(120,80,0,.35),0 3px 0 #6b4f12,0 5px 8px rgba(0,0,0,.35)}
 html body #app.rks .rktabs button.on span{color:#1d2a44}
-html body #app.rks .rktabs button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 #0a140e}
+html body #app.rks .rktabs button:active{}
 
 /* Cabecera de tarjeta: título + «?» */
 html body #app.rks .rkcl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 6px}
@@ -2306,7 +2303,7 @@ html body #app.rks .rktr{flex:0 0 auto;display:flex;align-items:center;gap:4px;c
 html body #app.rks .rktr svg{display:block}
 html body #app.rks .rktr b{font:800 20px Literata,Georgia,serif;color:#f6efdc}
 html body #app.rks #rki{border:2px solid #e6e1d2!important;border-radius:14px;color:#fff!important;font-weight:800!important;font-size:17px;padding:12px 14px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),#1f4330!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.3),0 3px 0 #0a140e,0 5px 8px rgba(0,0,0,.35)!important}
-html body #app.rks #rki:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 #0a140e!important}
+html body #app.rks #rki:active{}
 
 /* Partidas: equipos, marcador (verde = ganaste, rojo = perdiste, blanco = no jugaste) */
 html body #app.rks .rkgm{padding:10px 4px 8px;border-top:1px solid rgba(201,162,78,.35)}
@@ -2332,7 +2329,7 @@ html body #app.rks .rkgm.s-l .rkgf .rkres{color:#ff8a80}
 
 /* Mi perfil: «Mis medallas» como «Principales parejas»; ELO centrado con el brillo detrás del número */
 html body #app.profile #mm{border:2.5px solid transparent!important;border-radius:12px;color:#eae2cc;background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,0) 46%) padding-box,linear-gradient(#0f1a3a,#0f1a3a) padding-box,linear-gradient(160deg,#e6e1d2 0%,#d9d4c4 35%,#d9d4c4 65%,#b9b4a4 100%) border-box!important;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 3px 0 2px #101010,0 5px 7px rgba(0,0,0,.2)!important;text-shadow:0 1px 0 rgba(0,0,0,.35);margin-bottom:5px}
-html body #app.profile #mm:active{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28),0 0 0 2px #101010,0 1px 0 2px #101010!important;transform:translateY(2px)}
+html body #app.profile #mm:active{}
 html body #app.profile #mm{font-weight:700;color:#fff}
 html body .pelo{align-self:center!important;background:none!important;position:relative;overflow:hidden}
 html body .pelo b{position:relative;z-index:0}
@@ -2344,7 +2341,7 @@ html body .ov.c.rkcr2 .mpi{padding:0!important;gap:0!important;background:transp
 .rkcr2 .cr2h{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 52px;background:linear-gradient(180deg,#2c6445,#1c4030);color:#fff;border-bottom:2px solid #c9a24e;flex:0 0 auto}
 .rkcr2 .cr2h svg{color:#f0cd6a;display:block;flex:0 0 auto}
 .rkcr2 .cr2h h2{margin:0;color:#fff;font:800 22px Literata,Georgia,serif;text-align:center}
-html body .ov.rkcr2 .cr2x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:0!important;background:rgba(0,0,0,.35)!important;color:#fff!important;box-shadow:none!important;line-height:0;font-size:0}
+html body .ov.rkcr2 .cr2x{position:absolute;right:10px;top:0;bottom:0;margin:auto 0;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:0!important;background:#183327!important;color:#fff!important;box-shadow:none!important;line-height:0;font-size:0}
 .rkcr2 .cr2x svg{color:#fff}
 .rkcr2 .cr2b{padding:12px 14px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;min-height:0;-webkit-overflow-scrolling:touch}
 .rkcr2 .cr2t{display:flex;align-items:center;gap:9px;margin-bottom:6px;color:#fff}
@@ -2398,7 +2395,7 @@ html body #app.rks .rkst b{font-size:19px;line-height:1.15}
 html body #app.rks .rkst small{font-size:13px;line-height:1.1}
 /* botón de partida manual */
 html body #app.rks .rkman{flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 22px;border-radius:999px;border:1.5px solid #c9a24e;background:radial-gradient(ellipse at 30% 20%,#33684b,#204733 60%,#13281d);color:#f6efdc;font:800 16.5px Literata,Georgia,serif;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.35),0 3px 0 #0a140e,0 5px 9px rgba(0,0,0,.4)}
-html body #app.rks .rkman:active{box-shadow:inset 0 4px 10px rgba(0,0,0,.55),0 1px 0 #0a140e;transform:translateY(2px)}
+html body #app.rks .rkman:active{}
 html body #app.rks .rkman svg{display:block;color:#e3bf5e;flex:0 0 auto}
 /* partida manual: cuadros de equipo como los de Nueva partida */
 .rkmn .mnb{display:flex;flex-direction:column;gap:10px}
@@ -2595,7 +2592,7 @@ html body .pelo b::before{top:calc(50% + .0775em)!important;width:190%!important
 #app #list .card.amc{padding:10px 14px 14px;overflow:visible}
 #app #list .amc .amt{display:flex;justify-content:flex-end;gap:8px}
 #app #list .amc .amb{padding:6px 11px;font-size:13px;font-weight:800;border-radius:10px;border:1.5px solid #fff!important;color:#fff!important;text-shadow:none!important;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%),linear-gradient(180deg,#37785a,#2c6347 55%,#22513a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.22),0 2px 0 #123122,0 3px 5px rgba(0,0,0,.3)!important}
-#app #list .amc .amb:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 #123122!important}
+#app #list .amc .amb:active{}
 #app #list .amc .amx{display:flex;align-items:center;gap:14px;margin-top:12px;cursor:pointer}
 #app #list .amc .ama{flex:0 0 auto;display:inline-flex}
 #app #list .amc .amn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1 1 auto}
@@ -2690,7 +2687,7 @@ html body #app#app.profile .top .pmid:not(#zz){background:#f3e2a8!important;colo
 html body #app#app:not(.game) .card :is(button:not(.med):not(.slotb):not(.avb):not(.csel):not(.hq):not(.rked):not(.rkdt):not(.rkdel)):not(#zz),
 html body .ov.c .mp :is(button.ghost,button.cr2,.row>button:not(.cr)):not(#zz),html body #app#app #list .amc .amb:not(#zz),html body #app#app .card button.sgb:not(#zz){
  background:#183327!important;color:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;font-weight:800!important}
-html body #app#app:not(.game) .card button:active,html body .ov.c .mp button:active{transform:translateY(2px)!important;filter:brightness(1.1)!important}
+html body #app#app:not(.game) .card button:active,html body .ov.c .mp button:active{}
 html body #app#app .card button.sgb.sent:not(#zz){background:#ece2c6!important;color:#7c7766!important}
 html body #app#app :is(#de,#rf,#rd):not(#zz),html body .ov.rkcr2 :is(.cr2ab,.cr2op.red):not(#zz){background:#c9463d!important;color:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
 html body #app#app :is(#lo,#bq,#bk):not(#zz){background:#f6efdc!important;color:#1f3a2c!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
@@ -2952,7 +2949,7 @@ html body #app#app.setup .cfgB{padding:8px}
 /* E-72b · retoques: signos con relieve, nombres sin cortar, avatar con aire, «Equipo rival» separado del VS */
 html body #app#app.setup .stB .stv{padding:2px 6px 0}
 html body #app#app.setup .stB button.sm:not(#zz):not(#zy){width:32px;height:32px;border-radius:50%;background:#fbf7ea!important;box-shadow:0 2px 0 rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.12)!important;color:#2f7d4f!important}
-html body #app#app.setup .stB button.sm:not(#zz):not(#zy):active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.2)!important}
+html body #app#app.setup .stB button.sm:not(#zz):not(#zy):active{}
 html body #app#app.setup .stB button.sm svg{width:18px;height:18px}
 html body #app#app.setup .stB .stn{min-width:32px;font-size:27px}
 html body #app#app.setup .tmB .pbn:not(#zz){line-height:1.5!important;padding-bottom:2px;overflow:hidden}
@@ -3015,7 +3012,7 @@ html body #app#app.torneo .tcamp b:not(#zz){font-size:16px}
 html body #app#app.torneo .tcamp .tcamt>span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6b5420}
 /* 3. Crear / Ajustes: título centrado y cuadros más separados */
 html body #app#app.torform .top:not(#zz){position:sticky;justify-content:center;min-height:62px}
-html body #app#app.torform .top button:not(#zz){position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+html body #app#app.torform .top button:not(#zz){position:absolute;left:16px;top:0;bottom:0;margin:auto 0;height:fit-content}
 html body #app#app.torform .top h2:not(#zz){flex:1;width:100%;margin:0;text-align:center}
 html body #app#app.torform .ov.c.rkcr2.tpage:not(#zz){display:flex!important;flex-direction:column;gap:18px;padding-top:6px}
 html body #app#app.torform .tpage>.cr2s:not(#zz){display:flex;flex-direction:column;gap:14px;flex:none;margin:0;padding:18px 16px}
@@ -3104,7 +3101,7 @@ html body .ov.gpn:not(.bet) .mp .opts.g1:not(#z1):not(#z2){display:flex;flex-dir
 html body .ov.gpn:not(.bet) .mp .opts.g1>button:not(.ghost):not(#z1):not(#z2){height:52px;padding:0 14px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;background:linear-gradient(180deg,#fffaf0,#ece0c0)!important;color:#1d2a44!important;font:700 20px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
 html body .ov.gpn:not(.bet) .mp .opts.g1>button.ghost:not(.odb):not(#z1):not(#z2){height:52px;padding:0 14px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important;background:linear-gradient(180deg,#f7d372,#e0a92e)!important;color:#1d2a44!important;font:800 20px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
 html body .ov.gpn:not(.bet) .mp .opts.g1>button.odb:not(#z1):not(#z2){height:48px;border:2px solid rgba(255,255,255,.85)!important;border-radius:999px!important;background:none!important;color:#fff!important;font:800 18px 'DM Sans',ui-rounded,sans-serif!important;text-shadow:none!important;box-shadow:none!important}
-html body .ov.gpn:not(.bet) .mp .opts.g1>button:active:not(#z1):not(#z2){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important}
+html body .ov.gpn:not(.bet) .mp .opts.g1>button:active:not(#z1):not(#z2){}
 /* Pantalla de victoria / derrota (local y conectado): mismo lenguaje que la pantalla VS */
 html body .ov.vic:not(#z1):not(#z2){background:#2f7a4e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);gap:14px;justify-content:center}
 html body .ov.vic .mp.vp:not(#z1):not(#z2){position:relative;border:1px solid rgba(255,255,255,.35)!important;border-image:none!important;border-radius:30px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important;overflow:hidden}
@@ -3128,7 +3125,7 @@ html body .ov.vic .vk-md:not(#z1):not(#z2){border:0!important;background:linear-
 html body .ov.vic .vk-md::before{color:#1f3a2c}
 html body .ov.vic .vrow:not(#z1):not(#z2){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;justify-content:center;flex:0 0 auto}
 html body .ov.vic .vrow #vx:not(#z1):not(#z2):not(#z3){min-width:210px;height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.35)!important;border-radius:999px;background:linear-gradient(180deg,#fffaf0,#ece0c0)!important;color:#1d2a44!important;-webkit-text-fill-color:#1d2a44!important;font:700 20px 'DM Sans',ui-rounded,sans-serif;text-shadow:none!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
-html body .ov.vic .vrow #vx:active:not(#z1):not(#z2):not(#z3){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important}
+html body .ov.vic .vrow #vx:active:not(#z1):not(#z2):not(#z3){}
 html body .ov.vic.one .mp.vp:not(#z1):not(#z2){flex:0 0 auto;min-height:min(46vh,380px);justify-content:center}
 
 /* ===== E-94 · Estética fase 1 ===== */
@@ -3253,7 +3250,7 @@ html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw)::aft
 html body #app#app .tm .tbr button.tres.tjug:not(#zz):not(#zy):not(#zx):not(#zw){background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;color:#1f3a2c!important;border:1.5px solid #c9a24e!important}
 html body #app#app .tm .tbr button.tres.tint:not(#zz):not(#zy):not(#zx):not(#zw){background:#fbf7ea!important;color:#1f5a35!important;border:1.5px solid #2f7a4e!important}
 html body #app#app .tm .tbr button.tres.tcor:not(#zz):not(#zy):not(#zx):not(#zw){background:#fbf7ea!important;color:#5c5a45!important;border:1px solid #cfc29a!important;font-weight:700!important}
-html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw):active{transform:translateY(1px);filter:brightness(.96)}
+html body #app#app .tm .tbr button.tres:not(#zz):not(#zy):not(#zx):not(#zw):active{}
 html body #app.rks .rkbr:not(#zz){display:flex;gap:10px;align-self:stretch;justify-content:center;flex:0 0 auto;margin:0 0 12px}
 html body #app#app.rks .rkbr button:not(#zz):not(#zy):not(#zx){position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:40px;margin:0;padding:0 16px;border-radius:999px!important;font:800 15px/1 "DM Sans",sans-serif!important;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.14)!important;width:auto;flex:0 0 auto}
 html body #app#app.rks .rkbr button:not(#zz):not(#zy):not(#zx)::after{content:"";position:absolute;inset:-6px -3px}
@@ -3454,7 +3451,7 @@ html body #app#app .seg{position:relative;display:flex;flex:0 0 auto;gap:0;paddi
 html body #app#app .seg .segp{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;background:#f6efdc;box-shadow:0 2px 0 rgba(0,0,0,.22);transition:transform .34s cubic-bezier(.4,0,.2,1),width .34s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:0}
 html body #app#app .seg button,.jsheet .seg button{position:relative;z-index:1;flex:1 1 0;min-width:0;margin:0;padding:11px 6px;border:0!important;background:none!important;box-shadow:none!important;color:#f6efdc!important;font:800 15px/1.1 "DM Sans",sans-serif;border-radius:999px;transition:color .34s}
 html body #app#app .seg button.on,.jsheet .seg button.on{color:#1f3a2c!important}
-html body #app#app .seg button:active{transform:none}
+html body #app#app .seg button:active{}
 html body #app#app .segt{border-radius:22px;margin:0 0 8px}
 html body #app#app .segt .segp{border-radius:18px;top:4px;bottom:4px}
 html body #app#app .segt button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;font:700 11.5px/1.1 Literata,Georgia,serif;border-radius:18px}
@@ -3480,7 +3477,7 @@ html body #app#app.rks .rkcard:has(#rki):not(#zz){padding-bottom:5px!important}
 .jsheet .jsh{margin:16px 0 8px;font:800 14px "DM Sans",sans-serif;color:#1f3a2c;letter-spacing:.3px;text-transform:uppercase}
 .jsheet .jso{display:flex;flex-direction:column;gap:10px}
 .jsheet .jsx{position:relative;display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px;border-radius:16px;border:0;background:#fffaf0;color:#1f3a2c;box-shadow:0 2px 0 rgba(31,58,44,.2)}
-.jsheet .jsx:active{transform:translateY(1px)}
+.jsheet .jsx:active{}
 .jsheet .jsx .slic{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;color:#2f7a4e}
 .jsheet .jsx .slic svg{width:34px;height:34px}
 .jsheet .jsq{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -3614,3 +3611,21 @@ html body #app#app.pf2 .pf2rq button.sgb:not(#zz){min-height:48px}
 html body #app#app.pf2:not(#zz):not(#zy){padding-bottom:67px!important}
 html body #app#app.pf2 .pf2l:not(#zz):not(#zy){flex:0 0 auto;margin:auto 0!important;padding:6px 0}
 html body #app#app.pf2 .pf2rq button.sgb svg{width:22px;height:22px}
+
+/* 1. «‹ Atrás» de arriba: mismo tamaño que «‹ Inicio» de Nueva partida (17 px, alto 46). Escoger jugador y documentos legales pasan al mismo estilo crema. */
+html body #app#app:is(.torform,.profile):not(.tabroot) .top>#b:not(#zz):not(#zy){font-size:17px;min-height:46px}
+html body .ov.c .mp.pkr .pkr-bar>button.csback:not(#zz):not(#zy),html body .legal-bar .legal-back:not(#zz):not(#zy){flex:0 0 auto;width:auto;min-height:46px;padding:8px 16px;font:800 17px "DM Sans",ui-rounded,system-ui,sans-serif;text-shadow:none;color:#1f3a2c!important;background:#f6efdc!important;border:0!important;border-radius:999px!important;box-shadow:0 5px 0 rgba(0,0,0,.14)!important}
+html body .ov.c .mp.pkr .pkr-bar b:not(#zz){margin-right:87px}
+/* 3. Pulsación única: baja 2 px y la sombra de relieve se encoge; misma velocidad. Se mueve con «translate» (propiedad aparte) para no pisar el «transform» con el que algunos botones se centran. */
+html body button:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(.seg button):not(#tabbar button){transition:translate .08s ease-out,box-shadow .08s ease-out,filter .08s ease-out!important}
+html body button:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(:disabled):not(.seg button):not(#tabbar button){translate:0 2px!important;filter:brightness(.95)!important}
+html body :is(.top button,.nav button,.menu button.ghost,.menu #rk,.menu #sd,button.gold,#ok,button.cr,.cr2ok,.mnw,.rkcr,.rkman,.rkb,.rqbtn,#de,#rf,#rd,.cr2ab,.cr2op.red,#lo,#bq,#bk,.rktabs button,.csback,.legal-back,#app.game button):is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(:disabled){box-shadow:0 1px 0 rgba(0,0,0,.14)!important}
+/* Tarjetas grandes y barra de abajo: solo se oscurecen, sin bajar */
+html body button:is(.card,.med,.slotb,.avb,.csel,.hq,.tcard,.lk):is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(:disabled):not(.seg button):not(#tabbar button){translate:none!important;filter:brightness(.94)!important}
+html body #tabbar button:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){filter:brightness(.94)!important}
+/* 4. Social */
+html body #app#app.friends:not(.rks)>.seg{margin:4px 0 12px}
+html body #app#app.friends:not(.rks)>.sbx:not(#zz):not(#zy):not(#zx){flex:0 0 auto;width:100%;max-width:none;margin:0 0 8px;--sbh:46px;height:46px;border-radius:23px!important}
+html body #app#app.friends:not(.rks)>.sbx input#sbq:not(#zz):not(#zy){height:46px;padding:0 6px 0 18px;font-size:17px;font-weight:500!important;color:#1f3a2c!important;background:transparent!important}
+html body #app#app.friends:not(.rks)>.sbx input#sbq::placeholder{color:#6b6a5c;opacity:1}
+html body #app#app #list .card.amya:not(#zz){padding:14px 16px;color:#1f3a2c;font-size:17px}

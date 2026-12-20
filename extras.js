@@ -192,7 +192,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   var bar=document.getElementById('tabbar');
   if(!mostrar){if(bar)bar.remove();return}
   var dots={torneos:hay(function(){return tL().some(tPend)}),home:hay(function(){return INV.length}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
-  var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['torneos','Torneos',ICO_TO],['friends','Amigos',ICO_FR],['me','Perfil',ICO_ME]];
+  var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['torneos','Torneos',ICO_TO],['friends','Social',ICO_FR],['me','Perfil',ICO_ME]];
   var btns=it.map(function(x){return'<button type="button" data-tab="'+x[0]+'" aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]&&x[0]!==t?'<i class="tdot"></i>':'')+'</button>'}).join('');
   if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
   var rc=app.getBoundingClientRect();bar.style.left=rc.left+'px';bar.style.width=rc.width+'px';bar.style.right='auto';bar.style.display=document.querySelector('.ov')&&view==='game'?'none':''
@@ -204,7 +204,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   var ind=w.querySelector('.tbi');
   if(ind&&ab&&ab.offsetWidth){var nuevo=!ind._p;if(nuevo)ind.style.transition='none';ind.style.width=ab.offsetWidth+'px';ind.style.height=ab.offsetHeight+'px';ind.style.top=ab.offsetTop+'px';ind.style.transform='translateX('+ab.offsetLeft+'px)';ind._p=1;if(nuevo){void ind.offsetWidth;requestAnimationFrame(function(){ind.style.transition=''})}}
   bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
-   if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends')go('friends');else if(k==='torneos')go('torneos');else irPerfil();app.scrollTop=0};
+   if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends'){SOC_TAB='am';SOC_Q='';go('friends')}else if(k==='torneos')go('torneos');else irPerfil();app.scrollTop=0};
   try{var th=w.offsetHeight;if(th&&bar.style.display!=='none')document.documentElement.style.setProperty('--tbh',(th+12)+'px')}catch(e){}
   if(view==='home')resumen(app);
   vacios(app);
@@ -220,7 +220,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
    men.insertBefore(d,men.firstChild)}catch(e){}
  }
  function vacios(app){
-  app.querySelectorAll('#list .card>span').forEach(function(s){if(s.textContent==='Aún no hay amigos.'){var c=s.parentNode;c.innerHTML='<div class="uxe"><b>Aún no tienes amigos</b><span>Busca a tus compañeros de mus por su nombre o por su Mus ID y envíales una solicitud.</span><button type="button">Buscar jugadores</button></div>';c.querySelector('button').onclick=function(){var q=document.getElementById('sbq');if(q){q.focus();q.scrollIntoView({block:'center'})}}}});
+  app.querySelectorAll('#list .card>span').forEach(function(s){if(s.textContent==='Aún no hay amigos.'){var c=s.parentNode;c.innerHTML='<div class="uxe"><b>Aún no tienes amigos</b><button type="button">Buscar jugadores</button></div>';c.querySelector('button').onclick=function(){SOC_TAB='bq';friends()}}});
   if(view==='rankings'){var h=[].find.call(app.querySelectorAll('p,span,div'),function(e){return !e.children.length&&e.textContent.trim()==='Todavía no estás en ninguna liga.'});if(h&&!app.querySelector('.uxe')){var c=document.createElement('div');c.className='card';c.innerHTML='<div class="uxe"><b>Aún no estás en ninguna liga</b><span>Crea una con tus amigos (mínimo 4 jugadores) y llevad la clasificación y el ELO de cada temporada.</span><button type="button">Crear mi primera liga</button></div>';c.querySelector('button').onclick=function(){var b=document.getElementById('rn');if(b)b.click()};h.replaceWith(c)}}
  }
  /* Redibujar la barra tras cualquier cambio de pantalla */
@@ -244,7 +244,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
 
  /* Guía de bienvenida (solo la primera vez) */
  var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
-  [ICO_FR,'Juega con tus amigos','En «Amigos» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
+  [ICO_FR,'Juega con tus amigos','En «Social» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
   [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO y desbloquean medallas.']];
  function guia(){
   try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
