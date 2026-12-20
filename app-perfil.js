@@ -94,12 +94,14 @@ const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 var SOC_TAB='am',SOC_Q=''; /* E-118: pestaña de Social («am» Amigos | «bq» Buscar jugadores) y última búsqueda hecha */
 function friends(){
   if((S.avisoAm||[]).length){app.innerHTML='';avisoAmigos(friends);return}
-  const P=progress(),mid=meId(),bq=SOC_TAB==='bq';
+  const P=progress(),mid=meId();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Social</h2></div>'
-  +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)
-  +(bq?'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form>':reqBtnHTML())+'<div id="list"></div>';
-  const l=$('#list'),todos=live().filter(f=>f.id!==mid&&!f.gen);
+  +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)+'<div id="socb"></div>';
   const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`};
+  const body=()=>{
+    const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen);
+    box.innerHTML=(bq?'<form class="sbx" id="sbf" autocomplete="off"><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></form>':reqBtnHTML())+'<div id="list"></div>';
+    const l=$('#list');
   const rd=q=>{
     if(!bq){l.innerHTML=todos.length?todos.map(amC).join(''):'<div class="card"><span style="color:var(--mute)">Aún no hay amigos.</span></div>';if(window.fitFx)fitFx(l);return}
     q=String(q||'').trim();
@@ -113,7 +115,6 @@ function friends(){
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(()=>{SOC_TAB='am';SOC_Q='';friends()});return}
     const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
     const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
-  segInit(app.querySelector('.segl'),SOC_TAB,k=>{SOC_TAB=k;friends()});
   if(bq){
     const I=$('#sbq');I.value=SOC_Q;
     const go2=async()=>{const q=I.value.trim();SOC_Q=q;if(q)await buscarMusId(q);if(view==='friends'&&SOC_TAB==='bq')rd(q)};
@@ -121,8 +122,10 @@ function friends(){
     $('#sbg').onclick=go2;
     $('#sbg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go2()}};
     I.oninput=()=>{if(!I.value){SOC_Q='';rd('')}}}
+    const rb=$('#rq');if(rb)rb.onclick=reqMenu};
+  body();
+  segInit(app.querySelector('.segl'),SOC_TAB,k=>{SOC_TAB=k;body()},0);
   $('#b').onclick=()=>go('home');
-  const rb=$('#rq');if(rb)rb.onclick=reqMenu;
 }
 function vsStats(fid){
   const P=progress(),mid=meId(),me=P[mid]||blank(),z={g:0,w:0,l:0};

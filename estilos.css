@@ -3625,7 +3625,14 @@ html body button:is(.card,.med,.slotb,.avb,.csel,.hq,.tcard,.lk):is(:active,.pr)
 html body #tabbar button:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){filter:brightness(.94)!important}
 /* 4. Social */
 html body #app#app.friends:not(.rks)>.seg{margin:4px 0 12px}
-html body #app#app.friends:not(.rks)>.sbx:not(#zz):not(#zy):not(#zx){flex:0 0 auto;width:100%;max-width:none;margin:0 0 8px;--sbh:46px;height:46px;border-radius:23px!important}
-html body #app#app.friends:not(.rks)>.sbx input#sbq:not(#zz):not(#zy){height:46px;padding:0 6px 0 18px;font-size:17px;font-weight:500!important;color:#1f3a2c!important;background:transparent!important}
-html body #app#app.friends:not(.rks)>.sbx input#sbq::placeholder{color:#6b6a5c;opacity:1}
+html body #app#app.friends:not(.rks) #socb>.sbx:not(#zz):not(#zy):not(#zx){flex:0 0 auto;width:100%;max-width:none;margin:0 0 8px;--sbh:46px;height:46px;border-radius:23px!important}
+html body #app#app.friends:not(.rks) #socb>.sbx input#sbq:not(#zz):not(#zy){height:46px;padding:0 6px 0 18px;font-size:17px;font-weight:500!important;color:#1f3a2c!important;background:transparent!important}
+html body #app#app.friends:not(.rks) #socb>.sbx input#sbq::placeholder{color:#6b6a5c;opacity:1}
 html body #app#app #list .card.amya:not(#zz){padding:14px 16px;color:#1f3a2c;font-size:17px}
+
+/* ===== E-119 · Títulos de pestaña iguales, engranaje centrado, Social ===== */
+html body #app#app#app :is(.lstop h2,.friends:not(.rks)>.top h2):not(#zz):not(#zy){font-size:28px;font-weight:800;color:#fff}
+html body #app#app#app.friends:not(.rks)>.top h2:not(#zz):not(#zy){flex:1 1 0;text-align:center}
+html body #app#app .lstop .sbx:not(#zz){flex:0 1 190px;min-width:0}
+html body #app#app.pf2 .pf2g:not(#zz):not(#zy){padding:0!important}
+html body #app#app #socb{display:contents}
