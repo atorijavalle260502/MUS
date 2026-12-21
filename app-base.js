@@ -438,7 +438,7 @@ if(r.ok){await sincAmistades();try{await cargarRankings();tAt=0;await tCargar()}
 /* Mi perfil → Usuarios bloqueados: lista con botón para desbloquear */
 async function bloqueadosDlg(){
 const d=document.createElement('div');d.className='ov c auth';
-d.innerHTML='<div class="mp"><b>Usuarios bloqueados</b><div id="bl" class="atx" style="max-height:48vh;overflow:auto;text-align:left">Cargando…</div><div class="row"><button class="ghost cr2" id="dc">Cerrar</button></div></div>';
+d.innerHTML='<div class="mp"><b>Usuarios bloqueados</b><div id="bl" class="atx" style="max-height:48vh;overflow:auto;text-align:left">Cargando…</div><div class="row"><button class="ghost cr2 pri" id="dc">Cerrar</button></div></div>';
 document.body.appendChild(d);d.querySelector('#dc').onclick=()=>d.remove();
 const B=d.querySelector('#bl');
 const pinta=async()=>{let q;try{q=await sb.rpc('mis_bloqueados')}catch(e){q={error:1}}
@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-121';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-122';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -857,3 +857,13 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
 (()=>{try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return}catch(e){return}
   const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9999;background:#172b1f;color:#e8c766;display:flex;align-items:center;justify-content:center;font-size:44px;letter-spacing:14px';
   v.textContent='♠♥♣♦';document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
+
+/* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
+(function(){const R=document.documentElement,B=[47,122,78];let cur=null;
+  const f=()=>{let c=null;const os=document.querySelectorAll('.ov:not(.gpn)');
+    if(os.length){const cs=getComputedStyle(os[os.length-1]);
+      if(cs.backgroundImage==='none'){const m=(cs.backgroundColor.match(/[\d.]+/g)||[]).map(Number);
+        if(m.length>=3){const a=m.length>3?m[3]:1;if(a>0)c='rgb('+[0,1,2].map(i=>Math.round(m[i]*a+B[i]*(1-a))).join(',')+')'}}}
+    if(c===cur)return;cur=c;
+    if(c){R.style.setProperty('--strip',c);R.classList.add('dimm')}else{R.classList.remove('dimm');R.style.removeProperty('--strip')}};
+  new MutationObserver(f).observe(document.body,{childList:true,subtree:true});f()})();

@@ -49,10 +49,10 @@ function reqMenu(){
   const paint=()=>{
     const L=reqList();if(!L.length){d.remove();friends();return}
     d.querySelector('.mpi').innerHTML='<h2 style="text-align:center">Solicitudes de amistad</h2><div class="rqls">'
-     +L.map(u=>'<div class="rqr"><div class="rqi"><b class="frn">'+esc(u.name)+'</b><span class="frid">#'+esc(musOf(u))+'</span></div>'
+     +L.map(u=>{const V=vistaPerfil(u.id)||{f:u,p:blank()};return '<div class="rqr"><div class="rqh"><span class="rqav">'+avatarHTML(V.f,V.p,44)+'</span><div class="rqi"><b class="frn">'+esc(u.name)+'</b><span class="frid">#'+esc(musOf(u))+'</span></div></div>'
       +'<div class="rqa"><small>¿Aceptar solicitud?</small><div class="rqb"><button type="button" class="rqy" data-ok="'+u.id+'" aria-label="Aceptar solicitud de '+esc(u.name)+'">Aceptar</button>'
-      +'<button type="button" class="rqn" data-no="'+u.id+'" aria-label="Rechazar solicitud de '+esc(u.name)+'">Rechazar</button></div></div></div>').join('')
-     +'</div><button id="dk" class="cr sec" type="button">Cerrar</button>';
+      +'<button type="button" class="rqn" data-no="'+u.id+'" aria-label="Rechazar solicitud de '+esc(u.name)+'">Rechazar</button></div></div></div>'}).join('')
+     +'</div><button id="dk" class="cr pri" type="button">Cerrar</button>';
     d.querySelector('#dk').onclick=()=>{d.remove();friends()};
     d.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{b.disabled=true;acceptReq(b.dataset.ok).then(paint)});
     d.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{b.disabled=true;rejectReq(b.dataset.no).then(paint)});
@@ -137,7 +137,7 @@ function vsStats(fid){
   const pt=me.pt[fid]||z,op=me.op[fid]||z;
   const d=overlay('<h2 style="text-align:center">Tú y '+esc(fname(fid))+'</h2>'
     +row('Como pareja',pt,'Victorias','Derrotas')+row('Como rivales',op,'Tú (victorias)',nm+' (victorias)')
-    +'<button id="dk" class="cr sec">Cerrar</button>');
+    +'<button id="dk" class="cr pri">Cerrar</button>');
   d.querySelector('#dk').onclick=()=>d.remove();
 }
 function overlay(html,cls){const d=document.createElement('div');d.className='ov c'+(cls?' '+cls:'');d.innerHTML='<div class="mp" style="max-height:min(calc(82*var(--vh)),calc(calc(100*var(--vh)) - 90px));overflow:hidden"><div class="mpi">'+html+'</div></div>';document.body.appendChild(d);return d}
@@ -162,7 +162,7 @@ function medalInfo(m,p,CL){
     const top=big?'<div class="mtop"><div class="mtl">'+head+'<b>'+medalLbl(m,cl)+'</b></div><div class="mtr"><h2>'+esc(m.name)+'</h2><div class="mph">'+esc(m.desc)+'</div>'+(m.req?'<div class="mhow"><small>Cómo se consigue</small>'+esc(m.req(nx!==undefined?nx:m.goals[m.goals.length-1]))+'</div>':'')+'</div></div>':'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">'+head+'<h2>'+esc(m.name)+'</h2><div style="color:var(--mute)">'+esc(m.desc)+'</div><b>'+medalLbl(m,cl)+'</b></div>';
     d.querySelector('.mpi').classList.add('mdet');d.querySelector('.mpi').innerHTML=top
       +(m.soon?'<div style="color:var(--mute)">Disponible en una próxima versión.</div>':(nx!==undefined?'<div><div class="bar"><i style="width:'+Math.round(100*vv/nx)+'%;background:'+TIERC[Math.max(0,cl-1)][0]+'"></i></div><div style="margin-top:4px">Siguiente nivel ('+LV[cl]+'): '+'<span style="white-space:nowrap">'+fmt(vv)+' / '+fmt(nx)+'</span></div></div>':'<div><b>¡Nivel máximo alcanzado!</b></div>'))
-      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(Math.max(0,cl-1))+'>Reclamar medalla</button>':'')+(CL&&cl>0&&!m.soon?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr sec">Cerrar</button>'+(nt?'<div class="mnota">* '+esc(nt)+'</div>':'');
+      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(Math.max(0,cl-1))+'>Reclamar medalla</button>':'')+(CL&&cl>0&&!m.soon?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr'+((pd||(CL&&cl>0&&!m.soon))?' sec':' pri')+'">Cerrar</button>'+(nt?'<div class="mnota">* '+esc(nt)+'</div>':'');
     d.querySelector('#dk').onclick=()=>{if(d._fly)d._fly.remove();d.remove();if(claimed)(view==='medallas'?medallas():profile())};
     if(anim)flyMedal(d,d.querySelector('.mhd'),medal(m,cl,big?d.querySelector('.mhd').offsetWidth:88),pd);
     const ds=d.querySelector('#dst');if(ds&&!ds.disabled)ds.onclick=()=>{medMarcar(m.id);draw(false)};
@@ -177,7 +177,7 @@ function secInfo(m,p,CL){
     const u=p.sec[m.id],pd=!!u&&!!CL&&!CL[m.id],von=!!u&&!pd;
     const head=anim?'<div class="mhd sp lg"><span class="mold">'+medal(m,0,132)+'</span><span class="mnew">'+medal(m,SPEC,132)+'</span></div>':'<div class="mhd sp lg'+(pd?' hp':'')+'">'+medal(m,von?SPEC:0,132)+'</div>';
     d.querySelector('.mpi').classList.add('mdet');d.querySelector('.mpi').innerHTML='<div class="mtop"><div class="mtl">'+head+'<b>Medalla especial</b></div><div class="mtr"><h2>'+esc(m.name)+'</h2><div class="mph">'+esc(m.desc)+'</div><div class="mhow"><small>Cómo se consigue</small>'+(u?esc(m.req):'?')+'</div></div></div>'
-      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(6)+'>Reclamar medalla</button>':'')+(CL&&von?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr sec">Cerrar</button>'+(m.nota&&u?'<div class="mnota">* '+esc(m.nota)+'</div>':'');
+      +(pd?'<button class="rcl lat" data-rc="'+m.id+'"'+rclStyle(6)+'>Reclamar medalla</button>':'')+(CL&&von?destBtn(medEsDest(m.id,p)):'')+'<button id="dk" class="cr'+((pd||(CL&&von))?' sec':' pri')+'">Cerrar</button>'+(m.nota&&u?'<div class="mnota">* '+esc(m.nota)+'</div>':'');
     d.querySelector('#dk').onclick=()=>{if(d._fly)d._fly.remove();d.remove();if(claimed)(view==='medallas'?medallas():profile())};
     if(anim)flyMedal(d,d.querySelector('.mhd'),medal(m,SPEC,d.querySelector('.mhd').offsetWidth),false);
     const ds=d.querySelector('#dst');if(ds&&!ds.disabled)ds.onclick=()=>{medMarcar(m.id);draw(false)};
@@ -347,7 +347,7 @@ function profile(){
   +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
   app.classList.add('pf2');
   const volver=()=>{if(profPila.length)profAtras();else go(profBack==='home'?'friends':profBack)};
-  const menu=(tit,bt)=>{const d=overlay('<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="ghost'+(x[2]?' rj':'')+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><button id="mx" class="cr sec" type="button">Cerrar</button>');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
+  const menu=(tit,bt)=>{const d=overlay('<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="ghost'+(x[2]?' rj':'')+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><button id="mx" class="cr pri" type="button">Cerrar</button>');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
   if(ajustes){$('#ct').onclick=e=>{e.preventDefault();contactoDlg()};
     $('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
       d.querySelector('#sq').onclick=()=>{d.remove();bloqueadosDlg()};
@@ -373,7 +373,7 @@ $('#pmid').onclick=()=>musCopiar(f);
   {const go2=()=>go('medallas');$('#mdall').onclick=go2;app.querySelectorAll('[data-md]').forEach(b=>b.onclick=go2)}
   const goP=(b,d)=>{b.onclick=()=>{if(d)d.remove();abrirPerfil(b.dataset.pid,true)};b.onkeydown=e=>{if(e.key==='Enter')b.onclick()}};
   app.querySelectorAll('.mt [data-pid],.pf2bp [data-pid]').forEach(b=>goP(b));
-  const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr sec">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
+  const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr pri">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
   const cxb=$('[data-cx]');if(cxb)cxb.onclick=()=>cancelSolDlg(f.id,()=>profile());const sta=$('[data-sta]');if(sta)sta.onclick=()=>vsStats(f.id);const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
 }
 

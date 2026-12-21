@@ -3650,7 +3650,6 @@ html body .ov.c .rqb button:not(#q):not(#q):not(#q){flex:1 1 0;width:auto;height
 html body .ov.c .rqb button.rqy:not(#q):not(#q):not(#q){background:#2f7a4e!important}
 html body .ov.c .rqb button.rqn:not(#q):not(#q):not(#q){background:#b5483c!important}
 /* 3. Franjas de arriba y abajo (zonas seguras): también se oscurecen con un diálogo abierto (rgba(16,40,26,.55) sobre #2f7a4e) */
-html:has(body>.ov.c:not(.gpn):not(#q))::before,html:has(body>.ov.c:not(.gpn):not(#q))::after{background:#1e4d31!important}
 html::before{transition:background-color .3s ease}
 
 /* ===== E-121 · Dorado solo para entrar en partida, verde oscuro único, invitaciones, vacíos y píldora ===== */
@@ -3673,4 +3672,19 @@ html body #app.rks .rkcard:has(.rkscr>.rkn0):not(#q):not(#q):not(#q){display:fle
 html body #app.rks .rkcard .rkscr:has(>.rkn0):not(#q):not(#q):not(#q){flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center}
 html body #app.rks .rkcard .rkscr>.rkn0:not(#q):not(#q):not(#q){margin:0;text-align:center}
 /* 3. Franjas de las zonas seguras: el fondo de la página también se oscurece con un diálogo abierto */
-html:has(body>.ov.c:not(.gpn):not(#q):not(#q)){background-color:#1e4d31!important}
+
+/* ===== E-122 · Franjas con cualquier diálogo, acceso en verde, texto de pastillas, avatar en solicitudes y botón único en verde oscuro ===== */
+/* 1. Franjas: el color lo calcula app-base.js a partir del propio diálogo abierto (clase dimm en <html>) */
+html.dimm{background-color:var(--strip)!important}
+html.dimm::before,html.dimm::after{background:var(--strip)!important}
+/* 2. Iniciar sesión: sin dorado en enlaces, foco ni ojo */
+html body .ov.auth .mp>button.alk:not(#q):not(#q):not(#q):not(#q){color:#123C26!important;text-decoration-color:#123C26!important}
+html body .ov.auth :focus-visible,html body .ov.auth input:focus:not(#q):not(#q):not(#q):not(#q){outline-color:#123C26!important;border-color:#123C26!important}
+html body .ov.auth .pw .pwe:not(#q):not(#q):not(#q),html body .ov.auth .pw .pwe:active:not(#q):not(#q):not(#q){color:#8FAE9B!important}
+/* 3. Texto de las pastillas planas: misma caja que las doradas */
+html body .ov.c .row button.ghost:not(#q):not(#q):not(#q){padding:12px 10px;line-height:19.55px}
+/* 4. Avatar en las solicitudes de amistad */
+html body .ov.c .rqh:not(#q):not(#q){display:flex;align-items:center;gap:12px;min-width:0}
+html body .ov.c .rqav:not(#q):not(#q){flex:0 0 44px;width:44px;height:44px;display:inline-flex;margin-left:4px}
+/* 5. Botón único: verde oscuro */
+html body .ov.c .mp button.pri:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#123C26!important;color:#f6efdc!important;border:0!important;text-shadow:none!important}

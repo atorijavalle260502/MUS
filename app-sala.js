@@ -358,11 +358,11 @@ function txtEv(e){
     case'juego':return n+': ¡juego para '+eq+'!';case'ordago':return n+' anotó un órdago';case'deshacer':return n+' deshizo una acción';case'reinicio':return 'Partida reiniciada';case'inicio':return 'Empieza la partida';
     case'entra':return nomPuesto(e.puesto)+' se ha conectado';case'sale':return 'Un jugador ha salido';default:return null}}
 const logSala=des=>{const ls=SL.ev.map(e=>[e,txtEv(e)]).filter(x=>x[1]).slice(-10).reverse();
-  return '<div class="ov c"><div class="mp"><b>Últimas acciones</b><div class="sl-log">'+(ls.length?ls.map(([e,t])=>'<p'+(e.deshecho?' class="dz"':'')+'>'+esc(t)+'</p>').join(''):'<p>Todavía no hay acciones.</p>')+'</div><div class="row">'+(des?'<button class="ghost" id="sldes">Deshacer: '+esc(txtEv(des))+'</button>':'')+'<button id="slcl">Cerrar</button></div></div></div>'};
+  return '<div class="ov c"><div class="mp"><b>Últimas acciones</b><div class="sl-log">'+(ls.length?ls.map(([e,t])=>'<p'+(e.deshecho?' class="dz"':'')+'>'+esc(t)+'</p>').join(''):'<p>Todavía no hay acciones.</p>')+'</div><div class="row">'+(des?'<button class="ghost" id="sldes">Deshacer: '+esc(txtEv(des))+'</button>':'')+'<button id="slcl" class="pri">Cerrar</button></div></div></div>'};
 const jugSala=()=>{const due=SL.duenoId&&SL.duenoId===SL.yo,esp=SL.mem.filter(m=>m.rol==='espectador'&&m.estado==='dentro');
   const fila=m=>'<p><i class="sl-dot'+(m.puesto!=null&&presOn(m.puesto)?' on':'')+'"></i>'+esc(m.nombre||'Jugador')+(m.user_id===SL.duenoId?' · dueño':'')+((due&&m.user_id!==SL.yo&&m.estado!=='invitado')||(due&&m.estado==='invitado')?' <button class="ghost sl-ex" data-ex="'+m.user_id+'">Expulsar</button>':'')+(m.user_id!==SL.yo?' <button class="ghost sl-ex" style="border:1.5px solid rgba(190,84,74,.7);color:#eeb0a8;background:rgba(110,28,24,.32)" data-rp="'+m.user_id+'" data-rb="'+(m.anonimo?'0':'1')+'" data-rn="'+esc(m.nombre||'Jugador')+'">Denunciar</button>':'')+'</p>';
   const jugs=[0,1,2,3].map(p=>{const m=memP(p);return m?fila(m):'<p><i class="sl-dot"></i>Jugador '+(p+1)+' · libre</p>'}).join('');
-  return '<div class="ov c"><div class="mp"><b>Sala '+esc(SL.codigo)+'</b><div class="sl-log">'+jugs+(esp.length?'<p class="sl-sub">Espectadores ('+esp.length+')</p>'+(due?esp.map(fila).join(''):''):'')+'</div><div class="row"><button id="slpc">Cerrar</button></div></div></div>'};
+  return '<div class="ov c"><div class="mp"><b>Sala '+esc(SL.codigo)+'</b><div class="sl-log">'+jugs+(esp.length?'<p class="sl-sub">Espectadores ('+esp.length+')</p>'+(due?esp.map(fila).join(''):''):'')+'</div><div class="row"><button id="slpc" class="pri">Cerrar</button></div></div></div>'};
 function ligar(des){
   const q=s=>app.querySelector(s),qa=s=>app.querySelectorAll(s);
   q('#slx').onclick=()=>{SL.menu=true;pintar()};
@@ -437,7 +437,7 @@ function jugarDlg(){
   const cerrar=fn=>{
     if(JS_ST==='opening'){JS_Q=()=>cerrar(fn);return}
     if(JS_ST!=='open')return;
-    JS_ST='closing';JS_RE=false;document.documentElement.classList.remove('jsop');P.style.transition='';P.style.transform='';d.classList.remove('on');
+    JS_ST='closing';JS_RE=false;P.style.transition='';P.style.transform='';d.classList.remove('on');
     setTimeout(()=>{d.remove();document.documentElement.classList.remove('jsop');JS_ST='closed';if(fn){JS_RE=false;fn()}else if(JS_RE){JS_RE=false;jugarDlg()}},JS_MS)};
   d.querySelector('.jsb').onclick=()=>cerrar();
   /* deslizar hacia abajo para cerrar */
