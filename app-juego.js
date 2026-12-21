@@ -1,6 +1,6 @@
 function half(i){
   const g=S.game,soon=S.cfg.meta-g.pts[i]<=5;
-  const lado=k=>'<div class="k'+k+'"><span>'+pair(k).replace(' y ','<br>y ')+'</span><strong>'+g.pts[k]+'</strong><small>J '+g.jg[k]+(g.inf?'':' · V '+g.vc[k])+'</small></div>';
+  const lado=k=>'<div class="k'+k+'"><span>'+nomA(k*2)+'<br>y '+nomA(k*2+1)+'</span><strong>'+g.pts[k]+'</strong><small>J '+g.jg[k]+(g.inf?'':' · V '+g.vc[k])+'</small></div>';
   return '<div class="half nh'+(i?' rot':'')+'" data-t="'+i+'"><div class="nsc'+(soon?' soon':'')+'">'+lado(i)+lado(1-i)+'</div>'+nbot(i,'data-t="'+i+'" ','','data-ord="1"')+'</div>';
 }
 function strip(i){
@@ -15,15 +15,11 @@ const snap=g=>JSON.stringify({pts:g.pts,jg:g.jg,vc:g.vc,mesa:g.mesa||{}});
 const LI={G:'<path d="M7 13l10 9 7-13 7 13 10-9-4 21H11z" fill="currentColor"/><rect x="11" y="37" width="26" height="4" fill="currentColor"/>',C:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M21 14h6l7 20h-5l-1.3-4h-7.4L19 34h-5zm3 6-2.300 6h4.600z" fill="currentColor" fill-rule="evenodd"/>',P:'<rect x="9" y="15" width="19" height="28" rx="3.500" fill="currentColor" transform="rotate(-22 18 29)"/><rect x="21" y="6" width="20" height="29" rx="3.500" fill="currentColor" stroke-width="2.600" style="stroke:var(--g,#1f6f46)" transform="rotate(13 31 20)"/>',J:'<rect x="11" y="4" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="24" y="33" text-anchor="middle" font-size="25" font-weight="900" font-family="DM Sans,sans-serif" fill="currentColor">J</text>'};
 const lanceIcon=(l,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true">'+LI[l]+'</svg>';
 const EXIT='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>';
-let menu=false;
 const NGL={G:'♛',C:'A',P:'♠',J:'J'};
 const chipHTML=(l,n)=>'<div class="chip" data-chip="'+l+'"><b style="color:#1d4f7a">'+ul(n)+'</b><b class="rot" style="color:#b3392f">'+ul(n)+'</b>'+lanceIcon(l,20)+(sel===l?'<button class="del" data-del="'+l+'" aria-label="Quitar puntos">✕</button>':'')+'</div>';
 let ordOpen=false;
 function ordPanel(rot){
   return '<div class="mp'+(rot?' rot':'')+'"><b>¿Quién ha ganado el órdago?</b><div class="opts g1 odo">'+[0,1].map(i=>'<button data-od="'+i+'">'+pair(i)+'</button>').join('')+'<button class="ghost odb" data-od="x">‹ Atrás</button></div></div>';
-}
-function menuPanel(rot){
-  return '<div class="mp'+(rot?' rot':'')+'"><b>Partida</b><div class="opts g1"><button data-menu="r">Reiniciar partida</button><button data-menu="t">Terminar partida</button><button data-menu="q">Salir al inicio</button><button class="ghost" data-menu="x">Seguir jugando</button></div></div>';
 }
 function pickPanel(rot){
   const l=pick,nm=LAN.find(x=>x[0]===l)[1],g=S.game;
@@ -45,15 +41,9 @@ function wire(){
     betTmp=Math.max(1,Math.min(60,betTmp+ +v));game()});
   app.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{const v=b.dataset.amt;if(v==='x'){pick=null;game()}else setChip(pick,+v)});
   app.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{ordOpen=true;game()});
-  app.querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{const v=b.dataset.od,g=S.game;ordOpen=false;
-    if(v==='x'){game();return}
-    const w=+v;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2),l:g.p.slice((1-w)*2,(1-w)*2+2)}];add(w,S.cfg.meta-g.pts[w])});
+  app.querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{ordOpen=false;if(b.dataset.od==='x')game();else ordGana(+b.dataset.od)});
+  app.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sel=null;setChip(b.dataset.del,0)});
-  app.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>{const v=b.dataset.menu,g=S.game;
-    if(v==='x'){menu=false;game()}
-    else if(v==='t'){menu=false;game();endGame()}
-    else if(v==='q'){menu=false;go('home')}
-    else dlg('¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.',{cancel:1,ok:'Reiniciar'},()=>{g.pts=[0,0];g.jg=[0,0];g.vc=[0,0];g.mesa={};g.hist=[];g.pal=[0,0];g.rs=[0,0];g.pz=[0,0];g.rsf=[false,false];g.jt=[0,0];g.ord=[];menu=false;save();game()})});
   app.querySelectorAll('.chip').forEach(ch=>{
     let sx,sy,mv=false,on=false;
     ch.onpointerdown=e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;mv=false;on=true;ch.setPointerCapture(e.pointerId);ch.style.zIndex=20};
@@ -72,11 +62,92 @@ function wire(){
 function game(){
   if(S.game&&S.game.sala){game_sala();return}
   const g=S.game;g.mesa=g.mesa||{};
+  if(tapete()==='c'){clasico();return}
   const cells=LAN.map(([l])=>'<div class="slot ns"><b class="cn" data-pick="'+l+'">'+l+'</b><b class="cn r" data-pick="'+l+'">'+l+'</b>'+(g.mesa[l]?chipHTML(l,g.mesa[l]):'<span class="plus" data-pick="'+l+'">'+lanceIcon(l,40)+'</span>')+'</div>').join('');
-  app.innerHTML='<div class="table nt">'+half(1)+'<div class="mid"><div class="mesa"><button class="sm" id="b" aria-label="Menú de la partida">'+EXIT+'</button>'+cells+'</div></div>'+half(0)+'</div>'+(pick?'<div class="ov gpn bet">'+betPanel(1)+betPanel(0)+'</div>':'')+(menu?'<div class="ov gpn">'+menuPanel(1)+menuPanel(0)+'</div>':'')+(ordOpen?'<div class="ov gpn">'+ordPanel(1)+ordPanel(0)+'</div>':'');
+  app.innerHTML='<div class="table nt">'+half(1)+'<div class="mid"><div class="mesa"><button class="sm" id="b" aria-label="Ajustes">'+RAYAS+'</button>'+cells+'</div></div>'+half(0)+'</div>'+(pick?'<div class="ov gpn bet">'+betPanel(1)+betPanel(0)+'</div>':'')+(ordOpen?'<div class="ov gpn">'+ordPanel(1)+ordPanel(0)+'</div>':'');
   wire();
-  $('#b').onclick=()=>{menu=true;pick=null;sel=null;game()};
+  $('#b').onclick=()=>{pick=null;sel=null;game();ajustes()};
 }
+/* E-124 · Tapete Clásico, ajustes y asignar jugadores dentro de la partida */
+const RAYAS='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+const MASP='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c0-4 3-6.2 6.5-6.2s6.500 2.2 6.500 6.2M19 6.500v6M16 9.500h6"/></svg>';
+const tapete=()=>{try{return localStorage.getItem('musTapete')==='k'?'k':'c'}catch(e){return'c'}};
+const asgBtn=s=>S.game.tor||S.game.p[s]===meId()?'':'<button type="button" class="asg" data-as="'+s+'" aria-label="Asignar jugador">'+MASP+'</button>';
+const nomA=s=>esc(fname(S.game.p[s]))+asgBtn(s);
+function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2),l:g.p.slice((1-w)*2,(1-w)*2+2)}];add(w,S.cfg.meta-g.pts[w])}
+
+const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
+const piedra='<svg class="lau" viewBox="0 0 24 24" aria-hidden="true"><use href="#lau"/></svg>';
+const nPiedras=(g,s)=>VAL[s]===1?g.pts[s>>1]%5:Math.floor(g.pts[s>>1]/5);
+function clasico(){
+  const g=S.game,c=S.cfg;let r=app.querySelector('.clz');
+  if(!r){
+    let pila='';for(let k=0;k<24;k++){const a=k*2.4,d=Math.sqrt(k)*13;pila+='<i style="transform:translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d)+'px) rotate('+k*47+'deg)">'+piedra+'</i>'}
+    const arm='M12 12c-.6-2.600-3.400-3.400-3.400-5.800a3 3 0 0 1 6 0C14.600 8.800 12 9.400 12 12z';
+    app.innerHTML='<div class="clz"><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="oro" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".6" stop-color="#d9a93a"/><stop offset="1" stop-color="#96701c"/></radialGradient></defs><symbol id="lau" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500" fill="url(#oro)" stroke="#7c5a14"/><circle cx="12" cy="12" r="9.300" fill="none" stroke="#8a6718" stroke-width=".8"/><g fill="#7c5a14">'+[0,90,180,270].map(a=>'<path d="'+arm+'" transform="rotate('+a+' 12 12)"/>').join('')+'</g></symbol></svg>'
+      +[0,1,2,3].map(s=>'<div class="cm s'+s+(s>1?' rj':' az')+'" data-s="'+s+'"></div>').join('')
+      +'<div class="cz"><div class="ck alto"></div><div class="cpile">'+pila+'</div><div class="ck"></div></div><div class="cbar"><button type="button" id="cord">ÓRDAGO GANADO</button><button type="button" id="cmenu" aria-label="Ajustes">'+RAYAS+'</button></div></div>';
+    r=app.querySelector('.clz');arrastre(r);
+    $('#cmenu').onclick=ajustes;
+    $('#cord').onclick=()=>{const d=overlay('<h2>¿Quién ha ganado el órdago?</h2><div class="ajb">'+[0,1].map(i=>'<button type="button" class="ghost '+(i?'rj':'az')+'" data-w="'+i+'">'+pair(i)+'</button>').join('')+'<button type="button" class="cr pri" data-w="x">‹ Atrás</button></div>','aj');
+      d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.remove();if(b.dataset.w!=='x'&&S.game===g)ordGana(+b.dataset.w)})};
+  }
+  [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s);
+    m.innerHTML='<div class="ci"><span class="cnm"><b>'+(g.p[s]===meId()?'Tú':esc(fname(g.p[s])))+'</b>'+asgBtn(s)+'</span><span class="cst">'+piedra.repeat(nPiedras(g,s))+'</span><i class="cring">×'+VAL[s]+'</i></div>'});
+  r.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
+  const par=(t,v)=>'<small>'+t+' <b class="bl">'+v[0]+'</b> – <b class="rd">'+v[1]+'</b></small>';
+  r.querySelectorAll('.ck').forEach(k=>k.innerHTML=(c.vacas>1&&!g.inf?par('VACAS',g.vc):'')+par('JUEGOS',g.jg)+'<strong><b class="bl">'+g.pts[0]+'</b><em>–</em><b class="rd">'+g.pts[1]+'</b></strong>');
+}
+/* Solo arrastrar: del montón a una alfombra suma; de la alfombra al centro resta. Un toque no hace nada. Varios dedos a la vez. */
+function arrastre(r){
+  const D={};
+  const fin=(e,ok)=>{const d=D[e.pointerId];if(!d)return;delete D[e.pointerId];if(!d.f)return;d.f.remove();const g=S.game;if(!ok||!g)return;
+    const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
+    if(d.s==null){const m=el.closest('.cm');if(m)add(+m.dataset.s>>1,VAL[+m.dataset.s])}
+    else if(el.closest('.cz')&&nPiedras(g,d.s)>0)add(d.s>>1,-VAL[d.s])};
+  r.onpointerdown=e=>{if(e.target.closest('button'))return;const m=e.target.closest('.cm'),s=m?+m.dataset.s:null;
+    if(m?!nPiedras(S.game,s):!e.target.closest('.cpile'))return;
+    D[e.pointerId]={s,x:e.clientX,y:e.clientY};try{r.setPointerCapture(e.pointerId)}catch(x){}};
+  r.onpointermove=e=>{const d=D[e.pointerId];if(!d)return;if(!d.f){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)return;d.f=document.createElement('i');d.f.className='cfly';d.f.innerHTML=piedra;r.appendChild(d.f)}
+    d.f.style.left=e.clientX+'px';d.f.style.top=e.clientY+'px'};
+  r.onpointerup=e=>fin(e,true);r.onpointercancel=e=>fin(e,false);
+}
+
+function ajustes(){
+  const g=S.game,c=S.cfg;
+  const d=overlay('<h2>Ajustes</h2>'+segHTML('ajs',[['c','Clásico'],['k','Contador']],tapete())+'<div class="ajst"></div><div class="ajb">'+(g.tor?'':'<button type="button" class="ghost" data-m="a">Asignar jugadores</button>')+'<button type="button" class="ghost" data-m="r">Reiniciar partida</button><button type="button" class="ghost" data-m="q">Salir al inicio</button><button type="button" class="ghost" data-m="t">Terminar partida</button><button type="button" class="cr pri" data-m="x">Seguir jugando</button></div>','aj');
+  segInit(d.querySelector('.seg'),tapete(),k=>{try{localStorage.setItem('musTapete',k)}catch(e){}app.innerHTML='';game()},0);
+  /* el mínimo es lo que ya está en juego: cambiar a cuánto se juega nunca hace ganar a nadie */
+  const F=[['meta','Puntos',5,(Math.floor(Math.max(...g.pts)/5)+1)*5,META_MAX]];
+  if(!g.inf)F.push(['juegos','Juegos',1,Math.max(...g.jg)+1,99],['vacas','Vacas',1,Math.max(...g.vc)+1,99]);
+  const pinta=()=>{const h=d.querySelector('.ajst');
+    h.innerHTML=F.map(([k,l,p,lo,hi],i)=>'<div><button type="button" data-i="'+i+'" data-d="-1"'+(g.tor||c[k]-p<lo?' disabled':'')+' aria-label="Menos">−</button><span><small>'+l+'</small><b>'+c[k]+'</b></span><button type="button" data-i="'+i+'" data-d="1"'+(g.tor||c[k]+p>hi?' disabled':'')+' aria-label="Más">+</button></div>').join('');
+    h.querySelectorAll('button').forEach(b=>b.onclick=()=>{const [k,,p]=F[+b.dataset.i];c[k]=+c[k]+p*+b.dataset.d;save();pinta();game()})};
+  pinta();
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const v=b.dataset.m;d.remove();
+    if(v==='t')endGame();
+    else if(v==='q')go('home');
+    else if(v==='a'){const s=overlay('<h2>Asignar jugadores</h2><div class="ajb">'+[0,1,2,3].map(i=>'<button type="button" class="ghost '+(i>1?'rj':'az')+'" data-i="'+i+'">'+esc(fname(g.p[i]))+(g.p[i]===meId()?' (tú)':'')+'</button>').join('')+'<button type="button" class="cr pri" data-i="x">‹ Atrás</button></div>','aj');
+      s.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{s.remove();if(b.dataset.i==='x')ajustes();else asignar(+b.dataset.i)})}
+    else if(v==='r')dlg('¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.',{cancel:1,ok:'Reiniciar'},()=>{g.pts=[0,0];g.jg=[0,0];g.vc=[0,0];g.mesa={};g.hist=[];g.pal=[0,0];g.rs=[0,0];g.pz=[0,0];g.rsf=[false,false];g.jt=[0,0];g.ord=[];save();game()})});
+}
+async function asignar(i){
+  const g=S.game;if(!g||g.tor)return;const liga=!!(g.rk&&g.rk.length);
+  if(liga&&!RK.raw)await cargarRankings();
+  SETUP_RK=liga?g.rk.slice():[];
+  const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!liga||rkPerm().has(f.id))),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);
+  pickerJugador(i,g.p.slice(),{P:progress(),yo,amigos,gen},id=>{
+    if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i)return;
+    if(liga&&j<0&&g.p[i]===me){dlg('En una partida de liga tienes que jugar tú.',{});return}
+    const old=g.p,p=old.slice();if(j>=0)p[j]=p[i];p[i]=id;
+    const m=x=>old.indexOf(x)<0?x:p[old.indexOf(x)];
+    g.ord=(g.ord||[]).map(o=>({w:o.w.map(m),l:o.l.map(m)}));
+    g.tn=[0,1].map(t=>{const a=p.slice(t*2,t*2+2),b=old.slice(t*2,t*2+2),k=[...a].sort().join('|');
+      if(k===[...b].sort().join('|'))return(g.tn||[])[t]||'';
+      return(S.eqp||{})[a.map(x=>x===me?S.uid:x).sort().join('|')]||(S.tnames||{})[k]||''});
+    g.p=p;if(g.lk)pAbrir(g.lk,p);save();game()});
+}
+
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
 function finish(i,inc){
   const g=S.game,c=S.cfg;

@@ -375,6 +375,28 @@ $('#pmid').onclick=()=>musCopiar(f);
   const cxb=$('[data-cx]');if(cxb)cxb.onclick=()=>cancelSolDlg(f.id,()=>profile());const sta=$('[data-sta]');if(sta)sta.onclick=()=>vsStats(f.id);const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
 }
 
+/* Lista «Escoger jugador»: la usan configurar partida y la propia partida (E-124) */
+function pickerJugador(i,cur,o,onPick){
+    const {P,yo,amigos,gen}=o,pool=[...(yo?[yo]:[]),...amigos];
+    const where=id=>cur.findIndex(v=>v===id);
+    const row=(f,own)=>{const j=where(f.id),t=j<0?-1:j>>1,p=P[f.id]||blank();
+      return '<button type="button" class="psr'+(t===0?' tb':t===1?' ta':'')+(own?' on':'')+'" data-id="'+f.id+'">'+avatarHTML(f,p,52)
+        +'<span class="psn"><b>'+esc(f.name)+'</b>'+((yo&&f===yo)||t>=0?'<small>'+[yo&&f===yo?'Tú':'',t>=0?(t?'Equipo rojo':'Equipo azul'):''].filter(Boolean).join(' · ')+'</small>':'')+'</span>'
+        +'</button>'};
+    const placed=pool.filter(f=>where(f.id)>=0).sort((a,b)=>where(a.id)-where(b.id)),free=pool.filter(f=>where(f.id)<0);
+    const mine=yo?[yo]:[],rest=pl=>pl.filter(f=>f!==yo);
+    let h='';
+    if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
+    h+=mine.map(f=>row(f,where(f.id)===i)).join('')+rest(placed).map(f=>row(f,where(f.id)===i)).join('')+rest(free).map(f=>row(f,false)).join('');
+    const d=document.createElement('div');d.className='ov c';
+    d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>Escoger jugador</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
+    document.body.appendChild(d);
+    d.onclick=e=>{if(e.target===d)d.remove()};
+    d.querySelector('.csback').onclick=()=>d.remove();
+    d.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{d.remove();onPick(b.dataset.id)});
+    const on0=d.querySelector('.psr.on');if(on0)on0.scrollIntoView({block:'center'});
+}
+
 function setup(){
   const P=progress(),me=meId();
   const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!SETUP_RK.length||rkPerm().has(f.id))),yo=S.friends.find(x=>x.id===me);
@@ -410,29 +432,10 @@ function setup(){
   const chk2=()=>{chk();fillN(0);fillN(1)};
   [0,1,2,3].forEach(i=>$('#p'+i).onchange=chk2);chk2();
   if(AUTH==='user')cargarEquipos().then(ch=>{if(ch&&view==='setup')chk2()});
-  /* Lista de jugadores: avatar, nombre grande y amarracos; los que ya están en un equipo salen con su color y al elegirlos se mueven */
-  window.musPicker=sel=>{
-    const i=+sel.id.slice(1),cur=[0,1,2,3].map(k=>$('#p'+k).value),pool=[...(yo?[yo]:[]),...amigos],gen=SETUP_RK.length?null:gens[i];
-    const where=id=>cur.findIndex(v=>v===id);
-    const row=(f,own)=>{const j=where(f.id),t=j<0?-1:j>>1,p=P[f.id]||blank();
-      return '<button type="button" class="psr'+(t===0?' tb':t===1?' ta':'')+(own?' on':'')+'" data-id="'+f.id+'">'+avatarHTML(f,p,52)
-        +'<span class="psn"><b>'+esc(f.name)+'</b>'+((yo&&f===yo)||t>=0?'<small>'+[yo&&f===yo?'Tú':'',t>=0?(t?'Equipo rojo':'Equipo azul'):''].filter(Boolean).join(' · ')+'</small>':'')+'</span>'
-        +'</button>'};
-    const placed=pool.filter(f=>where(f.id)>=0).sort((a,b)=>where(a.id)-where(b.id)),free=pool.filter(f=>where(f.id)<0);
-    const mine=yo?[yo]:[],rest=pl=>pl.filter(f=>f!==yo);
-    let h='';
-    if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
-    h+=mine.map(f=>row(f,where(f.id)===i)).join('')+rest(placed).map(f=>row(f,where(f.id)===i)).join('')+rest(free).map(f=>row(f,false)).join('');
-    const d=document.createElement('div');d.className='ov c';
-    d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>Escoger jugador</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
-    document.body.appendChild(d);
-    d.onclick=e=>{if(e.target===d)d.remove()};
-    d.querySelector('.csback').onclick=()=>d.remove();
-    d.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,j=id?where(id):-1;
+  window.musPicker=sel=>{const i=+sel.id.slice(1),cur=[0,1,2,3].map(k=>$('#p'+k).value);
+    pickerJugador(i,cur,{P,yo,amigos,gen:SETUP_RK.length?null:gens[i]},id=>{const j=id?cur.indexOf(id):-1;
       if(j>=0&&j!==i)$('#p'+j).value='';   /* el jugador deja su hueco anterior (queda vacante) */
-      sel.value=id;sel.dispatchEvent(new Event('change',{bubbles:true}));d.remove()});
-    const on0=d.querySelector('.psr.on');if(on0)on0.scrollIntoView({block:'center'});
-  };
+      sel.value=id;sel.dispatchEvent(new Event('change',{bubbles:true}))})};
   $('#b').onclick=()=>{SETUP_CONN=false;go('home')};
   if(SETUP_CONN&&!SETUP_SALA)reservarSala();
   const stLim=()=>app.querySelectorAll('.stB .sm').forEach(b=>{const v=parseInt($('#'+b.dataset.a).textContent)||0;b.disabled=+b.dataset.d<0?v<=+b.dataset.lo:v>=+b.dataset.hi});
@@ -441,6 +444,7 @@ function setup(){
   $('#ok').onclick=()=>{
     const p=[0,1,2,3].map(i=>$('#p'+i).value);
     if(p.some(x=>!x)||new Set(p).size<4){dlg('Elige cuatro jugadores distintos.',{});return}
+    if(SETUP_RK.length&&!SETUP_CONN&&!p.includes(me)){dlg('En una partida de liga tienes que jugar tú.',{});return}
     const n=k=>Math.max(1,parseInt($(k).textContent)||1);
     S.cfg={meta:Math.min(META_MAX,Math.max(5,n('#meta'))),juegos:n('#jv'),vacas:n('#vc')};
     if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
