@@ -3,8 +3,8 @@ function musOf(f){if(!f)return'';if(!f.musId){let h=2166136261;const t=String(f.
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let k=0;k<6;k++){o+=A[h%32];h=Math.imul(h^(h>>>15),2246822519)>>>0;h=(h>>>3)^(h<<7)>>>0;h>>>=0}f.musId=o}return f.musId}
 /* E-113 · Cartelito moderno al copiar el Mus ID y copia directa desde el perfil */
 const ICO_COPIA='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg>';
-function musToast(id){document.querySelectorAll('.mcto').forEach(x=>x.remove());const t=document.createElement('div');t.className='mcto';t.setAttribute('role','status');
-  t.innerHTML='<i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Copiado</span><b>'+id+'</b>';
+function musToast(id,txt){document.querySelectorAll('.mcto').forEach(x=>x.remove());const t=document.createElement('div');t.className='mcto';t.setAttribute('role','status');
+  t.innerHTML='<i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>'+(txt||'Copiado')+'</span>'+(id?'<b>'+id+'</b>':'');
   document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
 function musCopiar(f){const id='#'+musOf(f),ok=()=>musToast(id);
   const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
@@ -38,11 +38,9 @@ const reqBtnHTML=()=>{const n=reqList().length;return n?'<button class="rqbtn" i
 function cancelSolDlg(id,done){dlg('¿Deseas cancelar la solicitud?',{cancel:1,no:'No',ok:'Sí, cancelar',cr:1},async()=>{if(await borrarAmigo(id))done()})}
 function userCard(u){
   const got=(S.reqIn||[]).includes(u.id),sent=(S.reqOut||[]).includes(u.id),V=vistaPerfil(u.id)||{f:u,p:blank()};
-  const btn=got?'<button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button>'
-    :sent?'<button class="sgb sent" type="button" data-cx="'+u.id+'">'+ICO_SOL_OK+'Solicitud enviada</button>'
-    :'<button class="sgb" type="button" data-rq="'+u.id+'">'+ICO_SOL_MAS+'Enviar solicitud de amistad</button>';
+  const btn=got?'':'<button class="ubt'+(sent?' sent':'')+'" type="button" data-'+(sent?'cx':'rq')+'="'+u.id+'" aria-label="'+(sent?'Solicitud enviada':'Enviar solicitud de amistad')+'">'+(sent?ICO_SOL_OK:ICO_SOL_MAS)+'</button>';
   const elo=RK.elo&&RK.elo[u.id]!=null?rkElo(u.id):'—';
-  return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div><div class="usb">'+btn+'</div></div>'}
+  return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="uidr"><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span>'+btn+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div>'+(got?'<div class="usb"><button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button></div>':'')+'</div>'}
 /* Menú con las solicitudes recibidas */
 function reqMenu(){
   const d=overlay('');
@@ -106,12 +104,12 @@ function friends(){
     if(!bq){l.innerHTML=todos.length?todos.map(amC).join(''):'<div class="card"><span style="color:var(--mute)">Aún no hay amigos.</span></div>';if(window.fitFx)fitFx(l);return}
     q=String(q||'').trim();
     if(!q){l.innerHTML='';return}
-    const ya=todos.filter(f=>matchJ(f,q)).slice(0,3),otros=usersAll().filter(u=>u.id!==mid&&!live().some(f=>f.id===u.id)&&matchJ(u,q));
-    l.innerHTML=ya.map(f=>'<div class="card amya"><b>'+esc(f.name)+'</b> ya es tu amigo</div>').join('')+otros.map(userCard).join('')
-      +(ya.length||otros.length?'':'<div class="card"><span style="color:var(--mute)">Sin resultados para «'+esc(q)+'».</span></div>');
+    const otros=usersAll().filter(u=>u.id!==mid&&!live().some(f=>f.id===u.id)&&matchJ(u,q));
+    l.innerHTML=otros.map(userCard).join('')
+      +(otros.length?'':'<div class="card"><span style="color:var(--mute)">Sin resultados para «'+esc(q)+'».</span></div>');
     if(window.fitFx)fitFx(l)};
   rd(bq?SOC_Q:'');
-  l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd(SOC_Q));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(()=>rd(SOC_Q));return}
+  l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd(SOC_Q));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(ok=>{if(ok)musToast('','Solicitud enviada');rd(SOC_Q)});return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(()=>{SOC_TAB='am';SOC_Q='';friends()});return}
     const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
     const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};

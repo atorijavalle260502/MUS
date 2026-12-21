@@ -3688,3 +3688,9 @@ html body .ov.c .rqh:not(#q):not(#q){display:flex;align-items:center;gap:12px;mi
 html body .ov.c .rqav:not(#q):not(#q){flex:0 0 44px;width:44px;height:44px;display:inline-flex;margin-left:4px}
 /* 5. Botón único: verde oscuro */
 html body .ov.c .mp button.pri:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#123C26!important;color:#f6efdc!important;border:0!important;text-shadow:none!important}
+/* E-123 · Buscar jugadores: icono de solicitud junto al Mus ID */
+html body #app#app .amc.usr .uidr{display:flex;align-items:center;gap:8px}
+html body #app#app#app .amc.usr button.ubt:not(#zz){flex:0 0 auto;display:grid;place-items:center;width:34px!important;height:28px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:#123C26!important;color:#f6efdc!important;box-shadow:none!important;position:relative}
+html body #app#app#app .amc.usr button.ubt.sent:not(#zz){background:#cfe9d6!important;color:#17402b!important}
+html body #app#app .amc.usr button.ubt::after{content:"";position:absolute;inset:-6px -4px}
+html body #app#app .amc.usr button.ubt svg{width:19px;height:19px}

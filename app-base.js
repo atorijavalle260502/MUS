@@ -540,7 +540,7 @@ const usersAll=()=>{const s=S.users||[];return s.concat(BUSQ.filter(b=>!s.some(u
 async function enviarSol(id){
   try{const{error}=await sb.from('amistades').insert({de:S.uid,a:id});
     if(error&&error.code!=='23505'){cloudErr();return}}catch(e){cloudErr();return}
-  await sincAmistades()}
+  await sincAmistades();return true}
 /* Elimina la amistad con un jugador (la regla de la base de datos deja borrarla a cualquiera de los dos). Las partidas jugadas juntos se conservan */
 async function borrarAmigo(id){
   try{const{error}=await sb.from('amistades').delete().or('and(de.eq.'+S.uid+',a.eq.'+id+'),and(de.eq.'+id+',a.eq.'+S.uid+')');
@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-122';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-123';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
