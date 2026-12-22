@@ -71,7 +71,8 @@ function game(){
 const RAYAS='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
 const MASP='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c0-4 3-6.2 6.5-6.2s6.500 2.2 6.500 6.2M19 6.500v6M16 9.500h6"/></svg>';
 const tapete=()=>{try{return localStorage.getItem('musTapete')==='k'?'k':'c'}catch(e){return'c'}};
-const asgBtn=s=>S.game.tor||S.game.p[s]===meId()?'':'<button type="button" class="asg" data-as="'+s+'" aria-label="Asignar jugador">'+MASP+'</button>';
+const hueL=s=>!!(S.game.rk&&S.game.rk.length&&!isUuid(tMio(S.game.p[s])));
+const asgBtn=s=>S.game.tor||S.game.p[s]===meId()?'':'<button type="button" class="asg'+(S.game.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+MASP+'</button>';
 const nomA=s=>esc(fname(S.game.p[s]))+asgBtn(s);
 function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2),l:g.p.slice((1-w)*2,(1-w)*2+2)}];add(w,S.cfg.meta-g.pts[w])}
 
@@ -100,12 +101,12 @@ function clasico(){
 /* Solo arrastrar: del montón a una alfombra suma; de la alfombra al centro resta. Un toque no hace nada. Varios dedos a la vez. */
 function arrastre(r){
   const D={};
-  const fin=(e,ok)=>{const d=D[e.pointerId];if(!d)return;delete D[e.pointerId];if(!d.f)return;d.f.remove();const g=S.game;if(!ok||!g)return;
+  const fin=(e,ok)=>{const d=D[e.pointerId];if(!d)return;delete D[e.pointerId];if(!d.f){if(ok&&d.s!=null&&hueL(d.s))setTimeout(()=>asignar(d.s),30);return}d.f.remove();const g=S.game;if(!ok||!g)return;
     const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
     if(d.s==null){const m=el.closest('.cm');if(m)add(+m.dataset.s>>1,VAL[+m.dataset.s])}
     else if(el.closest('.cz')&&nPiedras(g,d.s)>0)add(d.s>>1,-VAL[d.s])};
   r.onpointerdown=e=>{if(e.target.closest('button'))return;const m=e.target.closest('.cm'),s=m?+m.dataset.s:null;
-    if(m?!nPiedras(S.game,s):!e.target.closest('.cpile'))return;
+    if(m?!nPiedras(S.game,s)&&!hueL(s):!e.target.closest('.cpile'))return;
     D[e.pointerId]={s,x:e.clientX,y:e.clientY};try{r.setPointerCapture(e.pointerId)}catch(x){}};
   r.onpointermove=e=>{const d=D[e.pointerId];if(!d)return;if(!d.f){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)return;d.f=document.createElement('i');d.f.className='cfly';d.f.innerHTML=piedra;r.appendChild(d.f)}
     d.f.style.left=e.clientX+'px';d.f.style.top=e.clientY+'px'};
@@ -133,8 +134,9 @@ async function asignar(i){
   const g=S.game;if(!g||g.tor)return;const liga=!!(g.rk&&g.rk.length);
   if(liga&&!RK.raw)await cargarRankings();
   SETUP_RK=liga?g.rk.slice():[];
-  const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!liga||rkPerm().has(f.id))),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);
-  pickerJugador(i,g.p.slice(),{P:progress(),yo,amigos,gen},async id=>{
+  const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=liga?[...rkPerm()].filter(x=>x!==me).map(id=>live().find(f=>f.id===id)||{id,name:SLNOM[id]=rkNom(id)}):live().filter(f=>!f.gen&&f.id!==me),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);
+  const par=g.p[i^1];
+  pickerJugador(i,g.p.slice(),{tit:'Equipo '+(i>>1?'rojo':'azul')+(isUuid(tMio(par))?' · junto a '+fname(par):''),P:progress(),yo,amigos,gen},async id=>{
     if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i)return;
     if(liga&&j<0&&g.p[i]===me){dlg('En una partida de liga tienes que jugar tú.',{});return}
     const old=g.p,p=old.slice();if(j>=0)p[j]=p[i];p[i]=id;
@@ -166,7 +168,7 @@ async function nuevaPartida(o){
 const partidaRapida=()=>nuevaPartida({am:1});
 /* liga: yo y, si la liga (o la unión de las elegidas) tiene justo 4, los otros tres sentados solos; con más, huecos a asignar dentro */
 function partidaLiga(ids){
-  const me=meId(),otros=[...rkPerm(ids)].filter(x=>x!==me&&S.friends.some(f=>f.id===x&&!f.deleted&&!f.gen));
+  const me=meId(),otros=[...rkPerm(ids)].filter(x=>x!==me);otros.forEach(x=>{if(!S.friends.some(f=>f.id===x))SLNOM[x]=rkNom(x)});
   const gen=n=>(S.friends.find(f=>!f.deleted&&f.gen===n)||{}).id,p=[me,gen(2),gen(3),gen(4)];
   if(rkPerm(ids).size===4)otros.forEach((x,k)=>{p[k+1]=x});
   return nuevaPartida({p,rk:ids.slice()})
@@ -183,12 +185,13 @@ async function continuarPartida(){
 }
 /* Salir al inicio guarda la partida; en liga sin los 4 asignados, antes se avisa */
 function salirInicio(){const g=S.game;if(g&&g.rk&&g.rk.length&&!completa(g)){avisoFaltan();return}go('home')}
-function pendFin(){if(S.game&&S.game.fin!=null)setTimeout(avisoFaltan,0)}
+function pendFin(){if(S.game&&S.game.fin!=null&&!S.game.asg)setTimeout(avisoFaltan,0)}
 function avisoFaltan(){
   const g=S.game;if(!g||document.querySelector('.ov.falt'))return;
   const d=overlay('<h2>Si no se asignan los 4, la partida no cuenta</h2><div class="ajb"><button type="button" class="cr pri" data-f="a">Asignar</button><button type="button" class="ghost" data-f="s">Seguir contando</button><button type="button" class="ghost" data-f="x">Salir sin contar</button></div>','aj falt');
   d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const v=b.dataset.f;d.remove();if(S.game!==g)return;
-    if(v==='a')asignar(Math.max(0,g.p.findIndex(x=>!isUuid(tMio(x)))));
+    if(v==='a'){g.asg=1;save();game()}
+   
     else if(v==='x'){anularPartida();go('home')}
     else if(g.fin!=null&&g.pre){S.game=JSON.parse(g.pre);save();game()} /* deshace el último punto: el final queda sin hacer */
     else{delete g.fin;save();game()}})
@@ -259,7 +262,7 @@ function fitBox(root,boxSel,fitSel,center){
 function victory(rec,i,A,B){
   const d=document.createElement('div');d.className='ov vic';
   const nMed=id=>{const a=A[id]||blank(),b=B[id];if(!b)return 0;return FAM.filter(m=>lvl(b,m.id)>lvl(a,m.id)).length+SEC.filter(m=>b.sec[m.id]&&!a.sec[m.id]).length};
-  const tile=id=>{const f=S.friends.find(x=>x.id===id)||{},a=A[id]||blank(),b=B[id]||blank(),dl=b.tr-a.tr,nm=(rec.inv||sinCuenta(id))?0:nMed(id);
+  const tile=id=>{const f=S.friends.find(x=>x.id===id)||{},a=A[id]||blank(),b=B[id]||blank(),dl=b.tr-a.tr,nm=0;
     return '<div class="vk"><div class="vk-av">'+avatarHTML(f,b,64)+'</div><div class="vk-nm">'+esc(fname(id))+'</div>'
     +((rec.am||rec.inv||rec.inc)?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
     +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};

@@ -35,7 +35,7 @@ const ICO_RQ='<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor
 const reqBtnHTML=()=>{const n=reqList().length;return n?'<button class="rqbtn" id="rq" type="button">'+ICO_RQ+'<span>Solicitud de amistad</span><b class="rqc">'+n+'</b></button>':''};
 /* Jugador que no es amigo: solo nombre, Mus ID y amarracos + botón de solicitud */
 /* E-115 · Cancelar una solicitud enviada, solo si se confirma */
-function cancelSolDlg(id,done){dlg('¿Deseas cancelar la solicitud?',{cancel:1,no:'No',ok:'Sí, cancelar',cr:1},async()=>{if(await borrarAmigo(id))done()})}
+function cancelSolDlg(id,done){dlg('¿Deseas cancelar la solicitud?',{cancel:1,no:'No',ok:'Sí, cancelar',cr:1},async()=>{if(await borrarAmigo(id)){musToast('','Solicitud cancelada');done()}})}
 function userCard(u){
   const got=(S.reqIn||[]).includes(u.id),sent=(S.reqOut||[]).includes(u.id),V=vistaPerfil(u.id)||{f:u,p:blank()};
   const btn=got?'':'<button class="ubt'+(sent?' sent':'')+'" type="button" data-'+(sent?'cx':'rq')+'="'+u.id+'" aria-label="'+(sent?'Solicitud enviada':'Enviar solicitud de amistad')+'">'+(sent?ICO_SOL_OK:ICO_SOL_MAS)+'</button>';
@@ -339,8 +339,7 @@ function profile(){
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b>'+fmt(p.w)+'</b><small>'+(p.w===1?'Victoria':'Victorias')+'</small></div><div class="pf2x"><b>'+fmt(p.best)+'</b><small>Mejor racha</small></div></div>'
   +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver todas</button>':'')+'</div><div class="pf2by">'
   +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
-  +'<div class="card pf2c pf2med"><div class="fr"><b>Medallas</b><button class="pf2v" id="mdall" type="button" style="position:relative">Ver todas'+(pend?'<span class="mbadge" style="top:-6px;right:-6px" aria-label="Medallas pendientes"></span>':'')+'</button></div><div class="pf2by">'
-  +(cands.length?'<div class="pf2md">'+cands.map(m=>'<button type="button" class="pf2m" data-md="1">'+medal(m,lv(m),[0,88,80,70,62][cands.length])+'<small>'+esc(m.name)+'</small></button>').join('')+'</div>':'<span class="pf2mu">'+(mine?'Todavía no tienes medallas.':'Todavía no tiene medallas.')+'</span>')+'</div></div>'
+  +'<div class="card pf2c pf2ult"><div class="fr"><b>Última partida</b><button class="pf2v" id="hver" type="button" hidden>Ver más</button></div><div class="pf2by" id="hult"></div></div></div>'
   +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'')
   +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
   app.classList.add('pf2');
@@ -368,7 +367,7 @@ $('#pmid').onclick=()=>musCopiar(f);
         if(error){pn.value=f.name;msg(nombreMalo(error)?NOMBRE_NO:'No se ha podido guardar. Revisa tu conexión.');return}}
       f.name=v;pn.value=v;save();subirResumen()}}
   if(mine)$('#av').onclick=()=>pickAvatar(f,p);
-  {const go2=()=>go('medallas');$('#mdall').onclick=go2;app.querySelectorAll('[data-md]').forEach(b=>b.onclick=go2)}
+     hisPinta(f.id);
   const goP=(b,d)=>{b.onclick=()=>{if(d)d.remove();abrirPerfil(b.dataset.pid,true)};b.onkeydown=e=>{if(e.key==='Enter')b.onclick()}};
   app.querySelectorAll('.mt [data-pid],.pf2bp [data-pid]').forEach(b=>goP(b));
   const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr pri">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
@@ -389,7 +388,7 @@ function pickerJugador(i,cur,o,onPick){
     if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
     h+=mine.map(f=>row(f,where(f.id)===i)).join('')+rest(placed).map(f=>row(f,where(f.id)===i)).join('')+rest(free).map(f=>row(f,false)).join('');
     const d=document.createElement('div');d.className='ov c';
-    d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>Escoger jugador</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
+    d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>'+(o.tit?esc(o.tit):'Escoger jugador')+'</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
     document.body.appendChild(d);
     d.onclick=e=>{if(e.target===d)d.remove()};
     d.querySelector('.csback').onclick=()=>d.remove();
@@ -403,3 +402,23 @@ const pair=i=>esc(fname(S.game.p[i*2]))+' y '+esc(fname(S.game.p[i*2+1]));
 const ul=n=>String(n).replace(/[69]/g,d=>'<u class="u'+(d==='9'?' n9':'')+'">'+d+'</u>');
 const pn=k=>'<small class="pn"><span>'+pair(k)+'</span></small>';
 const nbot=(i,at,dis,od)=>'<div class="nb"><button class="c" '+at+'data-n="1"'+dis+'>+1</button><button class="c" '+at+'data-n="5"'+dis+'>+5</button><button class="m" '+at+'data-n="-1"'+dis+'>−1</button><button class="o" '+od+'>Órdago</button></div>';
+
+/* E-127 · Última partida e historial */
+const HIS={};
+const hisLado=a=>a.map(x=>{const i=x.id===S.uid?meId():x.id;if(!S.friends.some(f=>f.id===i))SLNOM[i]=x.n||'Jugador';return i});
+const hisAvs=a=>'<span class="havs">'+a.map(i=>rkAv(i,38)).join('')+'</span>',hisNom=a=>a.map(i=>esc(fname(i))).join(' y ');
+const hisPill=m=>'<span class="hpill">'+(m.t==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(m.t==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(m.t==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</span>';
+const hisN=v=>v==null?'·':v;
+async function hisPinta(id){
+  const u=id===meId()?S.uid:id;
+  const pinta=()=>{const c=document.getElementById('hult');if(!c||c.dataset.u&&c.dataset.u!==u)return;c.dataset.u=u;const L=HIS[u],m=L&&L[0];
+    if(!m){c.innerHTML='<span class="pf2mu">'+(L?'Sin partidas todavía.':u?'Cargando…':'Sin partidas todavía.')+'</span>';return}
+    const a=hisLado(m.a),b=hisLado(m.b),l=x=>'<span class="hlado">'+hisAvs(x)+'<small>'+hisNom(x)+'</small></span>';
+    c.innerHTML='<div class="hult">'+l(a)+'<b>'+hisN(m.sa)+'–'+hisN(m.sb)+'</b>'+l(b)+'</div>'+hisPill(m);
+    const v=document.getElementById('hver');v.hidden=false;v.onclick=()=>hisVer(L)};
+  pinta();if(!u)return;const r=await rpcSala('historial_de',{p_user:u});
+  if(Array.isArray(r)){HIS[u]=r;pinta()}else if(!HIS[u]){const c=document.getElementById('hult');if(c)c.innerHTML='<span class="pf2mu">No se ha podido cargar.</span>'}}
+function hisVer(L){
+  const fila=(x,s,cl)=>'<div class="hfila '+cl+'">'+hisAvs(x)+'<span>'+hisNom(x)+'</span><b>'+hisN(s)+'</b></div>';
+  const d=overlay('<div class="htop"><button type="button" class="ghost" id="hx">‹ Perfil</button><h2>Historial</h2></div><div class="hlist">'+L.map(m=>'<div class="hcard">'+fila(hisLado(m.a),m.sa,m.gana?'hg':'hp')+fila(hisLado(m.b),m.sb,'')+hisPill(m)+'</div>').join('')+'</div>','hist');
+  d.querySelector('#hx').onclick=()=>d.remove()}

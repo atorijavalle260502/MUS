@@ -23,7 +23,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const $=s=>document.querySelector(s), app=$('#app');
 const PUB={}; // perfiles de otras personas traídos de la nube (no se guardan)
 const SLNOM={}; // nombres de los jugadores de una sala conectada (id → nombre)
-const fname=id=>(S.game&&S.game.nm&&S.game.nm[id])||fname0(id),fname0=id=>{const f=S.friends.find(x=>x.id===id);if(f)return f.name;if(SLNOM[id])return SLNOM[id];{const sg=/^sg([1-4])$/.exec(id);if(sg)return 'Jugador '+sg[1]}if(S.ext&&S.ext[id])return S.ext[id];if(PUB[id]&&PUB[id].name)return PUB[id].name;const m=/^inv([1-4])$/.exec(id);return m?((S.invNames&&S.invNames[id])||'Jugador '+m[1]):'(borrado)'}; // inv1..inv4: jugadores del modo invitado (no son amigos)
+const fname=id=>(S.game&&S.game.nm&&S.game.nm[id])||fname0(id),fname0=id=>{const f=S.friends.find(x=>x.id===id);if(f)return f.name;if(SLNOM[id])return SLNOM[id];if(typeof RK!=='undefined'&&RK.n&&RK.n[id])return RK.n[id];{const sg=/^sg([1-4])$/.exec(id);if(sg)return 'Jugador '+sg[1]}if(S.ext&&S.ext[id])return S.ext[id];if(PUB[id]&&PUB[id].name)return PUB[id].name;const m=/^inv([1-4])$/.exec(id);return m?((S.invNames&&S.invNames[id])||'Jugador '+m[1]):'(borrado)'}; // inv1..inv4: jugadores del modo invitado (no son amigos)
 const live=()=>S.friends.filter(f=>!f.deleted);
 {const c=S.cfg||{};if(!S.cfg||(+c.meta===40&&+c.juegos===3&&+c.vacas===3))S.cfg={meta:30,juegos:3,vacas:1};
 {let t=S.friends.find(f=>!f.deleted&&f.id===S.me)||S.friends.find(f=>!f.deleted&&f.name==='Yo');
@@ -566,7 +566,7 @@ async function sincAmistades(){
     /* ¿Alguno de esos ya no tiene perfil? Entonces su cuenta se eliminó (no solo la amistad) */
     const cand=[...new Set([...S.friends.filter(f=>f.deleted).map(f=>f.id),...Object.keys(S.ext||{}).filter(isUuid)])].filter(id=>id!==S.uid).slice(0,100);
     if(cand.length){const q=await sb.rpc('perfiles_existentes',{p_ids:cand});if(!q.error&&Array.isArray(q.data)){const vivos=new Set(q.data.map(x=>typeof x==='string'?x:Object.values(x)[0]));S.gone=S.gone||{};cand.forEach(id=>{if(vivos.has(id))delete S.gone[id];else S.gone[id]=1})}}
-    BUSQ=BUSQ.filter(b=>!rows.some(r=>r.de===b.id||r.a===b.id));
+    BUSQ=BUSQ.filter(b=>!rows.some(r=>r.estado==='aceptada'&&(r.de===b.id||r.a===b.id)));
     save();
   }catch(e){return false}
   return antes!==JSON.stringify([S.reqIn,S.reqOut,live().map(f=>f.id+'|'+f.name+'|'+f.musId)])}
@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-125';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-127';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -712,7 +712,7 @@ async function subirReclamosYa(){
 let rclT=null;
 function subirReclamos(){clearTimeout(rclT);rclT=setTimeout(subirReclamosYa,500);subirResumen()}
 /* Une lo reclamado aquí y en la nube (se queda el nivel más alto de cada medalla: reclamar no se deshace). true si cambia algo en este móvil */
-async function sincReclamos(){
+async function sincReclamos(){return;
   if(AUTH!=='user'||!S.uid)return false;
   try{const{data,error}=await sb.from('reclamos').select('datos').eq('user_id',S.uid).maybeSingle();
     if(error){DBG.rcl=errTxt(error);return false}
@@ -736,7 +736,7 @@ function logout(){olvidarSesion();AUTH=null;go('welcome')}
 function eliminarCuentaDlg(){
   const d=document.createElement('div');d.className='ov c auth';
   d.innerHTML='<div class="mp"><b>¿Eliminar tu cuenta?</b>'
-   +'<p class="atx just">Se borrarán para siempre tu perfil, tus amistades, tus medallas y los datos guardados en este móvil.</p>'
+   +'<p class="atx just">Se borrarán para siempre tu perfil, tus amistades y los datos guardados en este móvil.</p>'
    +'<p class="atx just">Las partidas compartidas con amigos se conservan sin tu nombre; las que solo eran tuyas se borran.</p>'
    +'<p class="atx just">Esta acción no se puede deshacer.</p>'
    +'<label class="alb" for="ec">Escribe ELIMINAR para confirmar</label><input id="ec" autocomplete="off" autocapitalize="characters" spellcheck="false">'
@@ -776,7 +776,7 @@ const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;sav
 const PRUEBA_RECLAMO=false; // SOLO PRUEBAS: al abrir la app deja medallas del Jugador 1 pendientes de reclamar (se repite en cada recarga). Poner false para quitarlo
 /* ===== Medallas: lo reclamado se guarda por jugador (S.claim[id][medalla] = nivel reclamado; especiales: 1) ===== */
 const meId=()=>live().some(f=>f.id===S.me)?S.me:(live()[0]||{}).id;
-function ensureClaims(P){
+function ensureClaims(P){return;
   S.claim=S.claim||{};let ch=0;P=P||progress();
   if(!S.mig3){S.claim={};S.mig3=1;ch=1}
   if(!S.mig2){Object.values(S.claim).forEach(c=>{delete c.fi;delete c.xrem;delete c.paz});S.mig2=1;ch=1}
@@ -834,9 +834,9 @@ function home(){
   /* E-125 · aviso del cruce de torneo pendiente más reciente (salvo si es el que ya tengo a medias) */
   const sg=AUTH==='user'?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i;
   const tarj=sg&&!propio?'<div class="hav"><div class="havt"><b>'+esc(sg[0].n)+'</b><span>'+esc(tRonda(sg[0],sg[1]))+'</span></div><button type="button" class="hjug'+(tOtro(sg[0],sg[1].i)?' off':'')+'" id="hjg">Jugar</button></div>':'';
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu">'+tarj+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Jugar partida</button>')
+  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu"><div class="hjb">'+tarj+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Jugar partida</button>')+'</div>'
   +'<button class="ghost'+(rkInv().length||rkAvisos()?' late':'')+'" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Ligas</span>'+(rkInv().length||rkAvisos()?'<span class="mbadge" aria-label="Novedades en ligas"></span>':'')+'</button>'
-  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Social'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+mpBadge()+'</button></div></div>';
+  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Social'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+'</button></div></div>';
   if($('#go'))$('#go').onclick=jugarDlg;
   if($('#cont'))$('#cont').onclick=continuarPartida;
   if($('#hjg'))$('#hjg').onclick=()=>tJugar(sg[0],sg[1].i);
@@ -863,8 +863,8 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
   v.textContent='♠♥♣♦';document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
 
 /* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
-(function(){const R=document.documentElement,B=[47,122,78];let cur=null;
-  const f=()=>{let c=null;const os=document.querySelectorAll('.ov:not(.gpn)');
+(function(){const R=document.documentElement,V=[47,122,78],Z=[31,90,60];let cur=null;
+  const f=()=>{let c=null;const z=!!document.querySelector('.clz'),B=z?Z:V;R.classList.toggle('clzon',z);const os=document.querySelectorAll('.ov:not(.gpn)');
     if(os.length){const cs=getComputedStyle(os[os.length-1]);
       if(cs.backgroundImage==='none'){const m=(cs.backgroundColor.match(/[\d.]+/g)||[]).map(Number);
         if(m.length>=3){const a=m.length>3?m[3]:1;if(a>0)c='rgb('+[0,1,2].map(i=>Math.round(m[i]*a+B[i]*(1-a))).join(',')+')'}}}

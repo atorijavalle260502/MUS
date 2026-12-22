@@ -234,8 +234,8 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  /* Guía de bienvenida (solo la primera vez) */
  var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
   [ICO_FR,'Juega con tus amigos','En «Social» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
-  [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO y desbloquean medallas.']];
- function guia(){
+  [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO.']];
+ function guia(){if(document.documentElement.classList.contains('ent'))return setTimeout(guia,500);
   try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
   if(document.querySelector('.uxt'))return;
   var i=0,d=document.createElement('div');d.className='ov c uxt';document.body.appendChild(d);
@@ -257,7 +257,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  var cl=function(v){return Math.max(0,Math.min(1,v))};
  var tm=function(f,ms){var t=setTimeout(f,ms);timers.push(t);return t};
  function parts(){var h=A.querySelector('.hsum'),m=A.querySelector('.menu');
-  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>button,:scope>p'):[]).concat([].slice.call(A.querySelectorAll(':scope>.wnote')))),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
+  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>.hjb,:scope>button,:scope>p'):[]).concat([].slice.call(A.querySelectorAll(':scope>.wnote')))),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
  function apply(p){var o=parts(),H=innerHeight;st.p=p;
   if(o.logo)o.logo.style.transform='translateY('+st.dl*(1-p)+'px)';
   if(o.su)o.su.style.transform='translateY('+st.dp*(1-p)+'px)';
@@ -292,7 +292,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   cap.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
   if(st.auto){
    /* Toque en cualquier momento = saltar la animación */
-   cap.addEventListener('pointerdown',function(){if(!st.done)close()});
+   ['touchstart','pointerdown'].forEach(function(t){cap.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
    tm(function(){measure();apply(0);R.classList.add('ent2');
     /* Espera a que la pantalla de carga (MUS + palos) se haya ido para que se vea la animación entera */
     var w0=Date.now(),esp=function(){if(st.done||st.closing)return;var b=document.getElementById('boot');

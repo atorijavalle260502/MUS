@@ -251,7 +251,7 @@ async function tJugar(t,mid){
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),c={p:30,j:3,v:1,...t.cfg};
   const ids=q.flatMap(p=>t.pr[p]).map(id=>id===S.uid?meId():id);
   const ir=()=>nuevaPartida({p:ids,am:0,rk:[],tor:{t:t.id,mid,q},nm:Object.fromEntries(t.pl.map(p=>[p.id===S.uid?meId():p.id,p.n])),cfg:{meta:c.p,juegos:c.j,vacas:c.v}});
-  if(tVal(t,x))dlg('Al terminar, el resultado anterior queda validado y ya no se podrá corregir.',{cancel:1,ok:'Jugar',cr:1},ir);else ir();
+  if(tVal(t,x))dlg('Al jugar esta ronda se confirmará el resultado de la anterior y no se podrá modificar.',{cancel:1,ok:'Jugar',cr:1},ir);else ir();
 }
 /* Cruce pendiente más reciente (el del torneo con actividad más reciente) para el aviso de Inicio */
 function tSig(){
