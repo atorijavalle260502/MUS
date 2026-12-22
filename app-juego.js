@@ -60,12 +60,11 @@ function wire(){
   });
 }
 function game(){
-  if(S.game&&S.game.sala){game_sala();return}
   const g=S.game;g.mesa=g.mesa||{};
-  if(tapete()==='c'){clasico();return}
+  if(tapete()==='c'){clasico();pendFin();return}
   const cells=LAN.map(([l])=>'<div class="slot ns"><b class="cn" data-pick="'+l+'">'+l+'</b><b class="cn r" data-pick="'+l+'">'+l+'</b>'+(g.mesa[l]?chipHTML(l,g.mesa[l]):'<span class="plus" data-pick="'+l+'">'+lanceIcon(l,40)+'</span>')+'</div>').join('');
   app.innerHTML='<div class="table nt">'+half(1)+'<div class="mid"><div class="mesa"><button class="sm" id="b" aria-label="Ajustes">'+RAYAS+'</button>'+cells+'</div></div>'+half(0)+'</div>'+(pick?'<div class="ov gpn bet">'+betPanel(1)+betPanel(0)+'</div>':'')+(ordOpen?'<div class="ov gpn">'+ordPanel(1)+ordPanel(0)+'</div>':'');
-  wire();
+  wire();pendFin();
   $('#b').onclick=()=>{pick=null;sel=null;game();ajustes()};
 }
 /* E-124 · Tapete Clásico, ajustes y asignar jugadores dentro de la partida */
@@ -115,43 +114,94 @@ function arrastre(r){
 
 function ajustes(){
   const g=S.game,c=S.cfg;
-  const d=overlay('<h2>Ajustes</h2>'+segHTML('ajs',[['c','Clásico'],['k','Contador']],tapete())+'<div class="ajst"></div><div class="ajb">'+(g.tor?'':'<button type="button" class="ghost" data-m="a">Asignar jugadores</button>')+'<button type="button" class="ghost" data-m="r">Reiniciar partida</button><button type="button" class="ghost" data-m="q">Salir al inicio</button><button type="button" class="ghost" data-m="t">Terminar partida</button><button type="button" class="cr pri" data-m="x">Seguir jugando</button></div>','aj');
+  const d=overlay('<button type="button" class="ajx" aria-label="Cerrar">✕</button><h2>Ajustes</h2>'+segHTML('ajs',[['c','Clásico'],['k','Contador']],tapete())+'<div class="ajst"></div><div class="ajb"><button type="button" class="ghost" data-m="r">Reiniciar partida</button><button type="button" class="ghost" data-m="q">Salir al inicio</button><button type="button" class="cr pri" data-m="t">Terminar partida</button></div>','aj');
+  d.querySelector('.ajx').onclick=()=>d.remove();
   segInit(d.querySelector('.seg'),tapete(),k=>{try{localStorage.setItem('musTapete',k)}catch(e){}app.innerHTML='';game()},0);
   /* el mínimo es lo que ya está en juego: cambiar a cuánto se juega nunca hace ganar a nadie */
   const F=[['meta','Puntos',5,(Math.floor(Math.max(...g.pts)/5)+1)*5,META_MAX]];
   if(!g.inf)F.push(['juegos','Juegos',1,Math.max(...g.jg)+1,99],['vacas','Vacas',1,Math.max(...g.vc)+1,99]);
   const pinta=()=>{const h=d.querySelector('.ajst');
-    h.innerHTML=F.map(([k,l,p,lo,hi],i)=>'<div><button type="button" data-i="'+i+'" data-d="-1"'+(g.tor||c[k]-p<lo?' disabled':'')+' aria-label="Menos">−</button><span><small>'+l+'</small><b>'+c[k]+'</b></span><button type="button" data-i="'+i+'" data-d="1"'+(g.tor||c[k]+p>hi?' disabled':'')+' aria-label="Más">+</button></div>').join('');
+    h.innerHTML=F.map(([k,l,p,lo,hi],i)=>'<div><button type="button" data-i="'+i+'" data-d="-1"'+(c[k]-p<lo?' disabled':'')+' aria-label="Menos">−</button><span><small>'+l+'</small><b>'+c[k]+'</b></span><button type="button" data-i="'+i+'" data-d="1"'+(c[k]+p>hi?' disabled':'')+' aria-label="Más">+</button></div>').join('');
     h.querySelectorAll('button').forEach(b=>b.onclick=()=>{const [k,,p]=F[+b.dataset.i];c[k]=+c[k]+p*+b.dataset.d;save();pinta();game()})};
   pinta();
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const v=b.dataset.m;d.remove();
     if(v==='t')endGame();
-    else if(v==='q')go('home');
-    else if(v==='a'){const s=overlay('<h2>Asignar jugadores</h2><div class="ajb">'+[0,1,2,3].map(i=>'<button type="button" class="ghost '+(i>1?'rj':'az')+'" data-i="'+i+'">'+esc(fname(g.p[i]))+(g.p[i]===meId()?' (tú)':'')+'</button>').join('')+'<button type="button" class="cr pri" data-i="x">‹ Atrás</button></div>','aj');
-      s.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{s.remove();if(b.dataset.i==='x')ajustes();else asignar(+b.dataset.i)})}
-    else if(v==='r')dlg('¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.',{cancel:1,ok:'Reiniciar'},()=>{g.pts=[0,0];g.jg=[0,0];g.vc=[0,0];g.mesa={};g.hist=[];g.pal=[0,0];g.rs=[0,0];g.pz=[0,0];g.rsf=[false,false];g.jt=[0,0];g.ord=[];save();game()})});
+    else if(v==='q')salirInicio();
+    else if(v==='r')dlg('¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.',{cancel:1,ok:'Reiniciar'},()=>{g.pts=[0,0];g.jg=[0,0];g.vc=[0,0];g.mesa={};g.hist=[];g.pal=[0,0];g.rs=[0,0];g.pz=[0,0];g.rsf=[false,false];g.jt=[0,0];g.ord=[];delete g.fin;delete g.pre;save();game()})});
 }
 async function asignar(i){
   const g=S.game;if(!g||g.tor)return;const liga=!!(g.rk&&g.rk.length);
   if(liga&&!RK.raw)await cargarRankings();
   SETUP_RK=liga?g.rk.slice():[];
   const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!liga||rkPerm().has(f.id))),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);
-  pickerJugador(i,g.p.slice(),{P:progress(),yo,amigos,gen},id=>{
+  pickerJugador(i,g.p.slice(),{P:progress(),yo,amigos,gen},async id=>{
     if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i)return;
     if(liga&&j<0&&g.p[i]===me){dlg('En una partida de liga tienes que jugar tú.',{});return}
     const old=g.p,p=old.slice();if(j>=0)p[j]=p[i];p[i]=id;
+    if(g.lk){const a=await pAbrirP(g,p);if(S.game!==g)return;if(pRechazo(a)){musToast(null,pTexto(a),true);return}} /* si esa persona ya está en otra partida, el hueco se queda como estaba */
     const m=x=>old.indexOf(x)<0?x:p[old.indexOf(x)];
     g.ord=(g.ord||[]).map(o=>({w:o.w.map(m),l:o.l.map(m)}));
     g.tn=[0,1].map(t=>{const a=p.slice(t*2,t*2+2),b=old.slice(t*2,t*2+2),k=[...a].sort().join('|');
       if(k===[...b].sort().join('|'))return(g.tn||[])[t]||'';
       return(S.eqp||{})[a.map(x=>x===me?S.uid:x).sort().join('|')]||(S.tnames||{})[k]||''});
-    g.p=p;if(g.lk)pAbrir(g.lk,p);save();game()});
+    g.p=p;if(g.fin!=null&&completa(g)){finish(g.fin,0);return}save();game()});
+}
+
+
+/* ===== E-125 · Empezar, continuar y soltar partidas (sin pantalla de configurar: directo al tapete) ===== */
+const completa=g=>g.p.every(x=>isUuid(tMio(x)));
+function anularPartida(){const g=S.game;if(!g)return;if(g.lk)rpcSala('partida_cerrar',{p_j:g.lk});S.game=null;save()}
+/* o: p (asientos; por defecto yo + Jugador 2-4), am (rápida), rk (ligas), tor (cruce), nm (nombres), cfg (puntos/juegos/vacas) */
+async function nuevaPartida(o){
+  if(S.game){tAviso('Ya tienes una partida a medias. Acábala primero.');return false}
+  const gen=n=>(S.friends.find(f=>!f.deleted&&f.gen===n)||{}).id;
+  const g={id:uid(),p:o.p||[meId(),gen(2),gen(3),gen(4)],pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:o.am?1:0,rk:o.rk||[],inf:0};
+  g.lk=g.id;if(o.tor){g.tor=o.tor;g.nm=o.nm}
+  const a=await pAbrirP(g,g.p);
+  if(pRechazo(a)){musToast(null,pTexto(a),true);return false}
+  if(S.game)return false;
+  if(o.cfg)S.cfg=o.cfg;
+  S.game=g;save();go('game');return true
+}
+const partidaRapida=()=>nuevaPartida({am:1});
+/* liga: yo y, si la liga (o la unión de las elegidas) tiene justo 4, los otros tres sentados solos; con más, huecos a asignar dentro */
+function partidaLiga(ids){
+  const me=meId(),otros=[...rkPerm(ids)].filter(x=>x!==me&&S.friends.some(f=>f.id===x&&!f.deleted&&!f.gen));
+  const gen=n=>(S.friends.find(f=>!f.deleted&&f.gen===n)||{}).id,p=[me,gen(2),gen(3),gen(4)];
+  if(rkPerm(ids).size===4)otros.forEach((x,k)=>{p[k+1]=x});
+  return nuevaPartida({p,rk:ids.slice()})
+}
+/* Continuar: antes de seguir se vuelve a comprobar que nadie del cruce o de la partida está ya en otra */
+async function continuarPartida(){
+  const g=S.game;if(!g)return;
+  if(!g.lk||AUTH!=='user'){go('game');return}
+  const a=await pAbrirP(g,g.p);if(S.game!==g)return;
+  if(!pRechazo(a)){go('game');return}
+  const d=overlay('<h2>'+esc(pTexto(a))+'</h2><div class="ajb"><button type="button" class="ghost" data-c="x">Cerrar</button><button type="button" class="cr pri" data-c="a">Anular partida</button></div>','aj');
+  d.querySelector('[data-c="x"]').onclick=()=>d.remove();
+  d.querySelector('[data-c="a"]').onclick=()=>{d.remove();anularPartida();go('home')}
+}
+/* Salir al inicio guarda la partida; en liga sin los 4 asignados, antes se avisa */
+function salirInicio(){const g=S.game;if(g&&g.rk&&g.rk.length&&!completa(g)){avisoFaltan();return}go('home')}
+function pendFin(){if(S.game&&S.game.fin!=null)setTimeout(avisoFaltan,0)}
+function avisoFaltan(){
+  const g=S.game;if(!g||document.querySelector('.ov.falt'))return;
+  const d=overlay('<h2>Si no se asignan los 4, la partida no cuenta</h2><div class="ajb"><button type="button" class="cr pri" data-f="a">Asignar</button><button type="button" class="ghost" data-f="s">Seguir contando</button><button type="button" class="ghost" data-f="x">Salir sin contar</button></div>','aj falt');
+  d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const v=b.dataset.f;d.remove();if(S.game!==g)return;
+    if(v==='a')asignar(Math.max(0,g.p.findIndex(x=>!isUuid(tMio(x)))));
+    else if(v==='x'){anularPartida();go('home')}
+    else if(g.fin!=null&&g.pre){S.game=JSON.parse(g.pre);save();game()} /* deshace el último punto: el final queda sin hacer */
+    else{delete g.fin;save();game()}})
 }
 
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
-function finish(i,inc){
+function finish(i,inc,pre){
   const g=S.game,c=S.cfg;
-  if(g.lk&&!g.okk){if(inc)rpcSala('partida_cerrar',{p_j:g.lk});else{rpcSala('partida_cerrar',{p_j:g.lk}).then(r=>{if(r.ok||r.motivo==='red'){g.okk=1;finish(i,inc)}else{S.game=null;save();go('home');tAviso('Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.')}});return}}
+  /* liga sin los 4 asignados: no se cierra; se avisa (asignar / seguir contando / salir sin contar) */
+  if(!inc&&g.rk&&g.rk.length&&!completa(g)){g.fin=i;if(pre)g.pre=pre;save();game();return}
+  if(g.lk&&!g.okk){pAbrirP(g,g.p).then(a=>{if(S.game!==g)return;
+    if(pRechazo(a)){anularPartida();go('home');tAviso(a.motivo==='contando'?'Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.':pTexto(a)+': la tuya no cuenta.');return}
+    rpcSala('partida_cerrar',{p_j:g.lk});g.okk=1;finish(i,inc)});return}
   const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
@@ -159,16 +209,14 @@ function finish(i,inc){
   const A=progress();ensureClaims(A);if(cuatroCuentas(rec)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
   S.game=null;save();go('home');victory(rec,i,A,B);
 }
-/* Terminar partida: gana quien va por delante (vacas, luego juegos, luego puntos) */
+/* Terminar partida a mano: se anula (sin resultado, sin ELO, sin ganador) y se libera a los jugadores */
 function endGame(){
-  const g=S.game,a=[g.vc[0],g.jg[0],g.pts[0]],b=[g.vc[1],g.jg[1],g.pts[1]];
-  let w=-1;for(let k=0;k<3;k++){if(a[k]!==b[k]){w=a[k]>b[k]?0:1;break}}
-  if(w<0){dlg('Van empatados: todavía no hay ganador. Sigue jugando hasta que una pareja se adelante.',{cr:1});return}
-  const inc=!g.inf;
-  dlg('¿Terminar partida?',{cancel:1,ok:'Terminar',cr:1},()=>finish(w,inc));
+  dlg('¿Terminar la partida? Se anula y no cuenta.',{cancel:1,ok:'Terminar',cr:1},()=>{anularPartida();go('home')});
 }
 function add(i,n,rec){
   const g=S.game,c=S.cfg;
+  if(g.fin!=null){avisoFaltan();return}
+  const pre=g.rk&&g.rk.length&&!completa(g)?JSON.stringify(g):null;
   g.hist.push(snap(g));
   let ev=null;if(rec){g.mesa={...g.mesa};delete g.mesa[rec]}
   g.pts=[...g.pts];g.pts[i]=Math.max(0,g.pts[i]+n);
@@ -181,7 +229,7 @@ function add(i,n,rec){
     if(!g.inf&&g.jg[i]>=c.juegos){if(g.jg[1-i]===0&&c.juegos>=3){g.pz=[...(g.pz||[0,0])];g.pz[i]++}g.vc=[...g.vc];g.vc[i]++;g.jg=[0,0];ev='v'}
     haptico(ev);
     if(g.inf||g.vc[i]<c.vacas)fx(ev,i);
-    if(!g.inf&&g.vc[i]>=c.vacas){finish(i,0);return}
+    if(!g.inf&&g.vc[i]>=c.vacas){finish(i,0,pre);return}
   }
   save();game();
 }
@@ -196,20 +244,6 @@ function fx(k,i){
   d.innerHTML='<div class="flash" style="'+(v?'top:0;height:100%':(i?'top:0':'bottom:0'))+'"></div><div class="ficha '+(v?'vaca ':'juego ')+'f'+i+'"><span class="fs a">'+suit(v?'o':'e',16)+'</span><b>'+(v?'V':'J')+'</b><em>'+(v?'Vaca':'Juego')+'</em><span class="fs z">'+suit(v?'o':'e',16)+'</span></div>';
   if(v)rain(d,26,false);
   document.body.appendChild(d);setTimeout(()=>d.remove(),v?3600:1600);
-}
-const VS_LOGO='escudos'; /* 'escudos' o 'esfera' */
-const VS_IMG={escudos:'img/vs-escudos.webp',esfera:'img/vs-esfera.webp'};
-function vsIntro(){
-  const g=S.game,H=S.hist,PG=progress(),rec=pred=>{let j=0,w=0;H.forEach(h=>[0,1].forEach(i=>{if(pred(h.t[i])){j++;if(h.w===i)w++}}));return[w,j]};
-  const vw=n=>n+(n===1?' victoria':' victorias'),pt=n=>n+(n===1?' partida':' partidas');
-  const d=document.createElement('div');d.className='ov vsi';
-  const cn=typeof SL!=='undefined'&&!!SL&&miEq()!=null,bot=cn?miEq():0;
-  const player=id=>{const f=S.friends.find(x=>x.id===id)||PUB[id]||{},p=PG[id]||blank(),u=id===meId()?S.uid:id;
-    return '<div class="nv-p">'+avatarHTML(f,p,(g.tn||[])[g.p.indexOf(id)>>1]?76:92)+'<b>'+esc(fname(id))+'</b>'+(isUuid(u)?'<span>'+rkElo(u)+'</span>':'')+'</div>'};
-  const grp=(i,pos)=>'<div class="nv-c k'+i+' '+pos+(pos==='t'&&!cn?' rot':'')+((g.tn||[])[i]?'"><h3>'+esc(tname(i))+'</h3><div>':' sinnom"><div>')+player(g.p[i*2])+player(g.p[i*2+1])+'</div></div>';
-  d.className='ov nvs';d.innerHTML=grp(1-bot,'t')+'<i class="nv-vs">VS</i>'+grp(bot,'b');
-  document.body.appendChild(d);
-  d.onclick=()=>{if(d.dataset.x)return;d.dataset.x=1;d.style.opacity=0;setTimeout(()=>d.remove(),400)};
 }
 /* Ajusta el contenido a la altura disponible: si no cabe, lo reduce (nunca se corta) */
 function fitBox(root,boxSel,fitSel,center){

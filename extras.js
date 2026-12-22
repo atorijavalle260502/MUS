@@ -191,7 +191,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   app.classList.toggle('tabs',!!mostrar);app.classList.toggle('tabroot',!!mostrar&&esRaiz());
   var bar=document.getElementById('tabbar');
   if(!mostrar){if(bar)bar.remove();return}
-  var dots={torneos:hay(function(){return tL().some(tPend)}),home:hay(function(){return INV.length}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
+  var dots={torneos:hay(function(){return tL().some(tPend)}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
   var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['torneos','Torneos',ICO_TO],['friends','Social',ICO_FR],['me','Perfil',ICO_ME]];
   var btns=it.map(function(x){return'<button type="button" data-tab="'+x[0]+'" aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]&&x[0]!==t?'<i class="tdot"></i>':'')+'</button>'}).join('');
   if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
@@ -206,18 +206,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
    if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends'){SOC_TAB='am';SOC_Q='';go('friends')}else if(k==='torneos')go('torneos');else irPerfil();app.scrollTop=0};
   try{var th=w.offsetHeight;if(th&&bar.style.display!=='none')document.documentElement.style.setProperty('--tbh',(th+12)+'px')}catch(e){}
-  if(view==='home')resumen(app);
   vacios(app);
- }
- window.musResumen=function(){var a=document.getElementById('app'),h=a.querySelector('.hsum');if(h)h.remove();resumen(a)};
-  function resumen(app){
-  if(app.querySelector('.hsum')||AUTH!=='user')return;
-  try{var p=(progress()[meId()])||{};var men=app.querySelector('.menu');if(!men)return;
-   var nl=(RK.rs||[]).filter(function(r){return rkAct(r).some(function(m){return m.user_id===S.uid})}).length;
-   var d=document.createElement('div');d.className='hsum';
-   d.innerHTML='<div class="elo"><b>'+rkElo(S.uid)+'</b><small>Tu ELO</small></div><div><b>'+(p.w||0)+'</b><small>Victorias</small></div><div><b>'+nl+'</b><small>'+(nl===1?'Liga':'Ligas')+'</small></div>';
-   d.children[0].style.cursor='pointer';d.children[0].onclick=irPerfil;d.children[2].style.cursor='pointer';d.children[2].onclick=function(){go('rankings')};
-   men.insertBefore(d,men.firstChild)}catch(e){}
  }
  function vacios(app){
   app.querySelectorAll('#list .card>span').forEach(function(s){if(s.textContent==='Aún no hay amigos.'){var c=s.parentNode;c.innerHTML='<div class="uxe"><b>Aún no tienes amigos</b><button type="button">Buscar jugadores</button></div>';c.querySelector('button').onclick=function(){SOC_TAB='bq';friends()}}});

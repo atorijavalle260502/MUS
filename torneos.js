@@ -166,7 +166,7 @@ async function tCargar(){
   const ab=await rpcSala('partidas_mias'),ab0=JSON.stringify(AB);if(Array.isArray(ab))AB=ab;
   const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
   data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
-  S.tor=L;if(JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo()}}
+  S.tor=L;if(JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
 }
 let tCerrando=false;
 async function tFinal(t){
@@ -203,7 +203,7 @@ function torneo(){
       let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
       const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
       body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
-      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(AB.some(a=>a.cruce===t.id+'|'+x.i)?'<small class="tval">En juego</small>'+'<div class="tbr">'+(AB.some(a=>a.cruce===t.id+'|'+x.i&&a.sala)?'<button type="button" class="tres tjug" style="position:relative" data-j="'+x.i+'">Unirme<span class="mbadge"></span></button>':'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>')+'</div>':q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug" data-j="'+x.i+'">Jugar partida</button>':'')+'<button type="button" class="tres '+(x.r?'tcor':'tint')+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button></div>')+'</div>'}).join('');
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':(()=>{const o=tOtro(t,x.i)?' off':'';return'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug'+o+'" data-j="'+x.i+'">Jugar partida</button>':'')+(tCuento(t,x.i)?'':'<button type="button" class="tres '+(x.r?'tcor':'tint')+o+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'})())+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';if(!t.ro&&t.up)setTimeout(()=>tResps(t),0);body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':(j.id===tMe()||t.ro?'':'<small data-rsp="'+j.id+'"></small>')+'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
   else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp'+(t.fin&&r.a===1?' rkwr':'')+(t.pr[r.i].includes(tMe())?' me':'')+'"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
@@ -216,7 +216,7 @@ function torneo(){
   segInit(app.querySelector('.segt'),TTAB,k=>{TTAB=k;torneo()},120);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{TRD[TTAB]+=+b.dataset.r;torneo()});
   app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>tJugar(t,b.dataset.j));
-  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tScore(t,b.dataset.m));
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tOtro(t,b.dataset.m)?musToast(null,'Ya hay otro jugador contando',true):tScore(t,b.dataset.m));
 }
 function tScore(t,mid){
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[...x.r]:[0,0];
@@ -235,70 +235,61 @@ function tScore(t,mid){
 }
 /* E-85 · Partida de torneo (local) */
 const tEn=(t,q)=>q.some(p=>p!=null&&t.pr[p].some(id=>id===meId()||id===S.uid));
-setInterval(()=>{if(!document.hidden&&(view==='torneo'||view==='torneos')&&!document.querySelector('.ov')){tAt=0;tCargar()}},15000);
+setInterval(()=>{if(!document.hidden&&(view==='torneo'||view==='torneos'||view==='home')&&!document.querySelector('.ov')&&!document.querySelector('.jsheet')){tAt=0;tCargar()}},15000);
 async function tPon(t,mid,r,q){
   let res;for(let i=0;i<3;i++){res=await rpcSala('torneo_resultado',{p_id:t.id,p_mid:mid,p_r:r,p_q:q});if(res.ok||res.motivo!=='red')break;await new Promise(f=>setTimeout(f,2000))}
-  if(!res.ok)return tAviso(res.motivo==='validado'?'Ese cruce ya está validado.':'No se ha podido guardar el resultado. Mételo a mano desde el torneo cuando tengas conexión.');
+  if(!res.ok)return tAviso(res.motivo==='contando'?'Ya hay otro jugador contando.':res.motivo==='validado'?'Ese cruce ya está validado.':'No se ha podido guardar el resultado. Mételo a mano desde el torneo cuando tengas conexión.');
   const y=tAll(t).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;save();tAt=0;await tCargar();if(view==='torneo')torneo();
 }
-function tJugar(t,mid,cn){
-  if(AB.some(a=>a.cruce===t.id+'|'+mid&&a.sala))return tUnirse(t,mid);
-  if(S.game)return tAviso('Ya tienes una partida a medias. Termínala antes.');
+/* E-125 · Partida de torneo: directa al tapete con las parejas fijadas. Un cruce lo cuenta una sola persona. */
+const tOtro=(t,mid)=>AB.some(a=>a.cruce===t.id+'|'+mid&&!a.mio);
+const tCuento=(t,mid)=>!!(S.game&&S.game.tor&&S.game.tor.t===t.id&&S.game.tor.mid===mid)||AB.some(a=>a.cruce===t.id+'|'+mid&&a.mio);
+async function tJugar(t,mid){
+  if(tOtro(t,mid))return musToast(null,'Ya hay otro jugador contando',true);
+  const g0=S.game;
+  if(g0)return g0.tor&&g0.tor.t===t.id&&g0.tor.mid===mid?continuarPartida():tAviso('Ya tienes una partida a medias. Acábala primero.');
   const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),c={p:30,j:3,v:1,...t.cfg};
-  const d=rkOv(tCab('Partida de torneo','jx')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>').join('<p class="tmute">contra</p>')+(tVal(t,x)?'<p class="tmute" style="text-align:center">Al terminar, el resultado anterior queda validado y ya no se podrá corregir.</p>':'')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-k="'+k+'" data-d="'+-st+'">−</button><b id="j_'+k+'">'+c[k]+'</b><button type="button" data-k="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div><button type="button" class="cr2ok" id="jok"'+(cn===true?' hidden':'')+'>'+(cn===false?'Empezar':'Empezar en local')+'</button><button type="button" class="cr2ok" id="jcn"'+(cn===false?' hidden':'')+'>'+(cn===true?'Empezar':'Conectando dispositivos')+'</button></div>');
-  d.querySelector('#jx').onclick=()=>d.remove();
-  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;c[k]=Math.max(k==='p'?5:1,c[k]+ +b.dataset.d);d.querySelector('#j_'+k).textContent=c[k]});
-  d.querySelector('#jcn').onclick=async e=>{e.target.disabled=true;d.remove();
-    const ids=q.flatMap(p=>t.pr[p]).map(tMio),jug=ids.map(i=>isUuid(i)?i:null),mal='No se ha podido crear la sala. Revisa la conexión.';
-    if(!jug.includes(S.uid))return tAviso('Para conectar, tienes que jugar tú este partido.');
-    const r=await rpcSala('sala_crear',{p_cfg:{}});if(!r.ok)return tAviso(mal);
-    const a=await pAbrir(r.sala,ids,t.id+'|'+mid,r.sala);if(a.motivo==='abierta')return tUnirse(t,mid);
-    const v=await rpcSala('sala_activar',{p_sala:r.sala,p_cfg:{meta:c.p,juegos:c.j,vacas:c.v,inf:0,am:0,rk:[],tn:['',''],tor:{t:t.id,mid,q}},p_juego:juegoVacio(),p_puestos:jug});
-    if(!v.ok||!await salaEntrar({id:r.sala,codigo:r.codigo,rol:'jugador',puesto:jug.indexOf(S.uid)})){rpcSala('partida_cerrar',{p_j:r.sala});return tUnirse(t,mid)}
-    go('game');vsIntro()};
-  d.querySelector('#jok').onclick=async e=>{e.target.disabled=true;
-    const ids=q.flatMap(p=>t.pr[p]).map(id=>id===S.uid?meId():id);
-    S.cfg={meta:c.p,juegos:c.j,vacas:c.v};
-    const gid=uid(),ab=await Promise.race([pAbrir(gid,ids,t.id+'|'+mid),sleep(3000).then(()=>({}))]);
-    if(ab&&ab.motivo==='abierta'){d.remove();return tUnirse(t,mid)}
-    S.game={id:gid,lk:gid,p:ids,nm:Object.fromEntries(t.pl.map(p=>[p.id===S.uid?meId():p.id,p.n])),tor:{t:t.id,mid,q},pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:0,rk:[],inf:0};
-    d.remove();save();go('game');try{vsIntro()}catch(e){}};
+  const ids=q.flatMap(p=>t.pr[p]).map(id=>id===S.uid?meId():id);
+  const ir=()=>nuevaPartida({p:ids,am:0,rk:[],tor:{t:t.id,mid,q},nm:Object.fromEntries(t.pl.map(p=>[p.id===S.uid?meId():p.id,p.n])),cfg:{meta:c.p,juegos:c.j,vacas:c.v}});
+  if(tVal(t,x))dlg('Al terminar, el resultado anterior queda validado y ya no se podrá corregir.',{cancel:1,ok:'Jugar',cr:1},ir);else ir();
 }
-function tElige(cn){
+/* Cruce pendiente más reciente (el del torneo con actividad más reciente) para el aviso de Inicio */
+function tSig(){
+  const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x])});
+  L.sort((a,b)=>tAct(b[0])-tAct(a[0]));return L[0]||null;
+}
+const tRonda=(t,x)=>{const k=t.m.findIndex(r=>r.some(y=>y.i===x.i));if(k>=0)return tRName(t,k);const c=(t.c||[]).findIndex(r=>r.some(y=>y.i===x.i));return c>=0?tCName(t,c):''};
+function tElige(){
   const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x.i])});
   if(!L.length)return tAviso('No tienes ningún partido de torneo pendiente con rival.');
   const d=overlay(`<h2 style="text-align:center">¿Qué torneo?</h2><div class="rkzs">${L.map(([t],i)=>`<button type="button" class="rkzc" data-i="${i}"><span class="rkze">${esc(t.sy)}</span><span class="rkzn">${esc(t.n)}</span></button>`).join('')}</div><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button></div>`,'nov');
   d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()};
-  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{d.remove();tJugar(...L[b.dataset.i],cn)});
+  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{d.remove();tJugar(...L[b.dataset.i])});
 }
-/* E-86 · una partida a la vez, sala de torneo y cierre por inactividad (2 h) */
-let AB=[],latT=0;
-const pAbrir=(j,p,cruce,sala)=>rpcSala('partida_abrir',{p_j:j,p_jug:p.map(tMio).filter(isUuid),p_cruce:cruce||null,p_sala:sala||null});
-let tEntrando=false;
-/* E-93: quien juega el cruce entra directo en la sala de su rival (espera unos segundos si aún se está abriendo) */
-async function tUnirse(t,mid){
-  const x=tAll(t).find(y=>y.i===mid),puesto=x.s.map(s=>tRes(t,s)).flatMap(p=>t.pr[p]).map(tMio).indexOf(S.uid);
-  const aMano=async()=>{const r=await rpcSala('sala_invitaciones');if(Array.isArray(r))INV=r;conectarDlg()};
-  if(puesto<0||S.game)return aMano();
-  if(tEntrando)return;tEntrando=true;toast('Entrando en la sala…',15000);
-  const quitar=()=>document.querySelectorAll('.sl-toast').forEach(e=>e.remove());
-  try{
-    for(let i=0;i<12;i++){
-      const ab=await rpcSala('partidas_mias');if(Array.isArray(ab))AB=ab;
-      const a=AB.find(y=>y.cruce===t.id+'|'+mid&&y.sala);
-      if(a){const r=await rpcSala('sala_volver',{p_sala:a.sala,p_puesto:puesto});
-        if(r.ok){quitar();await entrarSala({id:a.sala,rol:'jugador',puesto:r.puesto},true);return}
-        if(r.motivo!=='red')break}
-      await sleep(1000)}
-    quitar();await aMano()
-  }finally{tEntrando=false}
+/* E-125 · Una cuenta, una partida. El servidor guarda quién cuenta cada partida: rechaza si el cruce ya lo cuenta otro o si alguna cuenta ya está en otra partida, y suelta el bloqueo tras 15 min sin señales. */
+let AB=[];
+const cruceDe=g=>g&&g.tor?g.tor.t+'|'+g.tor.mid:null;
+const pAbrir=(j,p,cruce)=>rpcSala('partida_abrir',{p_j:j,p_jug:p.map(tMio).filter(isUuid),p_cruce:cruce||null,p_sala:null});
+const pAbrirP=(g,p)=>Promise.race([pAbrir(g.lk,p,cruceDe(g)),sleep(3000).then(()=>({}))]); /* sin conexión: se sigue sin bloqueo */
+const pRechazo=a=>!!a&&(a.motivo==='contando'||a.motivo==='otra');
+const pTexto=a=>{if(a.motivo==='contando')return'Ya hay otro jugador contando';
+  if(a.uid&&a.uid===S.uid)return'Ya estás en otra partida';
+  const f=S.friends.find(x=>x.id===a.uid)||PUB[a.uid]||{};return(f.name||a.nombre||'Alguien')+' ya está en otra partida'};
+/* Señal cada minuto (con la app a la vista): mantiene el bloqueo. Si caducó, se recupera si nadie lo cogió; si no, la partida no cuenta */
+async function pLatido(){
+  const g=S.game;if(!g||!g.lk||AUTH!=='user'||document.hidden)return;
+  const h=JSON.stringify([g.pts,g.jg,g.vc,g.mesa]);
+  if(h!==g.h){g.h=h;g.act=Date.now();save()}
+  else if(Date.now()-g.act>72e5){anularPartida();go('home');tAviso('La partida se ha cerrado tras 2 horas sin actividad.');return}
+  const r=await rpcSala('partida_latido',{p_j:g.lk});
+  if(S.game!==g||!r||r.ok!==false||r.motivo!=='perdida')return;
+  const a=await pAbrir(g.lk,g.p,cruceDe(g));
+  if(S.game!==g||!pRechazo(a))return;
+  if(a.motivo==='contando'){anularPartida();go('home');tAviso('Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.')}
+  else if(view==='game'){go('home');tAviso(pTexto(a)+'. No puedes seguir contando hasta que quede libre.')}
 }
-setInterval(()=>{
-  if(typeof SL!=='undefined'&&SL&&!SL.fin){const h=JSON.stringify(SL.srv);if(h!==latT){latT=h;rpcSala('partida_latido',{p_j:SL.id})}return}
-  const g=S.game;if(!g||!g.lk)return;const h=JSON.stringify([g.pts,g.jg,g.vc,g.mesa]);
-  if(h!==g.h){g.h=h;g.act=Date.now();save();rpcSala('partida_latido',{p_j:g.lk})}
-  else if(Date.now()-g.act>72e5){rpcSala('partida_cerrar',{p_j:g.lk});S.game=null;save();go('home');tAviso('La partida se ha cerrado tras 2 horas sin actividad.')}
-},30000);
+setInterval(pLatido,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pLatido()});
 
 async function tResps(t){const r=await rpcSala('torneo_respuestas',{p_id:t.id});if(!Array.isArray(r))return;
   document.querySelectorAll('[data-rsp]').forEach(el=>{const x=r.find(y=>y.u===tMio(el.dataset.rsp));el.textContent=x?(x.a?'Aceptado':'Rechazado'):'Sin responder'})}

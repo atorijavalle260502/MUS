@@ -3732,3 +3732,22 @@ html body .ov.aj .seg{display:flex;gap:4px;width:100%;box-sizing:border-box;padd
 html body .ov.aj .seg .segp{display:none}
 html body .ov.aj .seg button{flex:1;margin:0;padding:9px 0;border:0;border-radius:999px;background:transparent;color:#123C26;box-shadow:none;font-size:15px;font-weight:800}
 html body .ov.aj .seg button.on{background:#123C26;color:#f1e8c9}
+
+/* ===== E-125 · Inicio sin cajas, aviso de cruce, menú de partida y avisos ===== */
+#app.home .menu .hav{display:flex;align-items:center;gap:12px;flex:0 0 auto;background:#f6efdc;border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+#app.home .menu .hav .havt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+#app.home .menu .hav .havt b{font:800 18px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;color:#123C26;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.home .menu .hav .havt span{font:700 15px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;color:#123C26}
+#app.home .menu .hav .hjug{flex:0 0 auto;width:auto;border:0;border-radius:999px;padding:11px 24px;font:800 17px "DM Sans",-apple-system,Segoe UI,Roboto,sans-serif;color:#221809;background:linear-gradient(135deg,#f5dc8e,#e2b24a)!important;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#app.home .menu .hav .hjug.off{background:#8aa592!important;color:#f6efdc;box-shadow:none}
+html body #app#app .tm .tbr button.tres.off:not(#zz):not(#zy):not(#zx):not(#zw){background:#8aa592!important;color:#f6efdc!important;border:1.5px solid #8aa592!important;box-shadow:none!important}
+.mcto.w{max-width:calc(100% - 32px);white-space:normal;line-height:1.25}
+.mcto.w i{background:#b4452f}
+html body .ov.aj .mp{position:relative}
+html body .ov.aj .mp button.ajx:not(#zz):not(#zy):not(#zx){position:absolute;top:6px;right:8px;z-index:2;width:38px;height:38px;margin:0;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:#123C26!important;font:800 20px/1 "DM Sans",sans-serif;box-shadow:none!important;text-shadow:none!important}
+html body .ov.aj .mp .ajst small:not(#zz):not(#zy):not(#zx),html body .ov.aj .mp .ajst b:not(#zz):not(#zy):not(#zx){color:#123C26!important}
+html body .ov.aj .mp .ajst button:not(#zz):not(#zy):not(#zx){background:#f6efdc!important;color:#123C26!important;border:2px solid #123C26!important;box-sizing:border-box;box-shadow:none!important;text-shadow:none!important}
+html body .ov.aj .mp .ajst button:disabled:not(#zz):not(#zy):not(#zx){opacity:1;background:#efe9d6!important;color:#9fb0a5!important;border-color:#c5cfc6!important}
+html body .ov.aj .mp .ajb button.ghost:not(#zz):not(#zy):not(#zx){background:#f6efdc!important;color:#123C26!important;border:2px solid #123C26!important;box-shadow:none!important;text-shadow:none!important}
+html body .ov.aj .mp .ajb button.cr.pri:not(#zz):not(#zy):not(#zx){background:#123C26!important;color:#f6efdc!important;border:2px solid #123C26!important;box-shadow:none!important;text-shadow:none!important}
+html body .ov.aj .mp .ajb button:not(#zz):not(#zy):not(#zx){font-size:17px!important;font-weight:800!important}

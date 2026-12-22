@@ -3,9 +3,9 @@ function musOf(f){if(!f)return'';if(!f.musId){let h=2166136261;const t=String(f.
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let k=0;k<6;k++){o+=A[h%32];h=Math.imul(h^(h>>>15),2246822519)>>>0;h=(h>>>3)^(h<<7)>>>0;h>>>=0}f.musId=o}return f.musId}
 /* E-113 · Cartelito moderno al copiar el Mus ID y copia directa desde el perfil */
 const ICO_COPIA='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg>';
-function musToast(id,txt){document.querySelectorAll('.mcto').forEach(x=>x.remove());const t=document.createElement('div');t.className='mcto';t.setAttribute('role','status');
-  t.innerHTML='<i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>'+(txt||'Copiado')+'</span>'+(id?'<b>'+id+'</b>':'');
-  document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+function musToast(id,txt,aviso){document.querySelectorAll('.mcto').forEach(x=>x.remove());const t=document.createElement('div');t.className='mcto'+(aviso?' w':'');t.setAttribute('role','status');
+  t.innerHTML='<i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(aviso?'<path d="M12 6v7.500M12 18v.01"/>':'<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</svg></i><span>'+(txt||'Copiado')+'</span>'+(id?'<b>'+id+'</b>':'');
+  document.body.appendChild(t);setTimeout(()=>t.remove(),aviso?2800:2000)}
 function musCopiar(f){const id='#'+musOf(f),ok=()=>musToast(id);
   const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(ok,fb);else fb()}
@@ -395,63 +395,6 @@ function pickerJugador(i,cur,o,onPick){
     d.querySelector('.csback').onclick=()=>d.remove();
     d.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{d.remove();onPick(b.dataset.id)});
     const on0=d.querySelector('.psr.on');if(on0)on0.scrollIntoView({block:'center'});
-}
-
-function setup(){
-  const P=progress(),me=meId();
-  const gens=[1,2,3,4].map(n=>S.friends.find(f=>!f.deleted&&f.gen===n)),amigos=live().filter(f=>!f.gen&&f.id!==me&&(!SETUP_RK.length||rkPerm().has(f.id))),yo=S.friends.find(x=>x.id===me);
-  const slot=i=>{
-    /* Todos los huecos se pueden cambiar: 1.º el genérico («Jugador N», sin la app), luego el perfil y luego los amigos */
-    const d=gens[i],isYo=i===0&&yo,def=isYo?yo:null,list=SETUP_RK.length?[...(yo?[yo]:[]),...amigos]:[d,...(yo?[yo]:[]),...amigos];
-    return '<label class="pl"><select id="p'+i+'" aria-label="Jugador">'+'<option value="" data-ph="1"'+(isYo?'':' selected')+'>Elige jugador</option>'+list.map(f=>'<option value="'+f.id+'"'+(f===d?' data-gen="1"':'')+(yo&&f===yo?' data-tag="Tú"':'')+(f===def?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select><div id="sb'+i+'" class="sbx"></div></label>';
-  };
-  const c=S.cfg;
-  /* E-72 · «duelo con VS»: bloque por equipo con baldosas de jugador, ajustes con − y + (puntos de 5 en 5) */
-  const tbox=(i,title)=>'<div class="tmB '+(i?'rd':'bl')+'"><b class="tt">'+title+'</b><div class="g">'+slot(i*2)+slot(i*2+1)+'</div><label class="tnb"><span class="tnl">Nombre del equipo (opcional)</span><input id="tn'+i+'" maxlength="'+TEAM_MAX+'" autocomplete="off" placeholder="✎ Nombre de equipo (opcional)"></label></div>';
-  const STM='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',STP='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
-  const stp=(id,lab,v,d,lo,hi)=>{const at=sg=>' class="sm" data-a="'+id+'" data-d="'+sg+d+'" data-lo="'+lo+'" data-hi="'+hi+'"';return '<div class="stB"><button type="button"'+at('-')+' aria-label="Menos">'+STM+'</button><span class="mid"><small>'+lab+'</small><b class="stn" id="'+id+'">'+v+'</b></span><button type="button"'+at('')+' aria-label="Más">'+STP+'</button></div>'};
-  app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Nueva partida</h2>'+'</div>'
-  +tbox(0,'Tu equipo')+'<div class="vsB"><i>VS</i></div>'+tbox(1,'Equipo rival')
-  +'<div class="cfgB"><div class="stg">'+stp('meta','Puntos',c.meta,5,5,META_MAX)+stp('jv','Juegos',c.juegos,1,1,99)+stp('vc','Vacas',c.vacas,1,1,99)+'</div>'
-  +'<label class="infB" for="inf"><b>Partida infinita</b><input type="checkbox" id="inf">'+help('infinita')+'</label></div>'
-  +'<button class="gold" id="ok" style="margin-top:auto;padding:16px">Aceptar y empezar</button>';
-  const pk=p=>'';
-  /* E-46: el jugador elegido se ve con su avatar y su nombre dentro del propio botón (sin marco exterior) */
-  const GENIC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg>';
-  window.musBtn=(sel,bt)=>{const f=S.friends.find(x=>x.id===sel.value);if(!f||!sel.value)return false;
-    bt.innerHTML='<span class="pbav">'+(f.gen?'<span class="pbg">'+GENIC+'</span>':avatarHTML(f,P[f.id]||blank(),40))+'</span><span class="pbn">'+esc(f.name)+'</span>';return true};
-  const fitN=()=>document.querySelectorAll('#app.setup .pbn').forEach(el=>{let fs=18;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>9.5){fs-=.5;el.style.fontSize=fs+'px'}});
-  const chk=()=>{[0,1,2,3].forEach(i=>{const f=S.friends.find(x=>x.id===$('#p'+i).value);$('#p'+i).closest('label').classList.toggle('has',!!f);$('#sb'+i).innerHTML='';const bt=$('#p'+i).parentNode.querySelector('button.csel');if(bt&&window.musBtn){if(!window.musBtn($('#p'+i),bt)&&f===undefined)bt.textContent=$('#p'+i).options[$('#p'+i).selectedIndex].text}});fitN();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitN)};
-  const tkey=i=>{const a=$('#p'+i*2).value,b=$('#p'+(i*2+1).toString()).value;return a&&b?[a,b].sort().join('|'):''};
-  const eqKey=i=>{const r=x=>x===me?S.uid:x,a=r($('#p'+i*2).value),b=r($('#p'+(i*2+1)).value);return isUuid(a)&&isUuid(b)?[a,b].sort().join('|'):''};
-  const fillN=i=>{const e=$('#tn'+i),sh=(S.eqp||{})[eqKey(i)],tl=e.parentNode.querySelector('.tnl');
-    if(sh){e.value=sh;e.readOnly=true;e.classList.add('lk');e.dataset.m='';if(tl)tl.textContent='Nombre del equipo (fijado por la pareja)';return}
-    if(e.readOnly){e.readOnly=false;e.classList.remove('lk');e.value='';e.dataset.m='';if(tl)tl.textContent='Nombre del equipo (opcional)'}
-    if(e.dataset.m)return;e.value=(S.tnames||{})[tkey(i)]||''};
-  [0,1].forEach(i=>{const e=$('#tn'+i);e.oninput=()=>{e.dataset.m=e.value.trim()?'1':''}});
-  const chk2=()=>{chk();fillN(0);fillN(1)};
-  [0,1,2,3].forEach(i=>$('#p'+i).onchange=chk2);chk2();
-  if(AUTH==='user')cargarEquipos().then(ch=>{if(ch&&view==='setup')chk2()});
-  window.musPicker=sel=>{const i=+sel.id.slice(1),cur=[0,1,2,3].map(k=>$('#p'+k).value);
-    pickerJugador(i,cur,{P,yo,amigos,gen:SETUP_RK.length?null:gens[i]},id=>{const j=id?cur.indexOf(id):-1;
-      if(j>=0&&j!==i)$('#p'+j).value='';   /* el jugador deja su hueco anterior (queda vacante) */
-      sel.value=id;sel.dispatchEvent(new Event('change',{bubbles:true}))})};
-  $('#b').onclick=()=>{SETUP_CONN=false;go('home')};
-  if(SETUP_CONN&&!SETUP_SALA)reservarSala();
-  const stLim=()=>app.querySelectorAll('.stB .sm').forEach(b=>{const v=parseInt($('#'+b.dataset.a).textContent)||0;b.disabled=+b.dataset.d<0?v<=+b.dataset.lo:v>=+b.dataset.hi});
-  app.querySelectorAll('.stB .sm').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.a),d=+b.dataset.d;let v=(parseInt(t.textContent)||+b.dataset.lo)+d;if(b.dataset.a==='meta')v=Math.round(v/5)*5;t.textContent=Math.max(+b.dataset.lo,Math.min(+b.dataset.hi,v));stLim()});stLim();
-  $('#inf').onchange=()=>{const v=$('#inf').checked?'none':'';$('#jv').closest('.stB').style.display=v;$('#vc').closest('.stB').style.display=v};
-  $('#ok').onclick=()=>{
-    const p=[0,1,2,3].map(i=>$('#p'+i).value);
-    if(p.some(x=>!x)||new Set(p).size<4){dlg('Elige cuatro jugadores distintos.',{});return}
-    if(SETUP_RK.length&&!SETUP_CONN&&!p.includes(me)){dlg('En una partida de liga tienes que jugar tú.',{});return}
-    const n=k=>Math.max(1,parseInt($(k).textContent)||1);
-    S.cfg={meta:Math.min(META_MAX,Math.max(5,n('#meta'))),juegos:n('#jv'),vacas:n('#vc')};
-    if([0,1].some(i=>nombreOfensivo($('#tn'+i).value))){dlg('Algún nombre de equipo no está permitido. Elige otro.',{});return}
-S.tnames=S.tnames||{};const tn=[0,1].map(i=>{const v=$('#tn'+i).value.trim().slice(0,TEAM_MAX),k=tkey(i);if(k&&!$('#tn'+i).readOnly){if(v)S.tnames[k]=v;else delete S.tnames[k]}return v});
-    if(SETUP_CONN){activarSala(p,tn);return}
-    S.game={id:uid(),p,pts:[0,0],jg:[0,0],vc:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],jt:[0,0],tn,am:SETUP_AM?1:0,rk:SETUP_RK.slice(),inf:$('#inf').checked?1:0};if(SETUP_RK.length){S.game.lk=S.game.id;pAbrir(S.game.id,p)}save();go('game');vsIntro();
-  };
 }
 
 const col=i=>i?'var(--a)':'var(--b)',colF=i=>i?'var(--af)':'var(--bf)';
