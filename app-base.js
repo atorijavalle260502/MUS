@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-127';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-128';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -863,11 +863,10 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
   v.textContent='♠♥♣♦';document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
 
 /* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
-(function(){const R=document.documentElement,V=[47,122,78],Z=[31,90,60];let cur=null;
-  const f=()=>{let c=null;const z=!!document.querySelector('.clz'),B=z?Z:V;R.classList.toggle('clzon',z);const os=document.querySelectorAll('.ov:not(.gpn)');
-    if(os.length){const cs=getComputedStyle(os[os.length-1]);
-      if(cs.backgroundImage==='none'){const m=(cs.backgroundColor.match(/[\d.]+/g)||[]).map(Number);
-        if(m.length>=3){const a=m.length>3?m[3]:1;if(a>0)c='rgb('+[0,1,2].map(i=>Math.round(m[i]*a+B[i]*(1-a))).join(',')+')'}}}
-    if(c===cur)return;cur=c;
-    if(c){R.style.setProperty('--strip',c);R.classList.add('dimm')}else{R.classList.remove('dimm');R.style.removeProperty('--strip')}};
-  new MutationObserver(f).observe(document.body,{childList:true,subtree:true});f()})();
+(function(){const R=document.documentElement,Y=document.body;let cur=null;
+  const f=()=>{let c=[47,122,78];
+    const suma=el=>{if(!el)return;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return;const a=m.length>3?m[3]:1;c=c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))};
+    suma(document.querySelector('.clz')||document.getElementById('app'));document.querySelectorAll('.ov').forEach(suma);
+    const v='rgb('+c.join(',')+')';if(v===cur)return;cur=v;
+    [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v)};
+  new MutationObserver(f).observe(Y,{childList:true,subtree:true});f()})();
