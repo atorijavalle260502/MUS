@@ -17,7 +17,7 @@ const JS_MS=300;let JS_ST='closed',JS_Q=null,JS_RE=false; /* closed|opening|open
 function jugarDlg(){
   if(JS_ST==='closing'){JS_RE=true;return}
   if(JS_ST!=='closed')return;
-  const OP=[['j1',IC_CARTAS,'Partida rápida','Solo el marcador. Cuenta para tu ELO'],['j2',IC_TROFEO,'Partida de liga','Suma puntos y ELO en tus ligas'],['j4',IC_CUADRO,'Partida de torneo','Juega tu cruce pendiente']];
+  const OP=[['j1',IC_CARTAS,'Partida rápida','Solo el marcador'+(AUTH==='guest'?'':'. Cuenta para tu ELO')],['j2',IC_TROFEO,'Partida de liga','Suma puntos y ELO en tus ligas'],['j4',IC_CUADRO,'Partida de torneo','Juega tu cruce pendiente']];
   const d=document.createElement('div');d.className='jsheet';
   d.innerHTML='<div class="jsb"></div><div class="jsp" role="dialog" aria-modal="true" aria-label="Jugar partida"><i class="jsg"></i><b class="jst">Jugar partida</b><div class="jso">'
     +OP.map(([id,ic,t,sb])=>'<button type="button" class="jsx" id="'+id+'"><span class="slic">'+ic+'</span><span class="jsq"><b>'+t+'</b><small>'+sb+'</small></span></button>').join('')
@@ -41,8 +41,14 @@ function jugarDlg(){
    const fin=()=>{if(y0==null)return;const v=dy;y0=null;dy=0;P.style.transition='';if(v>80)cerrar();else P.style.transform=''};
    P.addEventListener('touchend',fin);P.addEventListener('touchcancel',fin)}
   d.querySelector('#j1').onclick=()=>cerrar(()=>partidaRapida());
-  d.querySelector('#j2').onclick=()=>cerrar(()=>{if(S.game){tAviso('Ya tienes una partida a medias. Acábala primero.');return}rkElegir(()=>partidaLiga(SETUP_RK.slice()))});
-  d.querySelector('#j4').onclick=()=>cerrar(()=>tElige())}
+  d.querySelector('#j2').onclick=()=>cerrar(()=>{if(AUTH==='guest')return pideCuenta();if(S.game){tAviso('Ya tienes una partida a medias. Acábala primero.');return}rkElegir(()=>partidaLiga(SETUP_RK.slice()))});
+  d.querySelector('#j4').onclick=()=>cerrar(()=>AUTH==='guest'?pideCuenta():tElige())}
+
+/* ---------- E-129 · sin cuenta: solo Inicio y partida rápida ---------- */
+function pideCuenta(){const d=overlay('<p class="pct">Para esto tienes que iniciar sesión o crear una cuenta.</p><button type="button" class="gold" id="pc">Crear perfil</button><button type="button" class="ghost" id="pl">Iniciar sesión</button><button type="button" class="ghost" id="cx">Ahora no</button>','c pcta');
+  d.querySelector('#pc').onclick=()=>{d.remove();crearPerfil()};d.querySelector('#pl').onclick=()=>{d.remove();login()};d.querySelector('#cx').onclick=()=>d.remove()}
+{const g1=go;go=function(v){if(AUTH==='guest'&&!['home','game','welcome'].includes(v))return pideCuenta();return g1.apply(this,arguments)};
+ const d0=draw;draw=function(){document.documentElement.classList.toggle('gst',AUTH==='guest');return d0.apply(this,arguments)}}
 
 /* ---------- Arranque ---------- */
 if(S.game&&S.game.sala){S.game=null;save()} /* una partida conectada guardada de versiones anteriores ya no se puede continuar */

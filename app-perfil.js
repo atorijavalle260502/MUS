@@ -407,21 +407,20 @@ const nbot=(i,at,dis,od)=>'<div class="nb"><button class="c" '+at+'data-n="1"'+d
 const HIS={};
 const hisLado=a=>a.map(x=>{const i=x.id===S.uid?meId():x.id;if(!S.friends.some(f=>f.id===i))SLNOM[i]=x.n||'Jugador';return i});
 const hisAvs=a=>'<span class="havs">'+a.map(i=>rkAv(i,38)).join('')+'</span>',hisNom=a=>a.map(i=>esc(fname(i))).join(' y ');
-const hisPill=m=>'<span class="hpill t-'+m.t+'">'+(m.t==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(m.t==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(m.t==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</span>';
+const hisPill=m=>'<span class="hpill t-'+m.t+'">'+(m.t==='m'?'✍️ Partida manual':m.t==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(m.t==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(m.t==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</span>';
 const hisN=v=>v==null?'·':v;
 async function hisPinta(id){
   const u=id===meId()?S.uid:id;
   const pinta=()=>{const c=document.getElementById('hult');if(!c||c.dataset.u&&c.dataset.u!==u)return;c.dataset.u=u;const L=HIS[u],m=L&&L[0];
     if(!m){c.innerHTML='<span class="pf2mu">'+(L?'Sin partidas todavía.':u?'Cargando…':'Sin partidas todavía.')+'</span>';return}
     const a=hisLado(m.a),b=hisLado(m.b),l=x=>'<span class="hlado">'+hisAvs(x)+'<small>'+hisNom(x)+'</small></span>';
-    c.innerHTML='<div class="hult">'+l(a)+'<b>'+hisN(m.sa)+'–'+hisN(m.sb)+'</b>'+l(b)+'</div>'+hisPill(m);
+    c.innerHTML='<div class="hult">'+l(a)+'<b>'+(m.t==='m'?(m.gana?'🏆 –':'– 🏆'):hisN(m.sa)+'–'+hisN(m.sb))+'</b>'+l(b)+'</div>'+hisPill(m);
     const v=document.getElementById('hver');v.hidden=false;v.onclick=()=>hisVer(L)};
   pinta();if(!u)return;const r=await rpcSala('historial_de',{p_user:u});
   if(Array.isArray(r)){HIS[u]=r;pinta()}else if(!HIS[u]){const c=document.getElementById('hult');if(c)c.innerHTML='<span class="pf2mu">No se ha podido cargar.</span>'}}
 function hisVer(L){
-  const fila=(x,n,cl)=>'<div class="hfila '+cl+'">'+hisAvs(x)+'<span>'+hisNom(x)+'</span><b>'+hisN(n)+'</b></div>';
+  const fila=(x,n,cl)=>'<div class="hfila '+cl+'">'+hisAvs(x)+'<span>'+hisNom(x)+'</span><b>'+n+'</b></div>';
   const G={};L.forEach(m=>{const k=new Date(m.f).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(' de ',' ');(G[k]=G[k]||[]).push(m)});
-  const carta=m=>{const t=m.t==='t';return'<div class="hcard">'+fila(hisLado(m.a),m.sa,m.gana?(t?'ho':'hg'):'hp')+fila(hisLado(m.b),m.sb,t&&!m.gana?'ho':'')+hisPill(m)+'</div>'};
+  const carta=m=>{const t=m.t==='t';return'<div class="hcard">'+fila(hisLado(m.a),m.t==='m'?(m.gana?'🏆':''):hisN(m.sa),m.gana?(t?'ho':'hg'):'hp')+fila(hisLado(m.b),m.t==='m'?(m.gana?'':'🏆'):hisN(m.sb),t&&!m.gana?'ho':'')+hisPill(m)+'</div>'};
   const d=overlay('<div class="htop"><button type="button" id="hx">‹ Perfil</button><h2>Historial</h2></div><div class="hlist">'+Object.entries(G).map(([k,v])=>'<section class="hmes"><h3>'+k[0].toUpperCase()+k.slice(1)+'</h3>'+v.map(carta).join('')+'</section>').join('')+'</div>','hist');
-  const o=app.querySelector('.top>#b');if(o){const e=getComputedStyle(o),x=d.querySelector('#hx');['background','color','font','padding','border-radius','border','box-shadow','min-height'].forEach(k=>x.style.setProperty(k,e.getPropertyValue(k),'important'))}
   d.querySelector('#hx').onclick=()=>d.remove()}

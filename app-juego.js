@@ -131,7 +131,7 @@ function ajustes(){
     else if(v==='r')dlg('¿Reiniciar la partida? Se borran puntos, juegos, vacas y fichas.',{cancel:1,ok:'Reiniciar'},()=>{g.pts=[0,0];g.jg=[0,0];g.vc=[0,0];g.mesa={};g.hist=[];g.pal=[0,0];g.rs=[0,0];g.pz=[0,0];g.rsf=[false,false];g.jt=[0,0];g.ord=[];delete g.fin;delete g.pre;save();game()})});
 }
 async function asignar(i){
-  const g=S.game;if(!g||g.tor)return;const liga=!!(g.rk&&g.rk.length);
+  const g=S.game;if(!g||g.tor)return;if(AUTH==='guest')return pideCuenta();const liga=!!(g.rk&&g.rk.length);
   if(liga&&!RK.raw)await cargarRankings();
   SETUP_RK=liga?g.rk.slice():[];
   const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=liga?[...rkPerm()].filter(x=>x!==me).map(id=>live().find(f=>f.id===id)||{id,name:SLNOM[id]=rkNom(id)}):live().filter(f=>!f.gen&&f.id!==me),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);

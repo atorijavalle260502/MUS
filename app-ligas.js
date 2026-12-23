@@ -161,14 +161,8 @@ async function rkElegir(cb){
   const d=overlay(`<h2 style="text-align:center">¿Para qué liga cuenta?</h2><div id="rl" class="rkzs">${cards}</div><p id="re" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>`);
   const e=d.querySelector('#re');let tm=0;
   const aviso=t=>{e.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{e.textContent=''},3800)};
-  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const id=b.dataset.i;
-    if(sel.has(id)){sel.delete(id);b.classList.remove('on');aviso('');return}
-    if(sel.size&&rkPerm([...sel,id]).size<4){aviso('No puedes seleccionar esas ligas juntas.');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
-    sel.add(id);b.classList.add('on');aviso('')});
-  d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()};
-  d.querySelector('#ok').onclick=()=>{if(!sel.size){aviso('Elige al menos una liga.');return}
-    if(rkPerm([...sel]).size<4){aviso('No puedes seleccionar esas ligas juntas.');return}
-    SETUP_RK=[...sel];d.remove();cb()}}
+  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SETUP_RK=[b.dataset.i];d.remove();cb()});d.querySelector('#ok').remove();
+  d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()}}
 const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?rkF(m.pts):'—')+' pts</b><small class="'+(m.pj&&m.cl&&i<3?'p'+(i+1):'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
 let RKTAB='c';
 const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><span class="inve">'+ic+'</span><div><div class="invt"><b>'+esc(n)+'</b><i>Invitación</i></div><small>'+sub+'</small><div class="invp">'+av.join('')+(tot>av.length?'<em>+'+(tot-av.length)+' jugadores</em>':'')+'</div></div></div><div class="invb"><button type="button" data-no="'+id+'">Rechazar</button><button type="button" data-si="'+id+'">Aceptar</button></div></div>';
@@ -299,14 +293,14 @@ function rkNuevo(){
 /* ===== E-46 · Introducir partida manual (partidas jugadas sin la app) ===== */
 function rkManual(r){
   const mem=rkAct(r).map(m=>m.user_id).sort((a,b)=>(b===S.uid)-(a===S.uid)),T=[null,null,null,null],nmo=id=>id===S.uid?'Tú':rkNom(id);
-  const CH=rkSv('<path d="M6 9l6 6 6-6"/>',18,2.4),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
+  let W=0;const CH=rkSv('<path d="M6 9l6 6 6-6"/>',18,2.4),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
   const ov=h=>{const e=document.createElement('div');e.className='ov c rkcr2 rkmn';e.innerHTML='<div class="mp"><div class="mpi">'+h+'</div></div>';document.body.appendChild(e);return e};
   const slot=i=>{const id=T[i];return '<button type="button" class="mnp'+(id?' has':'')+'" data-i="'+i+'">'+(id?'<span class="pbav">'+rkAv(id,32)+'</span><span class="pbn">'+esc(nmo(id))+'</span>':'<span class="pbn ph">Elige jugador</span>')+CH+'</button>'};
-  const box=(k,t,a)=>'<div class="mnt '+k+'"><b class="tt">'+t+'</b><div class="mnr">'+slot(a)+slot(a+1)+'</div></div>';
-  const d=ov('<div class="cr2h"><h2>Partida manual</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="mnb" class="mnb"></div><button type="button" class="mnw" id="mnw" disabled>¿Quién es el ganador?</button></div>');
+  const box=(k,t,a)=>{const g=W===a/2;return '<div class="mnt '+k+(g?' gan':'')+'"><b class="tt">'+t+(g?'<span>🏆</span>':'')+'</b><div class="mnr">'+slot(a)+slot(a+1)+'</div></div>'};
+  const d=ov('<div class="cr2h"><h2>Partida manual</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="mnb" class="mnb"></div><button type="button" class="mnw" id="mnw"></button><button type="button" class="mns" id="mns" disabled>Guardar resultado</button></div>');
   const q=x=>d.querySelector(x);
   const fit=()=>d.querySelectorAll('.mnp .pbn:not(.ph)').forEach(el=>{let fs=16;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}});
-  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+box('ta','Equipo rojo',2);q('#mnw').disabled=!T.every(Boolean);
+  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+'<div class="mnvs"><i>VS</i></div>'+box('ta','Equipo rojo',2);const t=q('#mnw');t.textContent='🏆 Gana equipo '+(W?'rojo':'azul')+'  ⇄';t.className='mnw w'+W;t.style.setProperty('background',W?'#b23a2e':'#1d4e7a','important');q('#mns').disabled=!T.every(Boolean);
     d.querySelectorAll('.mnp').forEach(b=>b.onclick=()=>pick(+b.dataset.i));fit()};
   const pick=i=>{
     const where=id=>T.indexOf(id);
@@ -319,14 +313,10 @@ function rkManual(r){
     p.onclick=e=>{if(e.target===p)p.remove()};p.querySelector('.csback').onclick=()=>p.remove();
     p.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,j=where(id);if(j>=0&&j!==i)T[j]=null;T[i]=id;p.remove();pinta()})};
   q('#cx').onclick=()=>d.remove();
-  q('#mnw').onclick=()=>{if(!T.every(Boolean))return;
-    if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
-    const eq=k=>'<span class="mnwr">'+[T[2*k],T[2*k+1]].map(id=>'<span class="mnwm">'+rkAv(id,34)+'<span>'+esc(nmo(id))+'</span></span>').join('')+'</span>';
-    const w=ov('<div class="cr2h"><h2>¿Quién es el ganador?</h2></div><div class="cr2b"><button type="button" class="mnwb tb" data-w="0"><b>Equipo azul</b>'+eq(0)+'</button><button type="button" class="mnwb ta" data-w="1"><b>Equipo rojo</b>'+eq(1)+'</button><button type="button" class="cr2c" id="wb">‹ Atrás</button></div>');
-    w.querySelector('#wb').onclick=()=>w.remove();
-    w.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{
-      w.querySelectorAll('button').forEach(x=>x.disabled=true);
-      const k=+b.dataset.w,g=[T[2*k],T[2*k+1]],p=[T[2*(1-k)],T[2*(1-k)+1]];
+  q('#mnw').onclick=()=>{W=1-W;pinta()};pinta();
+  {const w=d;[q('#mns')].forEach(b=>b.onclick=async()=>{
+      if(!T.every(Boolean))return;if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
+      b.disabled=true;const g=[T[2*W],T[2*W+1]],p=[T[2-2*W],T[3-2*W]];
       const x=await rpcSala('liga_registrar',{p_pid:'man-'+uid(),p_ligas:[r.id],p_gan:g,p_per:p});
       if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'Solo puede meterla quien haya jugado la partida.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
