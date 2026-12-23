@@ -164,7 +164,7 @@ async function rkElegir(cb){
   d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SETUP_RK=[b.dataset.i];d.remove();cb()});d.querySelector('#ok').remove();
   d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()}}
 const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?rkF(m.pts):'—')+' pts</b><small class="'+(m.pj&&m.cl&&i<3?'p'+(i+1):'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
-let RKTAB='c';
+let RKTAB='c',RKPREV=null;
 const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><span class="inve">'+ic+'</span><div><div class="invt"><b>'+esc(n)+'</b><i>Invitación</i></div><small>'+sub+'</small><div class="invp">'+av.join('')+(tot>av.length?'<em>+'+(tot-av.length)+' jugadores</em>':'')+'</div></div></div><div class="invb"><button type="button" data-no="'+id+'">Rechazar</button><button type="button" data-si="'+id+'">Aceptar</button></div></div>';
 const rkUlt=r=>Math.max(0,...(RK.ps||[]).filter(p=>p.liga===r.id&&(p.gan.includes(S.uid)||p.per.includes(S.uid))).map(p=>p.t));
 const tPend=t=>!!(t.ro&&!t.fin&&S.trs&&S.trs[t.id]===undefined),tVis=t=>!(t.ro&&S.trs&&S.trs[t.id]===false)&&!tPend(t);
@@ -177,12 +177,12 @@ const lstTop=t=>'<div class="lstop"><h2>'+t+'</h2><label class="lsb">'+rkSv('<ci
 /* E-111 · Deslizable: la pastilla se desliza hasta la opción tocada; el último toque gana y no se duplica nada */
 const SEG_MS=340;
 const segHTML=(cls,items,on)=>'<div class="seg '+cls+'" role="tablist"><i class="segp"></i>'+items.map(([k,h])=>'<button type="button" role="tab" data-sg="'+k+'" aria-selected="'+(k===on)+'" class="'+(k===on?'on':'')+'">'+h+'</button>').join('')+'</div>';
-function segInit(root,on,fn,ms){
+function segInit(root,on,fn,ms,from){
   if(!root)return;const p=root.querySelector('.segp'),B=[...root.querySelectorAll('[data-sg]')];let cur=on,tm=0;const D=ms==null?SEG_MS:ms;
   const put=(k,a)=>{const b=B.find(x=>x.dataset.sg===k);if(!b)return;p.style.transition=a?'':'none';p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';B.forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-selected',String(o))});if(!a)void p.offsetWidth};
-  put(cur,false);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(root.isConnected)put(cur,false)});
-  B.forEach(b=>b.onclick=()=>{const k=b.dataset.sg;if(k===cur)return;cur=k;put(k,true);clearTimeout(tm);tm=setTimeout(()=>{if(root.isConnected)fn(k)},D)})}
+  if(from){put(from,false);requestAnimationFrame(()=>requestAnimationFrame(()=>put(cur,true)))}else put(cur,false);
+  if(!from&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(root.isConnected)put(cur,false)});
+  B.forEach(b=>b.onclick=()=>{const k=b.dataset.sg;if(k===cur)return;cur=k;if(D===0){fn(k);return}put(k,true);clearTimeout(tm);tm=setTimeout(()=>{if(root.isConnected)fn(k)},D)})}
 const lstSec=(k,h,n,html)=>'<section class="lsec" data-k="'+k+'" data-n="'+n+'">'+(h?'<h3 class="th3">'+h+'</h3>':'')+html+'<button type="button" class="vm"></button></section>';
 const lstPanes=(k,cur,fin,vc,vf,inv,dot)=>{const t=LST[k]||(LST[k]={q:'',o:{}}),on=t.tab||'c';
   return segHTML('segl',[['c','En curso'+(dot?'<u class="segd"></u>':'')],['f',k==='t'?'Terminados':'Terminadas']],on)
@@ -367,7 +367,7 @@ function ranking(){
     if(act.length<4){dlg('Hacen falta 4 participantes aceptados para jugar una partida de liga.',{});return}
     partidaLiga([r.id])};
   if($('#rkman'))$('#rkman').onclick=()=>{if(sn.e==='sin'||sn.e==='fin'){(sn.e==='sin'?toast('Sin comenzar.',2000):dlg('La temporada ha terminado. Un organizador debe comenzar la siguiente para poder añadir partidas.',{ok:'Vale'},()=>{}));return}rkManual(r)};
-  segInit(app.querySelector('.segt'),RKTAB,k=>{RKTAB=k;ranking()});
+  segInit(app.querySelector('.segt'),RKTAB,k=>{RKPREV=RKTAB;RKTAB=k;ranking()},0,RKPREV);RKPREV=null;
   if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2>'+(rkVer(r,rkSeason(r).t)===1?'<div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div>':'<p class="rkfn">La media se corrige por partidas jugadas y jugar más suma un pequeño bonus.</p><div class="rkfor rkf2"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>3(v + 2)</span><span>p + 4</span></span><span class="rkfg"><span class="rkfm">+</span><span class="rkfr"><span>0,4p</span><span>p + 15</span></span></span></div>')+'<p class="rkfn">v = victorias · p = partidas</p><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr pri" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
   {const sc=app.querySelector('.rkscr');if(sc){if(sc.dataset.k===pk)sc.scrollTop=pst;else if(RKTAB==='c')miFila(sc,sc.querySelector('.rkf.me'))}}
   if($('#rkt'))$('#rkt').onclick=()=>{const nx=sn.e==='sin'?1:sn.t.n+1;dlg('¿Comenzar la temporada '+nx+'? Durará '+rkDurTxt(r)+'.',{cancel:1,ok:'Comenzar'},async()=>{

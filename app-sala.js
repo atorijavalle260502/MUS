@@ -46,10 +46,10 @@ function jugarDlg(){
 
 /* ---------- E-129 · sin cuenta: solo Inicio y partida rápida ---------- */
 function pideCuenta(){const d=overlay('<p class="pct">Para esto tienes que iniciar sesión o crear una cuenta.</p><button type="button" class="gold" id="pc">Crear perfil</button><button type="button" class="ghost" id="pl">Iniciar sesión</button><button type="button" class="ghost" id="cx">Ahora no</button>','c pcta');
-  const st=(id,o)=>{const e=d.querySelector(id);for(const k in o)e.style.setProperty(k,o[k],'important')},base={border:'0','min-height':'54px',padding:'12px','font-size':'18px','text-shadow':'none'};
-  st('#pc',{...base,background:'linear-gradient(#f6d06a,#eebc4e)',color:'#123C26','box-shadow':'0 4px 0 #b88a2a','font-size':'20px'});
-  st('#pl',{...base,background:'#fffdf5',color:'#123C26','box-shadow':'0 4px 0 #d9cda8'});
-  st('#cx',{...base,background:'transparent',color:'#123C26','box-shadow':'none','min-height':'44px','font-size':'15px','text-decoration':'underline'});
+  const st=(id,o)=>{const e=d.querySelector(id);for(const k in o)e.style.setProperty(k,o[k],'important')},base={width:'100%',height:'46px','min-height':'46px',padding:'0','margin':'10px 0 0',border:'0','border-radius':'14px','font-size':'17px','text-shadow':'none','text-decoration':'none'};
+  st('#pc',{...base,background:'linear-gradient(#f6d06a,#eebc4e)',color:'#123C26','box-shadow':'0 3px 0 #b88a2a'});
+  st('#pl',{...base,background:'#fffdf5',color:'#123C26','box-shadow':'0 3px 0 #d9cda8'});
+  st('#cx',{...base,background:'transparent',color:'#123C26','box-shadow':'none',border:'2px solid rgba(18,60,38,.2)'});
   d.querySelector('#pc').onclick=()=>{d.remove();crearPerfil()};d.querySelector('#pl').onclick=()=>{d.remove();login()};d.querySelector('#cx').onclick=()=>d.remove()}
 {const g1=go;go=function(v){if(AUTH==='guest'&&!['home','game','welcome'].includes(v))return pideCuenta();return g1.apply(this,arguments)};
  const d0=draw;draw=function(){document.documentElement.classList.toggle('gst',AUTH==='guest');return d0.apply(this,arguments)}}
