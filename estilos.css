@@ -3828,9 +3828,9 @@ html body #app .menu button.wguest{width:100%;min-height:54px;border:0;border-ra
 .ov.pcta .gold,.ov.pcta .ghost{width:100%;margin-top:8px}.pct{font-weight:700;text-align:center}
 html body #tabbar .tbi{background:#cfe8d6!important;border-radius:18px}
 html body #tabbar button svg,html body #tabbar button span{transition:transform .25s,color .25s}
-html:not(.gst) body #tabbar button.on:not(#zz){color:#123C26!important}
-html:not(.gst) body #tabbar button.on svg{transform:scale(1.18)}html:not(.gst) body #tabbar button.on span{transform:scale(1.08);font-weight:800}
-html.gst body #tabbar{opacity:.62}html.gst body #tabbar .tbi{visibility:hidden}
+html body #tabbar button.on:not(#zz){color:#123C26!important}
+html body #tabbar button.on svg{transform:scale(1.18)}html body #tabbar button.on span{transform:scale(1.08);font-weight:800}
+html.gst body #tabbar{opacity:.62}html.gst body #tabbar .tdot{display:none!important}
 html body .ov.rkmn.rkmn{z-index:60!important}
 html body .ov.rkmn.rkmn .cr2h:not(#zz):not(#zy):not(#zx):not(#zw){background:transparent!important;box-shadow:none!important}
 html body .ov.rkmn.rkmn .cr2h h2:not(#zz):not(#zy):not(#zx):not(#zw){color:#123C26!important}
@@ -3843,3 +3843,18 @@ html body #app#app.wel button#cp:not(#zz):not(#zy):not(#zx):not(#zw){background:
 html body #app#app.wel .menu .hjb{gap:8px}
 html body #app#app.wel .hsuits{transform-origin:center;margin-top:0;margin-bottom:0}
 html body #app#app.wel .wnote{margin-bottom:6px;flex:none}
+
+/* E-130 · pastillas de la partida manual */
+html body .ov.rkmn.rkmn .mnt.tb button.mnp:not(#zz):not(#zy):not(#zx):not(#zw){background:#15395b!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.28)!important}
+html body .ov.rkmn.rkmn .mnt.ta button.mnp:not(#zz):not(#zy):not(#zx):not(#zw){background:#862a21!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.28)!important}
+html body .ov.rkmn.rkmn .mnt button.mnp:not(#zz):not(#zy):not(#zx):not(#zw),html body .ov.rkmn.rkmn .mnt button.mnp *:not(#zz):not(#zy):not(#zx):not(#zw){color:#F6EFD9!important;-webkit-text-fill-color:#F6EFD9!important;opacity:1!important}
+html body .ov.rkmn.rkmn .mnp.has>:last-child:not(.pbn):not(.pbav){display:none!important}
+/* historial más comprimido */
+html body .ov.hist.hist .hmes .hcard{margin:0 4px 8px;padding:5px;gap:0}
+html body .ov.hist.hist .hfila{padding:3px 8px;gap:8px;font-size:19px}
+html body .ov.hist.hist .hfila .havs{zoom:.72}
+html body .ov.hist.hist .hfila>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .ov.hist.hist .hfila>b{font-size:22px}
+html body .ov.hist.hist .hcard .hpill{margin-top:3px;padding:3px 10px}
+/* X de ajustes del tapete */
+html body .ov.aj .mp button.ajx:not(#zz):not(#zy):not(#zx):not(#zw){position:absolute!important;top:10px!important;right:10px!important;width:44px!important;height:44px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;border:0!important;border-radius:50%!important;background:#123C26!important;color:#F6EFD9!important;font-size:19px!important;box-shadow:none!important}

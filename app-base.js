@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-129';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-130';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -834,7 +834,7 @@ function home(){
   /* E-125 · aviso del cruce de torneo pendiente más reciente (salvo si es el que ya tengo a medias) */
   const sg=AUTH==='user'?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i;
   const tarj=sg&&!propio?'<div class="hav"><div class="havt"><b>'+esc(sg[0].n)+'</b><span>'+esc(tRonda(sg[0],sg[1]))+'</span></div><button type="button" class="hjug'+(tOtro(sg[0],sg[1].i)?' off':'')+'" id="hjg">Jugar</button></div>':'';
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu"><div class="hjb">'+tarj+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Jugar partida</button>')+'</div>'
+  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu"><div class="hjb'+(tarj?'':' solo')+'">'+tarj+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Jugar partida</button>')+'</div>'
   +'<button class="ghost'+(rkInv().length||rkAvisos()?' late':'')+'" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Ligas</span>'+(rkInv().length||rkAvisos()?'<span class="mbadge" aria-label="Novedades en ligas"></span>':'')+'</button>'
   +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Social'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+'</button></div></div>';
   if($('#go'))$('#go').onclick=jugarDlg;
@@ -870,3 +870,11 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
     const v='rgb('+c.join(',')+')';if(v===cur)return;cur=v;
     [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v)};
   new MutationObserver(f).observe(Y,{childList:true,subtree:true});f()})();
+
+/* E-130 · sin tarjeta, «Jugar partida» queda centrado entre MUS y los palos */
+function centraJugar(){const h=app.querySelector('.hjb.solo');if(!h)return;h.style.position='relative';h.style.top='';
+  const l=app.querySelector('.logo'),s=app.querySelector('.hsuits');if(!l||!s)return;
+  const y=e=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
+  h.style.top=Math.round((y(l)+l.offsetHeight+y(s)-h.offsetHeight)/2-y(h))+'px'}
+new MutationObserver(()=>requestAnimationFrame(centraJugar)).observe(app,{childList:true});
+addEventListener('resize',centraJugar);addEventListener('load',centraJugar);
