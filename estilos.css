@@ -3830,7 +3830,7 @@ html body #tabbar .tbi{background:#cfe8d6!important;border-radius:18px}
 html body #tabbar button svg,html body #tabbar button span{transition:transform .25s,color .25s}
 html body #tabbar button.on:not(#zz){color:#123C26!important}
 html body #tabbar button.on svg{transform:scale(1.18)}html body #tabbar button.on span{transform:scale(1.08);font-weight:800}
-html.gst body #tabbar{opacity:.62}html.gst body #tabbar .tdot{display:none!important}
+html.gst body #tabbar .tbw{background:#aac3a6!important}html.gst body #tabbar button:not(.on):not(#zz):not(#zy){color:#688367!important}html.gst body #tabbar .tdot{display:none!important}
 html body .ov.rkmn.rkmn{z-index:60!important}
 html body .ov.rkmn.rkmn .cr2h:not(#zz):not(#zy):not(#zx):not(#zw){background:transparent!important;box-shadow:none!important}
 html body .ov.rkmn.rkmn .cr2h h2:not(#zz):not(#zy):not(#zx):not(#zw){color:#123C26!important}
@@ -3858,3 +3858,7 @@ html body .ov.hist.hist .hfila>b{font-size:22px}
 html body .ov.hist.hist .hcard .hpill{margin-top:3px;padding:3px 10px}
 /* X de ajustes del tapete */
 html body .ov.aj .mp button.ajx:not(#zz):not(#zy):not(#zx):not(#zw){position:absolute!important;top:10px!important;right:10px!important;width:44px!important;height:44px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;border:0!important;border-radius:50%!important;background:#123C26!important;color:#F6EFD9!important;font-size:19px!important;box-shadow:none!important}
+
+/* E-131 · relleno suave, igual en el historial y en las partidas de liga */
+html body #app#app .hfila.hg,.ov .hfila.hg,html body #app.rks .rkgl.mine.win{background:#DCEFDF!important;border:0!important;box-shadow:none!important}
+html body #app#app .hfila.hp,.ov .hfila.hp,html body #app.rks .rkgl.mine.lose{background:#F7DEDA!important;border:0!important;box-shadow:none!important}

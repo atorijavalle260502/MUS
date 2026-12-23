@@ -421,6 +421,6 @@ async function hisPinta(id){
 function hisVer(L){
   const fila=(x,n,cl)=>'<div class="hfila '+cl+'">'+hisAvs(x)+'<span>'+hisNom(x)+'</span><b>'+n+'</b></div>';
   const G={};L.forEach(m=>{const k=new Date(m.f).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(' de ',' ');(G[k]=G[k]||[]).push(m)});
-  const carta=m=>{const t=m.t==='t';return'<div class="hcard">'+fila(hisLado(m.a),m.t==='m'?(m.gana?'🏆':''):hisN(m.sa),m.gana?(t?'ho':'hg'):'hp')+fila(hisLado(m.b),m.t==='m'?(m.gana?'':'🏆'):hisN(m.sb),t&&!m.gana?'ho':'')+hisPill(m)+'</div>'};
+  const carta=m=>{return'<div class="hcard">'+fila(hisLado(m.a),m.t==='m'?(m.gana?'🏆':''):hisN(m.sa),m.gana?'hg':'hp')+fila(hisLado(m.b),m.t==='m'?(m.gana?'':'🏆'):hisN(m.sb),'')+hisPill(m)+'</div>'};
   const d=overlay('<div class="htop"><button type="button" id="hx">‹ Perfil</button><h2>Historial</h2></div><div class="hlist">'+Object.entries(G).map(([k,v])=>'<section class="hmes"><h3>'+k[0].toUpperCase()+k.slice(1)+'</h3>'+v.map(carta).join('')+'</section>').join('')+'</div>','hist');
   d.querySelector('#hx').onclick=()=>d.remove()}

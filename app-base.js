@@ -578,7 +578,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-130';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-131';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -878,3 +878,11 @@ function centraJugar(){const h=app.querySelector('.hjb.solo');if(!h)return;h.sty
   h.style.top=Math.round((y(l)+l.offsetHeight+y(s)-h.offsetHeight)/2-y(h))+'px'}
 new MutationObserver(()=>requestAnimationFrame(centraJugar)).observe(app,{childList:true});
 addEventListener('resize',centraJugar);addEventListener('load',centraJugar);
+
+/* E-131 · los nombres de pareja encogen hasta entrar en una línea (mínimo 11 px; si no, dos líneas) */
+function encajaNombres(){document.querySelectorAll('.hfila>span:nth-child(2),.rkgl .rknm').forEach(e=>{
+  const pon=(k,v)=>e.style.setProperty(k,v,'important');e.style.fontSize='';pon('white-space','nowrap');pon('overflow','hidden');pon('min-width','0');
+  let n=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&n>11){n-=.5;pon('font-size',n+'px')}
+  if(e.scrollWidth>e.clientWidth){pon('white-space','normal');pon('overflow-wrap','anywhere')}})}
+new MutationObserver(()=>requestAnimationFrame(encajaNombres)).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',encajaNombres);
