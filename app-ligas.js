@@ -94,11 +94,11 @@ const rkMarcLoc=p=>{try{const k=x=>x===meId()?S.uid:x,sa=a=>[...a].map(k).sort()
       return sa(h.t[h.w])===gw&&sa(h.t[1-h.w])===gl&&Math.abs((+h.fecha||0)-p.t)<864e5});
     return rkMarcRec(rec)}catch(e){return null}};
 const rkMarc=p=>{if(p.m&&Array.isArray(p.m.g)){if(p.m.u==='vacas'){const l=rkMarcLoc(p);if(l&&l.u==='juegos')return l}return p.m}return rkMarcLoc(p)};
-const rkPartida=p=>{const nm=id=>id===S.uid?'Tú':esc(rkNom(id)),mi=p.gan.includes(S.uid)?'w':p.per.includes(S.uid)?'l':'n',man=String(p.pid).startsWith('man-'),m=man?null:rkMarc(p),
+const rkPartida=p=>{const nm=id=>id===S.uid?'Tú':esc(rkNom(id)),mi=p.gan.includes(S.uid)?'w':p.per.includes(S.uid)?'l':'n',man=String(p.pid).startsWith('man-'),m=man?(p.m&&Array.isArray(p.m.g)?p.m:null):rkMarc(p),
   fe=new Date(p.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
   const dl=RKDEL?'<button type="button" class="rkdel" data-del="'+esc(p.pid)+'" aria-label="Eliminar partida">'+rkSv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.500h7a1.500 1.500 0 0 0 1.500-1.500L18 7M9 7V4.500h6V7"/>',22,1.9)+'</button>':'';
-  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):(!lo&&mi==='n'?' ygold':''))+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(!lo&&(man||mi==='n')?'<i class="rkgan">Ganadores</i>':'')+(man?'':'<b class="rkgs">'+sc+'</b>')+'</div>';
-  if(man)return '<div class="rkgm manual s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+'<div class="rkgr">'+fl(p.gan,'',false)+fl(p.per,'',true)+'<span class="rkmanl">Partida manual</span></div><div class="rkgf"><small>'+fe+'</small></div></div>';
+  const fl=(ids,sc,lo)=>'<div class="rkgl'+(ids.includes(S.uid)?' mine '+(lo?'lose':'win'):(!lo&&mi==='n'?' ygold':''))+'"><span class="rknm">'+ids.map(nm).join(' y ')+'</span>'+(!lo&&(man?!m:mi==='n')?'<i class="rkgan">Ganadores</i>':'')+(man&&!m?'':'<b class="rkgs">'+sc+'</b>')+'</div>';
+  if(man&&!m)return '<div class="rkgm manual s-'+mi+(RKDEL?' rkdm':'')+'">'+dl+'<div class="rkgr">'+fl(p.gan,'',false)+fl(p.per,'',true)+'<span class="rkmanl">Partida manual</span></div><div class="rkgf"><small>'+fe+'</small></div></div>';
   return '<div class="rkgm s-'+mi+(mi==='n'?' nj':'')+(RKDEL?' rkdm':'')+'">'+dl+fl(p.gan,m?m.g[0]:'',false)+fl(p.per,m?m.g[1]:'',true)
    +'<div class="rkgf"><small>'+fe+'</small>'+(m?'<small class="rku">Marcador en '+m.u+'</small>':(mi==='n'?'':'<small class="rku rkres">'+(mi==='w'?'Victoria':'Derrota')+'</small>'))+'</div></div>'};
 const rkAbandonar=r=>dlg('¿Abandonar «'+r.nombre+'»? Tus resultados anteriores se conservan. Si quedan menos de 4 jugadores, la liga se da por finalizada.',{cancel:1,ok:'Abandonar',cr:1},async()=>{document.querySelectorAll('.ov.rkcr2').forEach(e=>e.remove());await rpcSala('liga_abandonar',{p_liga:r.id});await cargarRankings();go('rankings')});
@@ -295,17 +295,22 @@ function rkNuevo(){
   pinta()}
 
 /* ===== E-46 · Introducir partida manual (partidas jugadas sin la app) ===== */
+/* E-137 · − número + con «Juegos ⇄ Vacas» (partida manual y resultado de torneo) */
+const uNom=u=>u==='vacas'?'Vacas':'Juegos';
+const mstHTML=(v,i,u,cl)=>'<div class="mst'+(cl?' '+cl:'')+'"><button type="button" class="mstb" data-d="-1" data-i="'+i+'" aria-label="Quitar">−</button><span class="mstc"><button type="button" class="mstu">'+uNom(u)+' ⇄</button><strong data-v="'+i+'">'+v+'</strong></span><button type="button" class="mstb" data-d="1" data-i="'+i+'" aria-label="Sumar">+</button></div>';
 function rkManual(r){
   const mem=rkAct(r).map(m=>m.user_id).sort((a,b)=>(b===S.uid)-(a===S.uid)),T=[null,null,null,null],nmo=id=>id===S.uid?'Tú':rkNom(id);
-  let W=0;const CH=rkSv('<path d="M6 9l6 6 6-6"/>',18,2.4),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
+  const M=[0,0];let U='juegos';const CH=rkSv('<path d="M6 9l6 6 6-6"/>',18,2.4),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6);
   const ov=h=>{const e=document.createElement('div');e.className='ov c rkcr2 rkmn';e.innerHTML='<div class="mp"><div class="mpi">'+h+'</div></div>';document.body.appendChild(e);return e};
   const slot=i=>{const id=T[i];return '<button type="button" class="mnp'+(id?' has':'')+'" data-i="'+i+'">'+(id?'<span class="pbav">'+rkAv(id,32)+'</span><span class="pbn">'+esc(nmo(id))+'</span>':'<span class="pbn ph">Elige jugador</span>')+CH+'</button>'};
-  const box=(k,t,a)=>{const g=W===a/2;return '<div class="mnt '+k+(g?' gan':'')+'"><b class="tt">'+t+(g?'<span>🏆</span>':'')+'</b><div class="mnr">'+slot(a)+slot(a+1)+'</div></div>'};
-  const d=ov('<div class="cr2h"><h2>Partida manual</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="mnb" class="mnb"></div><button type="button" class="mnw" id="mnw"></button><button type="button" class="mns" id="mns" disabled>Guardar resultado</button></div>');
+  const box=(k,t,a)=>'<div class="mnt '+k+'"><b class="tt">'+t+'</b><div class="mnr">'+slot(a)+slot(a+1)+'</div>'+mstHTML(M[a/2],a/2,U)+'</div>';
+  const d=ov('<div class="cr2h"><h2>Partida manual</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="mnb" class="mnb"></div><button type="button" class="mns" id="mns" disabled>Guardar resultado</button></div>');
   const q=x=>d.querySelector(x);
   const fit=()=>d.querySelectorAll('.mnp .pbn:not(.ph)').forEach(el=>{let fs=16;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}});
-  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+box('ta','Equipo rojo',2);const t=q('#mnw');t.textContent='🏆 Gana equipo '+(W?'rojo':'azul')+'  ⇄';t.className='mnw w'+W;t.style.setProperty('background',W?'#b23a2e':'#1d4e7a','important');q('#mns').disabled=!T.every(Boolean);
-    d.querySelectorAll('.mnp').forEach(b=>b.onclick=()=>pick(+b.dataset.i));fit()};
+  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+box('ta','Equipo rojo',2);q('#mns').disabled=!T.every(Boolean)||M[0]===M[1];
+    d.querySelectorAll('.mnp').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+    d.querySelectorAll('.mstb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;M[i]=Math.min(99,Math.max(0,M[i]+ +b.dataset.d));pinta()});
+    d.querySelectorAll('.mstu').forEach(b=>b.onclick=()=>{U=U==='juegos'?'vacas':'juegos';pinta()});fit()};
   const pick=i=>{
     const where=id=>T.indexOf(id);
     const row=id=>{const j=where(id),t=j<0?-1:j>>1;return '<button type="button" class="psr'+(t===0?' tb':t===1?' ta':'')+(j===i?' on':'')+'" data-id="'+id+'">'+rkAv(id,52)+'<span class="psn"><b>'+esc(nmo(id))+'</b>'+(id===S.uid||j>=0?'<small>'+[id===S.uid?'Tú':'',j>=0?(t?'Equipo rojo':'Equipo azul'):''].filter(Boolean).join(' · ')+'</small>':'')+'</span></button>'};
@@ -317,11 +322,11 @@ function rkManual(r){
     p.onclick=e=>{if(e.target===p)p.remove()};p.querySelector('.csback').onclick=()=>p.remove();
     p.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,j=where(id);if(j>=0&&j!==i)T[j]=null;T[i]=id;p.remove();pinta()})};
   q('#cx').onclick=()=>d.remove();
-  q('#mnw').onclick=()=>{W=1-W;pinta()};pinta();
+  pinta();
   {const w=d;[q('#mns')].forEach(b=>b.onclick=async()=>{
-      if(!T.every(Boolean))return;if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
-      b.disabled=true;const g=[T[2*W],T[2*W+1]],p=[T[2-2*W],T[3-2*W]];
-      const x=await rpcSala('liga_registrar',{p_pid:'man-'+uid(),p_ligas:[r.id],p_gan:g,p_per:p});
+      if(!T.every(Boolean)||M[0]===M[1])return;if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
+      b.disabled=true;const W=M[0]>M[1]?0:1,g=[T[2*W],T[2*W+1]],p=[T[2-2*W],T[3-2*W]];
+      const x=await rpcSala('liga_manual',{p_pid:'man-'+uid(),p_liga:r.id,p_gan:g,p_per:p,p_g:[M[W],M[1-W]],p_u:U});
       if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'Solo puede meterla quien haya jugado la partida.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
       toast('Partida añadida a la liga.',3000)})};

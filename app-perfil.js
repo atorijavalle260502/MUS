@@ -349,11 +349,13 @@ function profile(){
   const lv=m=>SEC.includes(m)?SPEC:effLvl(f,p,m.id),dm=medDest(f,p);
   const cands=[...(dm?[dm]:[]),...real.filter(m=>m!==dm&&effLvl(f,p,m.id)>0).sort((x,y)=>effLvl(f,p,y.id)-effLvl(f,p,x.id))].slice(0,4);
   const pend=mine&&pendCount(f.id)>0;
-  app.innerHTML='<div class="top pf2t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
-  +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
+  app.innerHTML='<div class="top pf2t pf3t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
+  +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
-  +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')
-  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
+  +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div>'
+  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos</small></div></div>'
+  +'</div>'
+  +(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')
   +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver más</button>':'')+'</div><div class="pf2by">'
   +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
   +'<div class="card pf2c pf2ult"><div class="fr"><b>Última partida</b><button class="pf2v" id="hver" type="button" hidden>Ver más</button></div><div class="pf2by" id="hult"></div></div></div>'
@@ -427,20 +429,29 @@ const nbot=(i,at,dis,od)=>'<div class="nb"><button class="c" '+at+'data-n="1"'+d
 const HIS={};
 const hisLado=a=>a.map(x=>{const i=x.id===S.uid?meId():x.id;if(!S.friends.some(f=>f.id===i))SLNOM[i]=x.n||'Jugador';return i});
 const hisAvs=a=>'<span class="havs">'+a.map(i=>rkAv(i,38)).join('')+'</span>',hisNom=a=>a.map(i=>esc(fname(i))).join(' y ');
-const hisPill=m=>'<span class="hpill t-'+m.t+'">'+(m.t==='m'?'✍️ Partida manual':m.t==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(m.t==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(m.t==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+'</span>';
+const hisVieja=m=>m.t==='m'&&m.sa==null;   /* manuales de antes de E-137, sin marcador */
+const hisPill=m=>{const k=hisVieja(m)?'m':m.t==='m'?'l':m.t;return '<span class="hpill t-'+k+'">'+(k==='m'?'✍️ Partida manual':k==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(k==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(k==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+(m.u==='vacas'?' (vacas)':'')+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+'</span>'};
 const hisN=v=>v==null?'·':v;
+/* E-137 · misma fila en «Última partida» y en el historial: pareja · resultado · pareja, recuadro en la ganadora */
+const hisCuerpo=m=>{const l=(x,c)=>'<span class="hlado'+c+'">'+hisAvs(x)+'<small>'+hisNom(x)+'</small></span>';
+  return '<div class="hult">'+l(hisLado(m.a),m.gana?' gv':'')+'<b>'+(hisVieja(m)?(m.gana?'🏆 –':'– 🏆'):hisN(m.sa)+' – '+hisN(m.sb))+'</b>'+l(hisLado(m.b),m.gana?'':' gr')+'</div>'+hisPill(m)};
 async function hisPinta(id){
   const u=id===meId()?S.uid:id;
   const pinta=()=>{const c=document.getElementById('hult');if(!c||c.dataset.u&&c.dataset.u!==u)return;c.dataset.u=u;const L=HIS[u],m=L&&L[0];
     if(!m){c.innerHTML='<span class="pf2mu">'+(L?'Sin partidas todavía.':u?'Cargando…':'Sin partidas todavía.')+'</span>';return}
-    const a=hisLado(m.a),b=hisLado(m.b),l=x=>'<span class="hlado">'+hisAvs(x)+'<small>'+hisNom(x)+'</small></span>';
-    c.innerHTML='<div class="hult">'+l(a)+'<b>'+(m.t==='m'?(m.gana?'🏆 –':'– 🏆'):hisN(m.sa)+'–'+hisN(m.sb))+'</b>'+l(b)+'</div>'+hisPill(m);
+    c.innerHTML=hisCuerpo(m);
     const v=document.getElementById('hver');v.hidden=false;v.onclick=()=>hisVer(L)};
   pinta();if(!u)return;const r=await rpcSala('historial_de',{p_user:u});
   if(Array.isArray(r)){HIS[u]=r;pinta()}else if(!HIS[u]){const c=document.getElementById('hult');if(c)c.innerHTML='<span class="pf2mu">No se ha podido cargar.</span>'}}
 function hisVer(L){
-  const fila=(x,n,cl)=>'<div class="hfila '+cl+'">'+hisAvs(x)+'<span>'+hisNom(x)+'</span><b>'+n+'</b></div>';
-  const G={};L.forEach(m=>{const k=new Date(m.f).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(' de ',' ');(G[k]=G[k]||[]).push(m)});
-  const carta=m=>{return'<div class="hcard">'+fila(hisLado(m.a),m.t==='m'?(m.gana?'🏆':''):hisN(m.sa),m.gana?'hg':'hp')+fila(hisLado(m.b),m.t==='m'?(m.gana?'':'🏆'):hisN(m.sb),'')+hisPill(m)+'</div>'};
-  const d=overlay('<div class="htop"><button type="button" id="hx">‹ Perfil</button><h2>Historial</h2></div><div class="hlist">'+Object.entries(G).map(([k,v])=>'<section class="hmes"><h3>'+k[0].toUpperCase()+k.slice(1)+'</h3>'+v.map(carta).join('')+'</section>').join('')+'</div>','hist');
+  const G=[];L.forEach(m=>{const k=new Date(m.f).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(' de ',' '),n=k[0].toUpperCase()+k.slice(1);
+    if(!G.length||G[G.length-1].n!==n)G.push({n,v:[]});G[G.length-1].v.push(m)});
+  const d=overlay('<div class="htop"><button type="button" id="hx">‹ Perfil</button><h2>Historial</h2></div><div class="hwrap"><button type="button" class="hsal up" hidden></button><div class="hlist">'+G.map(g=>'<section class="h2mes"><h3>'+g.n+'</h3>'+g.v.map(m=>'<div class="h2card">'+hisCuerpo(m)+'</div>').join('')+'</section>').join('')+'</div><button type="button" class="hsal dn" hidden></button></div>','hist');
+  /* saltos de mes: solo si el mes que se ve tiene más de 6 partidas */
+  const box=d.querySelector('.hlist'),S_=[...box.querySelectorAll('.h2mes')],up=d.querySelector('.hsal.up'),dn=d.querySelector('.hsal.dn');
+  const pos=s=>s.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;
+  const mira=()=>{let i=0;S_.forEach((s,k)=>{if(pos(s)<=box.scrollTop+60)i=k});const si=G[i].v.length>6;
+    [[up,i-1,'↑ '],[dn,i+1,'']].forEach(([b,j,a])=>{b.hidden=!(si&&G[j]);if(!b.hidden){b.textContent=a+G[j].n+(a?'':' ↓');b.onclick=()=>box.scrollTo({top:pos(S_[j]),behavior:'smooth'})}})};
+  if(G.length>1)S_[S_.length-1].style.minHeight=box.clientHeight+'px';
+  box.addEventListener('scroll',mira,{passive:true});mira();
   d.querySelector('#hx').onclick=()=>d.remove()}

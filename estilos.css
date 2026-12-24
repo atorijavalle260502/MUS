@@ -3917,3 +3917,66 @@ html body #app#app#app#app .hc .hb>.rkf:first-child:not(#zz){margin-top:0!import
 html body #app#app.rks .rktp .rkti:not(#zz),html body #app#app.rks .rktp .rkti svg:not(#zz){color:#a8740c!important}
 html body #app#app.pf2 #pfgl+small:not(#zz),html body #app#app.pf2 #pfgt+small:not(#zz){font-size:12px!important;white-space:nowrap;text-align:center}
 html body #app#app.pf2 .pf2s>.pf2x{flex:1 1 0;min-width:0}
+
+/* E-137 · − número + */
+html body .mst{display:grid;grid-template-columns:44px 1fr 44px;align-items:end;gap:8px;margin-top:6px}
+html body .ov.ov .mst button.mstb:not(#zz):not(#zy):not(#zx):not(#zw){width:44px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;background:rgba(0,0,0,.26)!important;color:#fff!important;font:800 22px/1 "DM Sans",sans-serif!important;box-shadow:none!important}
+html body .mst .mstc{display:flex;flex-direction:column;align-items:center;gap:1px}
+html body .ov.ov .mst button.mstu:not(#zz):not(#zy):not(#zx):not(#zw){width:auto!important;min-height:0!important;margin:0!important;padding:2px 12px!important;border:0!important;border-radius:99px!important;background:rgba(0,0,0,.26)!important;color:#fff!important;font:800 13px/1.4 "DM Sans",sans-serif!important;box-shadow:none!important}
+html body .mst strong{font:800 24px/1.1 "DM Sans",sans-serif;color:#fff}
+html body .mst.claro{margin:0 0 6px}
+html body .mst.claro strong{color:#123C26}
+html body .ov.ov .mst.claro button.mstb:not(#zz):not(#zy):not(#zx):not(#zw),html body .ov.ov .mst.claro button.mstu:not(#zz):not(#zy):not(#zx):not(#zw){background:#e9ddc0!important;color:#123C26!important}
+/* E-137 · Última partida e historial */
+html body .hult{gap:6px;align-items:stretch}
+html body .hult>b{align-self:center;font:800 28px "DM Sans",sans-serif;padding:0 2px;white-space:nowrap}
+html body .hult .hlado{justify-content:center;padding:6px 4px;border-radius:14px}
+html body .hult .hlado small{font:800 13px/1.2 "DM Sans",sans-serif;overflow-wrap:anywhere}
+html body .hult .hlado.gv{background:#DCEFDF}html body .hult .hlado.gr{background:#F7DEDA}
+html body .ov.ov.hist.hist{background:#2f7a4e!important}
+html body .ov.hist.hist .htop{grid-template-columns:90px 1fr 90px!important}
+html body .ov.hist.hist .htop h2:not(#zz):not(#zy):not(#zx):not(#zw){font:800 30px "DM Sans",sans-serif!important;margin:0!important}
+html body .ov.hist.hist .hwrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html body .ov.hist.hist .hlist{flex:1 1 0;min-height:0;overflow-y:auto;gap:12px;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 70px)!important}
+html body .h2mes{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+html body .h2mes h3{align-self:center;margin:4px 0;padding:8px 22px;border-radius:99px;background:#123C26;color:#F6EFD9;font:800 18px "DM Sans",sans-serif}
+html body .h2card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:22px;background:#F9F4E4;color:#123C26;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+html body .h2card .hult{width:100%}
+html body .ov.ov.hist.hist button.hsal:not(#zz):not(#zy):not(#zx):not(#zw){position:absolute;left:50%;transform:translateX(-50%);z-index:3;width:auto!important;min-height:0!important;margin:0!important;padding:9px 18px!important;border:0!important;border-radius:99px!important;background:rgba(18,60,38,.9)!important;color:#F6EFD9!important;font:800 14px "DM Sans",sans-serif!important;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3)!important}
+html body .ov.ov.hist.hist button.hsal[hidden]{display:none!important}
+html body .ov.hist.hist button.hsal.up{top:6px}html body .ov.hist.hist button.hsal.dn{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+/* E-137 · Perfil sin scroll: avatar sobre la tarjeta principal */
+html body #app#app.pf2 .top.pf3t h2{visibility:hidden}
+html body #app#app.pf2 .top.pf3t{position:relative;z-index:1}
+html body #app#app.pf2 .pcard.pf3h:not(#zz){position:relative;overflow:visible;margin-top:6px;padding:52px 12px 12px;gap:8px;justify-content:flex-start}
+html body #app#app.pf2 .pf3h .phd{display:block}
+html body #app#app.pf2 .pf3h .pav{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:104px;z-index:2}
+html body #app#app.pf2 .pf3h .pav .avb{width:104px;height:104px}
+html body #app#app.pf2 .pf3h .pid{gap:6px}
+html body #app#app.pf2 .pf3h .pnerr:empty{display:none}
+html body #app#app.pf2 .pf3h .pf2x:not(#zz){min-height:58px;padding:6px 4px;background:#FDF9EC;box-shadow:none}
+html body #app#app.pf2 .pf3h .pf2x.pf2e:not(#zz){background:linear-gradient(135deg,#f3d780,#e2b24a)}
+html body #app#app.pf2 .pf3h .pf2x b{font-size:26px}
+html body #app#app.pf2 .pf3h #pfgl+small:not(#zz),html body #app#app.pf2 .pf3h #pfgt+small:not(#zz){font-size:14px!important}
+html body #app#app.pf2 .pf2par:not(#zz){flex:0 0 auto;height:auto;min-height:0}
+html body #app#app.pf2 .pf2ult:not(#zz){flex:0 0 auto}
+html body #app#app.pf2 .pf2ult .hult .hlado .havs{zoom:.9}
+@media (max-height:750px){
+  html body #app#app.pf2:not(#zz){gap:6px}
+  html body #app#app.pf2 .pf2c:not(#zz){padding-top:8px;padding-bottom:8px;gap:4px}
+  html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:40px;padding-bottom:8px}
+  html body #app#app.pf2 .pf3h .pav{top:-52px;width:88px}
+  html body #app#app.pf2 .pf3h .pav .avb{width:88px;height:88px}
+  html body #app#app.pf2 .pf3h .pf2x:not(#zz){min-height:48px;padding:4px}
+  html body #app#app.pf2 .pf3h .pf2x b{font-size:22px}
+  html body #app#app.pf2 .pf2c .fr b{font-size:19px}
+  html body #app#app.pf2 .pf2par .pf2bav{zoom:.8}
+  html body #app#app.pf2 .pf2ult .pf2by{gap:4px}
+  html body #app#app.pf2 .pf2ult .hult .hlado{padding:3px}
+  html body #app#app.pf2 .pf2ult .hult .hlado .havs{zoom:.75}
+  html body #app#app.pf2 .pf2l:not(#zz):not(#zy){padding:2px 0}
+}
+html body .ov.ov.hist.hist .h2mes h3:not(#zz):not(#zy):not(#zx):not(#zw){color:#F6EFD9!important;-webkit-text-fill-color:#F6EFD9!important}
+html body .ov.ov.hist.hist #hx#hx{white-space:nowrap}
+html body .ov.ov .mnt .mst strong:not(#zz):not(#zy):not(#zx):not(#zw){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hult .hlado small:not(#zz):not(#zy):not(#zx){color:#123C26!important;opacity:1!important}

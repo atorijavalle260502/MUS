@@ -144,7 +144,7 @@ function torform(){
 }
 /* Partidas con 4 cuentas: cuentan al validar como partida sin liga (ELO y estadísticas) */
 const tHash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
-const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{meta:(t.cfg||{}).p||30,juegos:(t.cfg||{}).j||3,vacas:(t.cfg||{}).v||1},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[...x.r],am:1,tn:['',''],inv:0,rk:[]}};
+const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{meta:(t.cfg||{}).p||30,juegos:(t.cfg||{}).j||3,vacas:(t.cfg||{}).v||1},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[x.r[0],x.r[1]],u:x.r[2],am:1,tn:['',''],inv:0,rk:[]}};
 const tValen=t=>tAll(t).filter(x=>x.r).map(x=>tRec(t,x)).filter(cuatroCuentas);
 /* Supabase: el creador guarda; los jugadores con cuenta lo ven */
 const tNube=()=>AUTH==='user'&&isUuid(S.uid),tMio=x=>x===meId()?S.uid:x;
@@ -219,17 +219,18 @@ function torneo(){
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tOtro(t,b.dataset.m)?musToast(null,'Ya hay otro jugador contando',true):tScore(t,b.dataset.m));
 }
 function tScore(t,mid){
-  const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[...x.r]:[0,0];
-  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div><div class="tstep">'+tChip('−',false,'data-d="-1" data-i="'+i+'"')+'<strong id="tv'+i+'">'+v[i]+'</strong>'+tChip('+',false,'data-d="1" data-i="'+i+'"')+'</div>').join('')+'<p class="tmute" id="tvemp" style="text-align:center;margin:0" hidden>Un empate no vale.</p><button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
+  const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[x.r[0],x.r[1]]:[0,0];let u=x.r&&x.r[2]||'juegos';
+  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>'+mstHTML(v[i],i,u,'claro')).join('')+'<p class="tmute" id="tvemp" style="text-align:center;margin:0" hidden>Un empate no vale.</p><button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
   const ok=d.querySelector('#tvok'),chk=tocado=>{ok.disabled=v[0]===v[1];d.querySelector('#tvemp').hidden=!(ok.disabled&&(tocado||x.r))};chk();
-  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('#tv'+i).textContent=v[i];chk(true)});
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('[data-v="'+i+'"]').textContent=v[i];chk(true)});
+  d.querySelectorAll('.mstu').forEach(b=>b.onclick=()=>{u=u==='juegos'?'vacas':'juegos';d.querySelectorAll('.mstu').forEach(y=>y.textContent=uNom(u)+' ⇄')});
   const apply=r=>{ /* prueba en una copia y avisa si se borran resultados posteriores */
     const c=JSON.parse(JSON.stringify(t)),y=tAll(c).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;tClean(c);
     const lost=tAll(t).filter(z=>z.i!==mid&&z.r).length-tAll(c).filter(z=>z.i!==mid&&z.r).length;
     const done=async()=>{d.remove();await tPon(t,mid,r,q)};
     if(r&&tVal(t,tAll(t).find(z=>z.i===mid)))dlg('Al guardar, el resultado anterior queda validado y ya no se podrá corregir.',{cancel:1,ok:'Guardar'},done);
     else if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
-  ok.onclick=()=>apply([...v]);
+  ok.onclick=()=>apply([...v,u]);
   d.querySelector('#tvno').onclick=()=>d.remove();
   if(x.r)d.querySelector('#tvdel').onclick=()=>apply(null);
 }
