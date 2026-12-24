@@ -317,6 +317,23 @@ const STAT_IMG_P='img/stat-pareja.webp';
 /* Tapete de la liga (el mismo de la Senda del Órdago) para el perfil: emblema, liga, título y amarracos del jugador */
 function lgTapete(i,tr){const l=LEAGUES[i];
   return '<div class="nd cur" data-l="'+i+'"><div class="nt"><div class="emb">'+lgEmblem(i,68)+'</div><div class="ni"><div class="nm'+(l[0].length>9?' nmx':'')+'">'+l[0]+'</div></div></div></div>'}
+/* E-136 · Ligas ganadas (cada temporada ganada, o la liga sin temporadas al finalizar) y torneos ganados; 0 = «-» */
+const PFG={},pfGtxt=(u,i)=>PFG[u]&&PFG[u][i]?fmt(PFG[u][i]):'-';
+async function pfGanadas(u,mine){
+  if(AUTH!=='user'||!isUuid(u))return;
+  try{
+    let L;if(mine){await cargarRankings();L=RK.rs}else{const ids=await rkDe(u);L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean)}
+    const n=rkNow(),yo=g=>!!g&&g.id===u;let lg=0;
+    L.forEach(r=>{const x=r.finalizado?rkFinL(r):null;
+      if(r.meses){lg+=rkTs(r).filter(t=>t.fin<=n&&yo(rkGan(r,t))).length;if(x&&x.t&&x.t.fin>n&&yo(x.g))lg++}
+      else if(x&&yo(x.g))lg++});
+    let T;if(mine){await tCargar();T=tL().filter(tVis)}else T=await torDe(u);
+    const me=mine?[meId(),S.uid]:[u];
+    PFG[u]=[lg,T.filter(t=>t.fin&&tRank(t).some(r=>r.a===1&&t.pr[r.i].some(i=>me.includes(i)))).length];
+    const a=document.getElementById('pfgl'),b=document.getElementById('pfgt');
+    if(a&&b&&view==='profile'&&a.dataset.u===u){a.textContent=pfGtxt(u,0);b.textContent=pfGtxt(u,1)}
+  }catch(e){}
+}
 function profile(){
   const V=vistaPerfil(S.profile);if(!V){go('friends');return}
   const f=V.f,p=V.p,lg=p.lg,cur=LEAGUES[lg],nx=LEAGUES[lg+1];
@@ -336,7 +353,7 @@ function profile(){
   +'<div class="card pcard pf2c"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div></div>'+(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')
-  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b>'+fmt(p.w)+'</b><small>'+(p.w===1?'Victoria':'Victorias')+'</small></div><div class="pf2x"><b>'+fmt(p.best)+'</b><small>Mejor racha</small></div></div>'
+  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
   +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver más</button>':'')+'</div><div class="pf2by">'
   +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
   +'<div class="card pf2c pf2ult"><div class="fr"><b>Última partida</b><button class="pf2v" id="hver" type="button" hidden>Ver más</button></div><div class="pf2by" id="hult"></div></div></div>'
@@ -347,6 +364,7 @@ function profile(){
   const menu=(tit,bt)=>{const aj=tit==='Ajustes';
     const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button id="mx" class="cr pri" type="button">Cerrar</button>'));
     if(aj)d.classList.add('ajp');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
+  pfGanadas(mine?S.uid:f.id,mine);
   if(ajustes){$('#ct').onclick=e=>{e.preventDefault();contactoDlg()};
     $('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
       d.querySelector('#sq').onclick=()=>{d.remove();bloqueadosDlg()};

@@ -27,8 +27,10 @@ async function rkRellena(){if(rkRelleno||AUTH!=='user'||!RK.ps)return;rkRelleno=
     const r=await rpcSala('liga_marcador',{p_pid:p.pid,p_g:m.g,p_u:m.u});if(r&&r.ok===false&&r.motivo==='error')break;S.rkm.push(p.pid);n++;if(n>40)break}
     if(n){save();rkRelleno=false;cargarRankings().then(ch=>{if(ch&&(view==='ranking'))ranking()})}}catch(e){}}
 const rkTrI=s=>rkSv(RKG.tr,s||16,1.8);
+/* E-136 · el trofeo relleno, igual en Historial y Jugadores */
+const rkCopa=s=>rkSv(RKG.tr.replace('<path ','<path fill="#e9bd4a" '),s,1.8);
 /* E-135 · en el Historial, el primero lleva el mismo trofeo de «Jugadores», relleno en dorado */
-const hCopa=h=>h.replace(/<b class="rkps[^"]*"><i>.*?<\/i><\/b>/,'<b class="rkps hcop" role="img" aria-label="1.º">'+rkSv(RKG.tr.replace('<path ','<path fill="#e9bd4a" '),30,1.8)+'</b>').replace('class="rkf','class="rkf h1');
+const hCopa=h=>h.replace(/<b class="rkps[^"]*"><i>.*?<\/i><\/b>/,'<b class="rkps hcop" role="img" aria-label="1.º">'+rkCopa(30)+'</b>').replace('class="rkf','class="rkf h1');
 /* E-46 · Símbolo del ranking = emoji elegido de una lista cerrada (no se escribe: se toca en la cuadrícula) */
 const RK_EMO=['🏆','🥇','👑','🎖️','🃏','♠️','♥️','♦️','♣️','🎲','🎯','🔥','⚡','⭐','💎','🍀','🦁','🐯','🐻','🦊','🐺','🦅','🦉','🐉','🐂','🐗','🍷','🍺','🍻','☕','🥃','🍕','🌮','🎸','⚽','🏀','🎮','🚀','⚓','🛡️','⚔️','🏰','🌵','🌞','🌙','🎩','🎭','🧩'];
 let RKS={},RKSOK={};
@@ -346,7 +348,7 @@ function ranking(){
      body=em?CARD('<div class="rkcl"><b>Historial</b></div>','<p class="rkn0">'+em+'</p>'):'<div class="rkscr hist" data-k="'+r.id+'h">'+fin.map(hc).join('')+'</div>'}
   else if(RKTAB==='p'){const wins={};if(r.meses)rkTs(r).filter(x=>x.fin<=rkNow()).forEach(t=>{const g=rkGan(r,t);if(g)wins[g.id]=(wins[g.id]||0)+1});
     const puede=m=>org&&!r.finalizado&&m.user_id!==S.uid&&m.rol!=='creador'&&(m.estado==='invitado'||m.rol==='jugador'||yo.rol==='creador');
-    const rows=ms.map(m=>{const inv=m.estado==='invitado';return '<div class="rkf rkfp'+(inv?' off':'')+'">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span>'+rkRol(m)+'</span>'+(puede(m)?'<button type="button" class="rked" data-ed="'+m.user_id+'" aria-label="Editar jugador">'+rkSv(PENI,18,2)+'</button>':'')+(inv?'':'<span class="rkel"><small>ELO</small><b>'+rkElo(m.user_id)+'</b></span>'+(r.meses?'<span class="rktr rktp"><span class="rkti">'+rkTrI(20)+'<b>'+(wins[m.user_id]||0)+'</b></span></span>':''))+'</div>'}).join('');
+    const rows=ms.map(m=>{const inv=m.estado==='invitado';return '<div class="rkf rkfp'+(inv?' off':'')+'">'+rkAv(m.user_id,38)+'<span class="rkn2"><span class="rknm">'+(m.user_id===S.uid?'Tú':esc(rkNom(m.user_id)))+'</span>'+rkRol(m)+'</span>'+(puede(m)?'<button type="button" class="rked" data-ed="'+m.user_id+'" aria-label="Editar jugador">'+rkSv(PENI,18,2)+'</button>':'')+(inv?'':'<span class="rkel"><small>ELO</small><b>'+rkElo(m.user_id)+'</b></span>'+(r.meses?'<span class="rktr rktp"><span class="rkti">'+rkCopa(22)+'<b>'+(wins[m.user_id]||0)+'</b></span></span>':''))+'</div>'}).join('');
     body=CARD('',rows,(org&&!r.finalizado?'<button class="ghost" id="rki" type="button" style="margin-top:10px;width:100%">Invitar jugadores</button>':''))}
   else{const ps=rkPsT(r).slice().sort((a,b)=>b.t-a.t);
     const hd='<div class="rkcl rkph"><span></span><b>'+(r.meses&&sn.t?'Temporada '+sn.t.n:'Partidas')+'</b>'+(org&&ps.length?'<button type="button" class="rkdt'+(RKDEL?' on':'')+'" id="rkdt" aria-label="Eliminar partidas">'+rkSv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>',20,1.9)+'</button>':'<span></span>')+'</div>';

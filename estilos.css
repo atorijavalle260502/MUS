@@ -3913,3 +3913,7 @@ html body #app#app#app#app .hc .rkps.hcop svg{display:block}
 html body #app#app#app#app .hc .hw>.rkn0:not(#zz){color:#123C26!important;opacity:1}
 html body #app#app#app#app .hc .hb{padding-top:6px}
 html body #app#app#app#app .hc .hb>.rkf:first-child:not(#zz){margin-top:0!important}
+/* E-136 · trofeo relleno en Jugadores, como en Historial */
+html body #app#app.rks .rktp .rkti:not(#zz),html body #app#app.rks .rktp .rkti svg:not(#zz){color:#a8740c!important}
+html body #app#app.pf2 #pfgl+small:not(#zz),html body #app#app.pf2 #pfgt+small:not(#zz){font-size:12px!important;white-space:nowrap;text-align:center}
+html body #app#app.pf2 .pf2s>.pf2x{flex:1 1 0;min-width:0}
