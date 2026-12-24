@@ -79,6 +79,9 @@ function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2)
 const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
 const piedra='<svg class="lau" viewBox="0 0 24 24" aria-hidden="true"><use href="#lau"/></svg>';
 const nPiedras=(g,s)=>VAL[s]===1?g.pts[s>>1]%5:Math.floor(g.pts[s>>1]/5);
+/* E-133: círculo junto al nombre: avatar si hay alguien asignado; si no, el número de «Jugador N» */
+const cav=id=>{const f=S.friends.find(x=>x.id===id),n=id!==meId()&&((f&&f.gen)||(/^(?:sg|inv)([1-4])$/.exec(id)||[])[1]);
+  return n?'<i class="cav num">'+n+'</i>':'<i class="cav">'+rkAv(id,23)+'</i>'};
 function clasico(){
   const g=S.game,c=S.cfg;let r=app.querySelector('.clz');
   if(!r){
@@ -86,14 +89,15 @@ function clasico(){
     const arm='M12 12c-.6-2.600-3.400-3.400-3.400-5.800a3 3 0 0 1 6 0C14.600 8.800 12 9.400 12 12z';
     app.innerHTML='<div class="clz"><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="oro" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".6" stop-color="#d9a93a"/><stop offset="1" stop-color="#96701c"/></radialGradient></defs><symbol id="lau" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500" fill="url(#oro)" stroke="#7c5a14"/><circle cx="12" cy="12" r="9.300" fill="none" stroke="#8a6718" stroke-width=".8"/><g fill="#7c5a14">'+[0,90,180,270].map(a=>'<path d="'+arm+'" transform="rotate('+a+' 12 12)"/>').join('')+'</g></symbol></svg>'
       +[0,1,2,3].map(s=>'<div class="cm s'+s+(s>1?' rj':' az')+'" data-s="'+s+'"></div>').join('')
-      +'<div class="cz"><div class="ck alto"></div><div class="cpile">'+pila+'</div><div class="ck"></div></div><div class="cbar"><button type="button" id="cord">ÓRDAGO GANADO</button><button type="button" id="cmenu" aria-label="Ajustes">'+RAYAS+'</button></div></div>';
+      +'<div class="cz"><div class="ck alto"></div><div class="cpile"><span class="cmon">'+pila+'</span></div><div class="ck"></div></div><div class="cbar"><button type="button" id="cord">ÓRDAGO GANADO</button><button type="button" id="cmenu" aria-label="Ajustes">'+RAYAS+'</button></div></div>';
     r=app.querySelector('.clz');arrastre(r);
+    {const p=r.querySelector('.cpile');new ResizeObserver(()=>{const l=Math.min(p.clientWidth,p.clientHeight,172);p.style.setProperty('--l',l+'px');p.style.setProperty('--k',Math.min(1,(l-6)/148))}).observe(p)}
     $('#cmenu').onclick=ajustes;
     $('#cord').onclick=()=>{const d=overlay('<h2>¿Quién ha ganado el órdago?</h2><div class="ajb">'+[0,1].map(i=>'<button type="button" class="ghost '+(i?'rj':'az')+'" data-w="'+i+'">'+pair(i)+'</button>').join('')+'<button type="button" class="cr pri" data-w="x">‹ Atrás</button></div>','aj');
       d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.remove();if(b.dataset.w!=='x'&&S.game===g)ordGana(+b.dataset.w)})};
   }
   [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s);
-    m.innerHTML='<div class="ci"><span class="cnm"><b>'+(g.p[s]===meId()?'Tú':esc(fname(g.p[s])))+'</b>'+asgBtn(s)+'</span><span class="cst">'+piedra.repeat(nPiedras(g,s))+'</span><i class="cring">×'+VAL[s]+'</i></div>'});
+    m.innerHTML='<div class="ci"><span class="cnm">'+cav(g.p[s])+'<b>'+(g.p[s]===meId()?'Tú':esc(fname(g.p[s])))+'</b>'+asgBtn(s)+'</span><span class="cst">'+piedra.repeat(nPiedras(g,s))+'</span><i class="cring">×'+VAL[s]+'</i></div>'});
   r.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
   const par=(t,v)=>'<small>'+t+' <b class="bl">'+v[0]+'</b> – <b class="rd">'+v[1]+'</b></small>';
   r.querySelectorAll('.ck').forEach(k=>k.innerHTML=(c.vacas>1&&!g.inf?par('VACAS',g.vc):'')+par('JUEGOS',g.jg)+'<strong><b class="bl">'+g.pts[0]+'</b><em>–</em><b class="rd">'+g.pts[1]+'</b></strong>');
@@ -101,13 +105,13 @@ function clasico(){
 /* Solo arrastrar: del montón a una alfombra suma; de la alfombra al centro resta. Un toque no hace nada. Varios dedos a la vez. */
 function arrastre(r){
   const D={};
-  const fin=(e,ok)=>{const d=D[e.pointerId];if(!d)return;delete D[e.pointerId];if(!d.f){if(ok&&d.s!=null&&hueL(d.s))setTimeout(()=>asignar(d.s),30);return}d.f.remove();const g=S.game;if(!ok||!g)return;
+  const fin=(e,ok)=>{const d=D[e.pointerId];if(!d)return;delete D[e.pointerId];if(!d.f){if(ok&&d.s!=null&&(d.n||hueL(d.s)))setTimeout(()=>asignar(d.s),30);return}d.f.remove();const g=S.game;if(!ok||!g)return;
     const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
     if(d.s==null){const m=el.closest('.cm');if(m)add(+m.dataset.s>>1,VAL[+m.dataset.s])}
     else if(el.closest('.cz')&&nPiedras(g,d.s)>0)add(d.s>>1,-VAL[d.s])};
-  r.onpointerdown=e=>{if(e.target.closest('button'))return;const m=e.target.closest('.cm'),s=m?+m.dataset.s:null;
-    if(m?!nPiedras(S.game,s)&&!hueL(s):!e.target.closest('.cpile'))return;
-    D[e.pointerId]={s,x:e.clientX,y:e.clientY};try{r.setPointerCapture(e.pointerId)}catch(x){}};
+  r.onpointerdown=e=>{if(e.target.closest('button'))return;const m=e.target.closest('.cm'),s=m?+m.dataset.s:null,n=!!(m&&e.target.closest('.cnm')&&asgBtn(s)); /* n: toque en avatar o nombre */
+    if(m?!nPiedras(S.game,s)&&!hueL(s)&&!n:!e.target.closest('.cpile'))return;
+    D[e.pointerId]={s,n,x:e.clientX,y:e.clientY};try{r.setPointerCapture(e.pointerId)}catch(x){}};
   r.onpointermove=e=>{const d=D[e.pointerId];if(!d)return;if(!d.f){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)return;d.f=document.createElement('i');d.f.className='cfly';d.f.innerHTML=piedra;r.appendChild(d.f)}
     d.f.style.left=e.clientX+'px';d.f.style.top=e.clientY+'px'};
   r.onpointerup=e=>fin(e,true);r.onpointercancel=e=>fin(e,false);

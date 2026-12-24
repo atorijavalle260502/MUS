@@ -3697,7 +3697,7 @@ html body #app#app .amc.usr button.ubt svg{width:19px;height:19px}
 
 /* E-124 · Tapete Clásico, ajustes y asignar */
 .asg{all:unset;box-sizing:border-box;display:inline-grid!important;place-items:center;width:28px!important;height:28px;min-width:0!important;border:1.500px solid #f1e8c9!important;border-radius:50%!important;color:#f1e8c9!important;vertical-align:middle;margin-left:6px!important;padding:0!important;cursor:pointer;flex:none}
-html body #app .clz{position:fixed;inset:0;max-width:520px;margin:0 auto;z-index:2;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:#1f5a3c;display:grid;gap:8px;grid-template-columns:104px minmax(0,1fr) 104px;grid-template-rows:118px minmax(0,1fr) 118px 56px;grid-template-areas:"t t t" "l c r" "b b b" "o o o";touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'DM Sans',sans-serif;color:#fff}
+html body #app .clz{position:fixed;inset:0;max-width:520px;margin:0 auto;z-index:2;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:#2f7a4e;display:grid;gap:8px;grid-template-columns:104px minmax(0,1fr) 104px;grid-template-rows:118px minmax(0,1fr) 118px 56px;grid-template-areas:"t t t" "l c r" "b b b" "o o o";touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:'DM Sans',sans-serif;color:#fff}
 .cm{position:relative;border-radius:20px;overflow:hidden;min-height:0}
 .cm.az{background:#1d4f7a}.cm.rj{background:#b3392f}
 .cm.s0{grid-area:b}.cm.s1{grid-area:t}.cm.s2{grid-area:l}.cm.s3{grid-area:r}
@@ -3880,3 +3880,13 @@ html body .ov.pcta .pct{margin:2px 0 6px!important;font-size:16px}
 html body #app#app.rks #rkt:not(#zz):not(#zy):not(#zx):not(#zw){font-size:19px!important;min-height:52px!important;font-weight:800!important}
 html body .ov.ov.ajp.ajp .mp button#mx.cr.pri.cr.pri:not(#zz):not(#zy):not(#zx):not(#zw):not(#zv):not(#zu){background:transparent!important;background-image:none!important;color:#123C26!important;box-shadow:none!important;border:0!important}
 html body .ov.pcta>.mp{margin-left:auto!important;margin-right:auto!important;align-self:center!important}
+
+/* E-133 · Tapete Clásico: avatar junto al nombre, cuadro del montón, línea en las alfombras y órdago dorado */
+.cav{flex:none;width:28px;height:28px;margin-right:6px;border-radius:50%;font-style:normal}
+.cav.num{display:grid;place-items:center;background:#f6efd9;color:#1f5a3c;font:800 15px 'DM Sans',sans-serif}
+.cav .av{display:block;width:28px;height:28px;margin:0}
+.cav .av .ct{display:block;position:static;width:28px;height:28px}
+.cm::after{content:'';position:absolute;inset:5px;border:1px solid rgba(241,232,201,.4);border-radius:15px;pointer-events:none}
+.cpile::before{content:'';position:absolute;left:50%;top:50%;width:var(--l,0);height:var(--l,0);box-sizing:border-box;transform:translate(-50%,-50%);border:2px solid #f1e8c9;border-radius:22px;pointer-events:none}
+.cmon{position:absolute;inset:0;transform:scale(var(--k,1)) translateX(-2px)}
+html body #app .cbar #cord{background:linear-gradient(#f7d372,#e0a92e);color:#1d2a44;border-color:#c8922a;box-shadow:0 4px 0 #9c7320}
