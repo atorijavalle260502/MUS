@@ -182,7 +182,7 @@ function segInit(root,on,fn,ms,from){
   const put=(k,a)=>{const b=B.find(x=>x.dataset.sg===k);if(!b)return;p.style.transition=a?'':'none';p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';B.forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-selected',String(o))});if(!a)void p.offsetWidth};
   if(from){put(from,false);requestAnimationFrame(()=>requestAnimationFrame(()=>put(cur,true)))}else put(cur,false);
   if(!from&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(root.isConnected)put(cur,false)});
-  B.forEach(b=>b.onclick=()=>{const k=b.dataset.sg;if(k===cur)return;cur=k;if(D===0){fn(k);return}put(k,true);clearTimeout(tm);tm=setTimeout(()=>{if(root.isConnected)fn(k)},D)})}
+  B.forEach(b=>b.onclick=()=>{const k=b.dataset.sg;if(k===cur)return;cur=k;if(D===0){put(k,true);fn(k);return}put(k,true);clearTimeout(tm);tm=setTimeout(()=>{if(root.isConnected)fn(k)},D)})}
 const lstSec=(k,h,n,html)=>'<section class="lsec" data-k="'+k+'" data-n="'+n+'">'+(h?'<h3 class="th3">'+h+'</h3>':'')+html+'<button type="button" class="vm"></button></section>';
 const lstPanes=(k,cur,fin,vc,vf,inv,dot)=>{const t=LST[k]||(LST[k]={q:'',o:{}}),on=t.tab||'c';
   return segHTML('segl',[['c','En curso'+(dot?'<u class="segd"></u>':'')],['f',k==='t'?'Terminados':'Terminadas']],on)
@@ -300,7 +300,7 @@ function rkManual(r){
   const d=ov('<div class="cr2h"><h2>Partida manual</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+XI+'</button></div><div class="cr2b"><div id="mnb" class="mnb"></div><button type="button" class="mnw" id="mnw"></button><button type="button" class="mns" id="mns" disabled>Guardar resultado</button></div>');
   const q=x=>d.querySelector(x);
   const fit=()=>d.querySelectorAll('.mnp .pbn:not(.ph)').forEach(el=>{let fs=16;el.style.fontSize=fs+'px';while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}});
-  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+'<div class="mnvs"><i>VS</i></div>'+box('ta','Equipo rojo',2);const t=q('#mnw');t.textContent='🏆 Gana equipo '+(W?'rojo':'azul')+'  ⇄';t.className='mnw w'+W;t.style.setProperty('background',W?'#b23a2e':'#1d4e7a','important');q('#mns').disabled=!T.every(Boolean);
+  const pinta=()=>{q('#mnb').innerHTML=box('tb','Equipo azul',0)+box('ta','Equipo rojo',2);const t=q('#mnw');t.textContent='🏆 Gana equipo '+(W?'rojo':'azul')+'  ⇄';t.className='mnw w'+W;t.style.setProperty('background',W?'#b23a2e':'#1d4e7a','important');q('#mns').disabled=!T.every(Boolean);
     d.querySelectorAll('.mnp').forEach(b=>b.onclick=()=>pick(+b.dataset.i));fit()};
   const pick=i=>{
     const where=id=>T.indexOf(id);
@@ -338,8 +338,8 @@ function ranking(){
     const gf=fl?fl.g:sn.e==='fin'?rkGan(r,sn.t):null,vacio=(sn.e==='sin'||sn.e==='fin')&&!L.some(m=>m.pj),filas=vacio?'<p class="rkn0">Sin partidas todavía.</p>':rkPos(L).map(m=>{let h=rkRow(m);if(gf&&m.id===gf.id)h=h.replace('class="rkf','class="rkf rkwr').replace(/(<span class="rknm">.*?<\/span>)/,'<span class="rkcol">$1<i class="rkgan">GANADOR</i></span>');return h}).join('');
   body=CARD('<div class="rkcl"><b>Clasificación</b><span role="button" tabindex="0" class="rkq" id="rkq" aria-label="Cómo se calculan los puntos">'+rkSv('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/>',28,1.8)+'</span></div>',filas,foot)}
   else if(RKTAB==='h'){const fin=rkTs(r).filter(x=>x.fin<=rkNow()).reverse();
-    const TR='<i class="hcup">'+rkTrI(20)+'</i>',hc=t=>{const g=rkGan(r,t),l=rkPos(rkPts(r,t)),me=l.find(m=>m.id===S.uid);
-      return '<div class="card hc"><div role="button" tabindex="0" data-th="'+t.n+'"><span class="hh"><i>Temporada '+t.n+'</i><b>'+rkPer(t)+'</b></span><span class="hg"><span>'+(g?TR+' <b>'+(g.id===S.uid?'Tú':esc(rkNom(g.id)))+'</b> '+rkF(g.pts)+' pts':(l.some(x=>x.pj)?'Sin ganador':'Sin partidas'))+'</span>'+(me&&me.pj&&me.cl?'<span class="hm"><span>Tú · <b>'+me.pos+'.º</b></span><small>'+rkF(me.pts)+' pts</small></span>':'')+'</span></div><div class="hb"'+(HAB[r.id+t.n]?'':' hidden')+'>'+(l.length?l.map(m=>{const h=rkRow(m);return g&&m.id===g.id?h.replace('class="rkf','class="rkf rkwr'):h}).join(''):'<p class="rkn0">No hubo partidas.</p>')+'</div></div>'};
+    const hc=t=>{const g=rkGan(r,t),l=rkPos(rkPts(r,t)),w=g&&l.find(m=>m.id===g.id),ab=!!HAB[r.id+t.n];
+      return '<div class="card hc"><div role="button" tabindex="0" data-th="'+t.n+'"><span class="hh"><i>Temporada '+t.n+'</i><b>'+rkPer(t)+'</b></span><span class="hw"'+(ab?' hidden':'')+'>'+(w?rkRow(w):'<span class="rkn0">'+(l.some(x=>x.pj)?'Sin ganador':'Sin partidas')+'</span>')+'</span></div><div class="hb"'+(ab?'':' hidden')+'>'+(l.length?l.map(m=>{const h=rkRow(m);return g&&m.id===g.id&&m.id!==S.uid?h.replace('class="rkf','class="rkf rkwr'):h}).join(''):'<p class="rkn0">No hubo partidas.</p>')+'</div></div>'};
     const em=!r.meses?'Esta liga no tiene temporadas.':fin.length?'':'Aún no hay temporadas terminadas.';
      body=em?CARD('<div class="rkcl"><b>Historial</b></div>','<p class="rkn0">'+em+'</p>'):'<div class="rkscr hist" data-k="'+r.id+'h">'+fin.map(hc).join('')+'</div>'}
   else if(RKTAB==='p'){const wins={};if(r.meses)rkTs(r).filter(x=>x.fin<=rkNow()).forEach(t=>{const g=rkGan(r,t);if(g)wins[g.id]=(wins[g.id]||0)+1});
@@ -374,7 +374,7 @@ function ranking(){
     const x=await rpcSala('liga_comenzar_temporada',{p_liga:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'La liga está finalizada.'};
     if(x&&x.ok===false)toast(MT[x.motivo]||'No se ha podido comenzar. Revisa tu conexión.',3400);
     await cargarRankings();if(view==='ranking'&&RKSEL===r.id)ranking()})};
-  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling,k=r.id+b.dataset.th;h.hidden=!h.hidden;HAB[k]=!h.hidden;if(!h.hidden)miFila(b.closest('.hist'),h.querySelector('.rkf.me'))});
+  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling,k=r.id+b.dataset.th;h.hidden=!h.hidden;HAB[k]=!h.hidden;b.querySelector('.hw').hidden=!h.hidden});
   if($('#rks'))$('#rks').onclick=()=>rkAjustesDlg(r);
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>rkEditarDlg(r,ms.find(m=>m.user_id===b.dataset.ed)));
   if($('#rki'))$('#rki').onclick=()=>rkInvitarDlg(r,()=>{if(view==='ranking')ranking()})}

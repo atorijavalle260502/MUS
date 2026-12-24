@@ -3729,9 +3729,10 @@ html body .ov.aj .ajst button{width:48px;height:40px;margin:0;padding:0;border:0
 html body .ov.aj .ajst button:disabled{opacity:.3}
 .s2 .cnm,.s3 .cnm{height:24px}.s2 .cst,.s3 .cst{margin-top:2px}
 html body .ov.aj .seg{display:flex;gap:4px;width:100%;box-sizing:border-box;padding:4px;margin:0 0 10px;border:0;border-radius:999px;background:#ddd5b8}
-html body .ov.aj .seg .segp{display:none}
-html body .ov.aj .seg button{flex:1;margin:0;padding:9px 0;border:0;border-radius:999px;background:transparent;color:#123C26;box-shadow:none;font-size:15px;font-weight:800}
-html body .ov.aj .seg button.on{background:#123C26;color:#f1e8c9}
+html body .ov.aj .seg{position:relative}
+html body .ov.aj .seg .segp{display:block;position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;background:#123C26;transition:transform .34s cubic-bezier(.4,0,.2,1),width .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
+html body .ov.aj .seg button{position:relative;z-index:1;flex:1;margin:0;padding:9px 0;border:0;border-radius:999px;background:transparent;color:#123C26;box-shadow:none;font-size:15px;font-weight:800;transition:color .34s}
+html body .ov.aj .seg button.on{color:#f1e8c9}
 
 /* ===== E-125 · Inicio sin cajas, aviso de cruce, menú de partida y avisos ===== */
 #app.home .menu .hav{display:flex;align-items:center;gap:12px;flex:0 0 auto;background:#f6efdc;border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
@@ -3818,8 +3819,6 @@ html body .ov.rkmn.rkmn .mnt .tt{display:flex;justify-content:space-between;colo
 html body .ov.rkmn.rkmn .mnr{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 html body .ov.rkmn.rkmn .mnp{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;min-width:0;min-height:46px!important;padding:5px 8px!important;border:0!important;border-radius:14px!important;background:#fffdf5!important;color:#123C26!important}
 .ov.rkmn .mnp .pbn{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left}
-.mnvs{display:flex;align-items:center;gap:10px;margin:8px 0}.mnvs::before,.mnvs::after{content:'';flex:1;height:2px;background:#e5d8b4}
-.mnvs i{font-style:normal;font-weight:800;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#123C26;color:#fff}
 html body .ov.rkmn.rkmn .mnw,html body .ov.rkmn.rkmn .mns{width:100%;margin-top:10px!important;min-height:54px;border:0!important;border-radius:16px!important;color:#fff!important;font-weight:800;font-size:18px}
 html body .ov.rkmn.rkmn .mnw.w0{background:#1d4e7a!important}html body .ov.rkmn.rkmn .mnw.w1{background:#b23a2e!important}
 html body .ov.rkmn.rkmn .mns{background:#123C26!important}html body .ov.rkmn.rkmn .mns:disabled{opacity:.45}
@@ -3864,9 +3863,6 @@ html body #app#app .hfila.hg,.ov .hfila.hg,html body #app.rks .rkgl.mine.win{bac
 html body #app#app .hfila.hp,.ov .hfila.hp,html body #app.rks .rkgl.mine.lose{background:#F7DEDA!important;border:0!important;box-shadow:none!important}
 
 /* E-132 · ajustes del perfil */
-html body .ov.ajp .pf2mn button:not(#zz):not(#zy):not(#zx):not(#zw){background:#fffdf5!important;color:#123C26!important;border:0!important;border-radius:14px!important;box-shadow:0 2px 0 #e0d5b3!important;min-height:50px!important;text-align:left;padding:0 18px!important;font-weight:700!important}
-html body .ov.ajp .pf2mn button.rj:not(#zz):not(#zy):not(#zx):not(#zw){background:#f9e1dc!important;color:#a5342a!important;box-shadow:0 2px 0 #ecc4bc!important}
-html body .ov.ajp button#mx:not(#zz):not(#zy):not(#zx):not(#zw){background:transparent!important;color:#123C26!important;box-shadow:none!important;border:0!important;font-weight:700!important;min-height:40px!important}
 /* buscadores iguales */
 html body #app#app .lsb:not(#zz):not(#zy):not(#zx):not(#zw),html body #app#app .sbx:not(#zz):not(#zy):not(#zx):not(#zw){display:flex!important;align-items:center;gap:9px;height:46px!important;min-height:46px!important;box-sizing:border-box;padding:0 16px!important;border:0!important;border-radius:99px!important;background:#F6EFD9!important;box-shadow:0 2px 0 rgba(0,0,0,.18)!important}
 html body #app#app .lsb input:not(#zz):not(#zy):not(#zx):not(#zw),html body #app#app .sbx input:not(#zz):not(#zy):not(#zx):not(#zw){flex:1;min-width:0;width:100%;height:100%;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#123C26!important;-webkit-text-fill-color:#123C26;font-size:16px!important;font-weight:700!important;text-align:left!important}
@@ -3878,7 +3874,6 @@ html body .ov.pcta>.mp{padding:16px 16px 14px!important;max-width:330px!importan
 html body .ov.pcta .pct{margin:2px 0 6px!important;font-size:16px}
 /* comenzar temporada */
 html body #app#app.rks #rkt:not(#zz):not(#zy):not(#zx):not(#zw){font-size:19px!important;min-height:52px!important;font-weight:800!important}
-html body .ov.ov.ajp.ajp .mp button#mx.cr.pri.cr.pri:not(#zz):not(#zy):not(#zx):not(#zw):not(#zv):not(#zu){background:transparent!important;background-image:none!important;color:#123C26!important;box-shadow:none!important;border:0!important}
 html body .ov.pcta>.mp{margin-left:auto!important;margin-right:auto!important;align-self:center!important}
 
 /* E-133 · Tapete Clásico: avatar junto al nombre, cuadro del montón, línea en las alfombras y órdago dorado */
@@ -3890,3 +3885,25 @@ html body .ov.pcta>.mp{margin-left:auto!important;margin-right:auto!important;al
 .cpile::before{content:'';position:absolute;left:50%;top:50%;width:var(--l,0);height:var(--l,0);box-sizing:border-box;transform:translate(-50%,-50%);border:2px solid #f1e8c9;border-radius:22px;pointer-events:none}
 .cmon{position:absolute;inset:0;transform:scale(var(--k,1)) translateX(-2px)}
 html body #app .cbar #cord{background:linear-gradient(#f7d372,#e0a92e);color:#1d2a44;border-color:#c8922a;box-shadow:0 4px 0 #9c7320}
+/* E-134 · Historial: cerrado solo el ganador; verde si eres tú, sin dorado si es otro */
+html body #app#app#app .hc .hw{display:block;padding:6px 8px}html body #app#app#app .hc .hw[hidden]{display:none}
+html body #app#app#app .hc .hw>.rkn0{display:block;text-align:center;margin:6px 0}
+html body #app#app#app#app .hc .hw .rkf{margin:0!important}
+html body #app#app#app#app .hc .hw .rkpt small{display:none}
+html body #app#app#app#app .hc .hw .rkps::before{display:none}
+html body #app#app#app#app .hc .hw .rkps i{color:#14382a!important;-webkit-text-fill-color:#14382a!important;background:none!important;filter:none!important}
+html body #app#app#app#app .hc .rkf.me:not(#zz){background:#c1e4cb!important;border-radius:14px;padding-left:8px;padding-right:8px}
+/* E-134 · Ajustes del perfil: diálogo centrado, sin subir desde abajo */
+html body .ov.ov.ov.ajp{align-items:center!important;justify-content:center!important;padding:20px!important;animation:none!important}
+html body .ov.ov.ov.ajp>.mp{position:relative;width:100%!important;max-width:360px!important;margin:0!important;border-radius:28px!important;padding:22px 18px 16px!important;animation:none!important;transform:none!important;transition:none!important}
+html body .ov.ov.ajp h2{margin:4px 0 18px}
+html body .ov.ov.ajp .mp button.ajpx:not(#zz):not(#zy):not(#zx):not(#zw){position:absolute;top:10px;right:10px;width:40px!important;height:40px!important;min-height:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:50%!important;background:#123C26!important;color:#f6efdc!important;font-size:18px!important;box-shadow:none!important}
+html body .ov.ov.ajp .pf2mn{gap:12px}
+html body .ov.ov.ajp .pf2mn button:not(#zz):not(#zy):not(#zx):not(#zw){width:100%;margin:0!important;min-height:50px!important;box-sizing:border-box;text-align:center;font-size:17px!important;font-weight:800!important;text-shadow:none!important}
+html body .ov.ov.ajp .pf2mn button#sq:not(#zz):not(#zy):not(#zx):not(#zw){background:#f6efdc!important;color:#123C26!important;border:2px solid #123C26!important;border-radius:999px!important;box-shadow:none!important}
+html body .ov.ov.ajp .pf2mn button#sl:not(#zz):not(#zy):not(#zx):not(#zw){background:#123C26!important;color:#f6efdc!important;border:2px solid #123C26!important;border-radius:18px!important;box-shadow:none!important}
+html body .ov.ov.ajp .pf2mn button#sd:not(#zz):not(#zy):not(#zx):not(#zw){background:#c9463d!important;color:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 4px 0 rgba(0,0,0,.14)!important}
+html body #app#app#app#app .hc .hw .rknm:not(#zz){flex:1;text-align:left!important}
+html body .ov.ov.ajp .mp .pf2mn button#sq,html body .ov.ov.ajp .mp .pf2mn button#sl,html body .ov.ov.ajp .mp .pf2mn button#sd{height:52px!important;padding:0 12px!important;line-height:1.2!important}
+html body #app#app#app#app .hc .hw .rknm:not(#zz){display:block;text-align:left!important;justify-content:flex-start!important}
+html body .ov.ov.ajp .mp .pf2mn button#sq,html body .ov.ov.ajp .mp .pf2mn button#sl,html body .ov.ov.ajp .mp .pf2mn button#sd{display:flex!important;align-items:center!important;justify-content:center!important}

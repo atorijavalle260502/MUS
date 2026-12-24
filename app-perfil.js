@@ -344,7 +344,9 @@ function profile(){
   +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
   app.classList.add('pf2');
   const volver=()=>{if(profPila.length)profAtras();else go(profBack==='home'?'friends':profBack)};
-  const menu=(tit,bt)=>{const d=overlay('<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="ghost'+(x[2]?' rj':'')+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><button id="mx" class="cr pri" type="button">Cerrar</button>');if(tit==='Ajustes'){d.classList.add('ajp');const x=d.querySelector('#mx');x.className='';for(const [k,v] of [['background','transparent'],['color','#123C26'],['box-shadow','none'],['border','0'],['width','100%'],['min-height','40px'],['font-weight','700']])x.style.setProperty(k,v,'important')}d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
+  const menu=(tit,bt)=>{const aj=tit==='Ajustes';
+    const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button id="mx" class="cr pri" type="button">Cerrar</button>'));
+    if(aj)d.classList.add('ajp');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
   if(ajustes){$('#ct').onclick=e=>{e.preventDefault();contactoDlg()};
     $('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
       d.querySelector('#sq').onclick=()=>{d.remove();bloqueadosDlg()};
