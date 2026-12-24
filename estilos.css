@@ -3907,3 +3907,9 @@ html body #app#app#app#app .hc .hw .rknm:not(#zz){flex:1;text-align:left!importa
 html body .ov.ov.ajp .mp .pf2mn button#sq,html body .ov.ov.ajp .mp .pf2mn button#sl,html body .ov.ov.ajp .mp .pf2mn button#sd{height:52px!important;padding:0 12px!important;line-height:1.2!important}
 html body #app#app#app#app .hc .hw .rknm:not(#zz){display:block;text-align:left!important;justify-content:flex-start!important}
 html body .ov.ov.ajp .mp .pf2mn button#sq,html body .ov.ov.ajp .mp .pf2mn button#sl,html body .ov.ov.ajp .mp .pf2mn button#sd{display:flex!important;align-items:center!important;justify-content:center!important}
+/* E-135 · Historial: trofeo relleno, «Sin ganador» en verde y el primero abierto en el mismo sitio que cerrado */
+html body #app#app#app#app .hc .rkps.hcop{display:grid;place-items:center;color:#a8740c!important}
+html body #app#app#app#app .hc .rkps.hcop svg{display:block}
+html body #app#app#app#app .hc .hw>.rkn0:not(#zz){color:#123C26!important;opacity:1}
+html body #app#app#app#app .hc .hb{padding-top:6px}
+html body #app#app#app#app .hc .hb>.rkf:first-child:not(#zz){margin-top:0!important}

@@ -27,6 +27,8 @@ async function rkRellena(){if(rkRelleno||AUTH!=='user'||!RK.ps)return;rkRelleno=
     const r=await rpcSala('liga_marcador',{p_pid:p.pid,p_g:m.g,p_u:m.u});if(r&&r.ok===false&&r.motivo==='error')break;S.rkm.push(p.pid);n++;if(n>40)break}
     if(n){save();rkRelleno=false;cargarRankings().then(ch=>{if(ch&&(view==='ranking'))ranking()})}}catch(e){}}
 const rkTrI=s=>rkSv(RKG.tr,s||16,1.8);
+/* E-135 · en el Historial, el primero lleva el mismo trofeo de «Jugadores», relleno en dorado */
+const hCopa=h=>h.replace(/<b class="rkps[^"]*"><i>.*?<\/i><\/b>/,'<b class="rkps hcop" role="img" aria-label="1.º">'+rkSv(RKG.tr.replace('<path ','<path fill="#e9bd4a" '),30,1.8)+'</b>').replace('class="rkf','class="rkf h1');
 /* E-46 · Símbolo del ranking = emoji elegido de una lista cerrada (no se escribe: se toca en la cuadrícula) */
 const RK_EMO=['🏆','🥇','👑','🎖️','🃏','♠️','♥️','♦️','♣️','🎲','🎯','🔥','⚡','⭐','💎','🍀','🦁','🐯','🐻','🦊','🐺','🦅','🦉','🐉','🐂','🐗','🍷','🍺','🍻','☕','🥃','🍕','🌮','🎸','⚽','🏀','🎮','🚀','⚓','🛡️','⚔️','🏰','🌵','🌞','🌙','🎩','🎭','🧩'];
 let RKS={},RKSOK={};
@@ -339,7 +341,7 @@ function ranking(){
   body=CARD('<div class="rkcl"><b>Clasificación</b><span role="button" tabindex="0" class="rkq" id="rkq" aria-label="Cómo se calculan los puntos">'+rkSv('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/>',28,1.8)+'</span></div>',filas,foot)}
   else if(RKTAB==='h'){const fin=rkTs(r).filter(x=>x.fin<=rkNow()).reverse();
     const hc=t=>{const g=rkGan(r,t),l=rkPos(rkPts(r,t)),w=g&&l.find(m=>m.id===g.id),ab=!!HAB[r.id+t.n];
-      return '<div class="card hc"><div role="button" tabindex="0" data-th="'+t.n+'"><span class="hh"><i>Temporada '+t.n+'</i><b>'+rkPer(t)+'</b></span><span class="hw"'+(ab?' hidden':'')+'>'+(w?rkRow(w):'<span class="rkn0">'+(l.some(x=>x.pj)?'Sin ganador':'Sin partidas')+'</span>')+'</span></div><div class="hb"'+(ab?'':' hidden')+'>'+(l.length?l.map(m=>{const h=rkRow(m);return g&&m.id===g.id&&m.id!==S.uid?h.replace('class="rkf','class="rkf rkwr'):h}).join(''):'<p class="rkn0">No hubo partidas.</p>')+'</div></div>'};
+      return '<div class="card hc"><div role="button" tabindex="0" data-th="'+t.n+'"><span class="hh"><i>Temporada '+t.n+'</i><b>'+rkPer(t)+'</b></span><span class="hw"'+(ab?' hidden':'')+'>'+(w?hCopa(rkRow(w)):'<span class="rkn0">'+(l.some(x=>x.pj)?'Sin ganador':'Sin partidas')+'</span>')+'</span></div><div class="hb"'+(ab?'':' hidden')+'>'+(l.length?l.map(m=>{let h=rkRow(m);if(!g||m.id!==g.id)return h;h=hCopa(h);return m.id!==S.uid?h.replace('class="rkf','class="rkf rkwr'):h}).join(''):'<p class="rkn0">No hubo partidas.</p>')+'</div></div>'};
     const em=!r.meses?'Esta liga no tiene temporadas.':fin.length?'':'Aún no hay temporadas terminadas.';
      body=em?CARD('<div class="rkcl"><b>Historial</b></div>','<p class="rkn0">'+em+'</p>'):'<div class="rkscr hist" data-k="'+r.id+'h">'+fin.map(hc).join('')+'</div>'}
   else if(RKTAB==='p'){const wins={};if(r.meses)rkTs(r).filter(x=>x.fin<=rkNow()).forEach(t=>{const g=rkGan(r,t);if(g)wins[g.id]=(wins[g.id]||0)+1});
@@ -374,7 +376,7 @@ function ranking(){
     const x=await rpcSala('liga_comenzar_temporada',{p_liga:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'La liga está finalizada.'};
     if(x&&x.ok===false)toast(MT[x.motivo]||'No se ha podido comenzar. Revisa tu conexión.',3400);
     await cargarRankings();if(view==='ranking'&&RKSEL===r.id)ranking()})};
-  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling,k=r.id+b.dataset.th;h.hidden=!h.hidden;HAB[k]=!h.hidden;b.querySelector('.hw').hidden=!h.hidden});
+  app.querySelectorAll('[data-th]').forEach(b=>{const h=b.nextElementSibling,k=r.id+b.dataset.th,tg=()=>{h.hidden=!h.hidden;HAB[k]=!h.hidden;b.querySelector('.hw').hidden=!h.hidden};b.onclick=tg;const p=h.querySelector('.h1')||h.querySelector('.rkf');if(p){p.style.cursor='pointer';p.onclick=tg}});
   if($('#rks'))$('#rks').onclick=()=>rkAjustesDlg(r);
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>rkEditarDlg(r,ms.find(m=>m.user_id===b.dataset.ed)));
   if($('#rki'))$('#rki').onclick=()=>rkInvitarDlg(r,()=>{if(view==='ranking')ranking()})}
