@@ -77,30 +77,42 @@ const nomA=s=>esc(fname(S.game.p[s]))+asgBtn(s);
 function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2),l:g.p.slice((1-w)*2,(1-w)*2+2)}];add(w,S.cfg.meta-g.pts[w])}
 
 const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
-const piedra='<svg class="lau" viewBox="0 0 24 24" aria-hidden="true"><use href="#lau"/></svg>';
+/* E-140 · Tapete Clásico: moneda (dibujada una vez en #mon), palos y persona+ tal cual la guía */
+const MONEDA='<circle cy="1.5" r="14.5" fill="#9A7A32"/><circle r="14.5" fill="#E7C366" stroke="#9A7A32" stroke-width="1"/><circle r="10.5" fill="#F6DF9C"/><g fill="#8A6A24"><circle cx="6.30" cy="0.00" r="1.6"/><circle cx="4.45" cy="4.45" r="1.6"/><circle cx="0.00" cy="6.30" r="1.6"/><circle cx="-4.45" cy="4.45" r="1.6"/><circle cx="-6.30" cy="0.00" r="1.6"/><circle cx="-4.45" cy="-4.45" r="1.6"/><circle cx="-0.00" cy="-6.30" r="1.6"/><circle cx="4.45" cy="-4.45" r="1.6"/><circle r="3"/></g>';
+const piedra='<svg class="lau" viewBox="-18 -18 36 38" aria-hidden="true"><use href="#mon"/></svg>';
+const PERSONA='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-4 3.3-6 6.5-6s5.700 2 6.500 6M19 7v6M16 10h6"/></svg>';
+const PALOS=['<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="21"/><path d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></svg>',
+  '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M14 8h36c0 17-7 26-15 28v12h9v8H20v-8h9V36C21 34 14 25 14 8ZM15 16h34"/></svg>',
+  '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M32 4l7 11v27H25V15ZM32 16v26M15 42h34v6H15ZM29 48v7M35 48v7"/><circle cx="32" cy="58" r="3.500"/></svg>',
+  '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><g transform="rotate(-22 32 32)"><path d="M27 54L21 15C20 7 25 3 32 3s12 4 11 12l-6 39ZM26 54h12v7H26Z"/></g></svg>'];
+const MONTON=[[-20,8],[2,12],[22,4],[-8,-10],[14,-13]]; /* sitio de cada moneda en la alfombra: máximo 5 dibujadas */
+const PILA=[[207,337],[187,348],[157,353],[231,359],[209,360],[178,367],[155,374],[195,379],[217,381],[238,387],[168,392],[141,399],[251,404],[227,409],[197,397],[183,405],[158,411],[207,414],[185,426],[232,430],[144,431],[166,435],[206,436],[190,452]]; /* centros en el lienzo de 390×844; el cuadro está centrado en (195,397) */
 const nPiedras=(g,s)=>VAL[s]===1?g.pts[s>>1]%5:Math.floor(g.pts[s>>1]/5);
-/* E-133: círculo junto al nombre: avatar si hay alguien asignado; si no, el número de «Jugador N» */
-const cav=id=>{const f=S.friends.find(x=>x.id===id),n=id!==meId()&&((f&&f.gen)||(/^(?:sg|inv)([1-4])$/.exec(id)||[])[1]);
-  return n?'<i class="cav num">'+n+'</i>':'<i class="cav">'+rkAv(id,23)+'</i>'};
+const sinPoner=id=>{const f=S.friends.find(x=>x.id===id);return id!==meId()&&!!((f&&f.gen)||/^(?:sg|inv)[1-4]$/.test(id))};
+const moneda=(x,y,u)=>'<i style="left:calc('+u+'*'+(x-18)+');top:calc('+u+'*'+(y-18)+')">'+piedra+'</i>';
 function clasico(){
   const g=S.game,c=S.cfg;let r=app.querySelector('.clz');
   if(!r){
-    let pila='';for(let k=0;k<24;k++){const a=k*2.4,d=Math.sqrt(k)*13;pila+='<i style="transform:translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d)+'px) rotate('+k*47+'deg)">'+piedra+'</i>'}
-    const arm='M12 12c-.6-2.600-3.400-3.400-3.400-5.800a3 3 0 0 1 6 0C14.600 8.800 12 9.400 12 12z';
-    app.innerHTML='<div class="clz"><svg width="0" height="0" style="position:absolute"><defs><radialGradient id="oro" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".6" stop-color="#d9a93a"/><stop offset="1" stop-color="#96701c"/></radialGradient></defs><symbol id="lau" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500" fill="url(#oro)" stroke="#7c5a14"/><circle cx="12" cy="12" r="9.300" fill="none" stroke="#8a6718" stroke-width=".8"/><g fill="#7c5a14">'+[0,90,180,270].map(a=>'<path d="'+arm+'" transform="rotate('+a+' 12 12)"/>').join('')+'</g></symbol></svg>'
+    app.innerHTML='<div class="clz"><svg width="0" height="0" style="position:absolute"><defs><g id="mon">'+MONEDA+'</g></defs></svg>'
       +[0,1,2,3].map(s=>'<div class="cm s'+s+(s>1?' rj':' az')+'" data-s="'+s+'"></div>').join('')
-      +'<div class="cz"><div class="ck alto"></div><div class="cpile"><span class="cmon">'+pila+'</span></div><div class="ck"></div></div><div class="cbar"><button type="button" id="cord">ÓRDAGO GANADO</button><button type="button" id="cmenu" aria-label="Ajustes">'+RAYAS+'</button></div></div>';
+      +'<div class="cz"><div class="ck alto"></div><div class="cpile"><span class="cmon">'+PILA.map(([x,y])=>moneda(x-195,y-397,'1px')).join('')+'</span></div><div class="ck"></div></div><div class="cbar"><button type="button" id="cord">ÓRDAGO GANADO</button><button type="button" id="cmenu" aria-label="Ajustes">'+RAYAS+'</button></div></div>';
     r=app.querySelector('.clz');arrastre(r);
-    {const p=r.querySelector('.cpile');new ResizeObserver(()=>{const l=Math.min(p.clientWidth,p.clientHeight,172);p.style.setProperty('--l',l+'px');p.style.setProperty('--k',Math.min(1,(l-6)/148))}).observe(p)}
+    /* --q: un punto del lienzo de la guía (390×844) en esta pantalla, ya descontadas las zonas seguras */
+    const escala=()=>{const s=getComputedStyle(r),w=r.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),h=r.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom);if(w>0&&h>0)r.style.setProperty('--q',Math.min(w/374,h/747)+'px')};
+    escala();new ResizeObserver(escala).observe(r);
+    {const p=r.querySelector('.cpile');new ResizeObserver(()=>{const l=Math.min(p.clientWidth,p.clientHeight,150*(parseFloat(r.style.getPropertyValue('--q'))||1));p.style.setProperty('--l',l+'px');p.style.setProperty('--k',l/150)}).observe(p)}
     $('#cmenu').onclick=ajustes;
     $('#cord').onclick=()=>{const d=overlay('<h2>¿Quién ha ganado el órdago?</h2><div class="ajb">'+[0,1].map(i=>'<button type="button" class="ghost '+(i?'rj':'az')+'" data-w="'+i+'">'+pair(i)+'</button>').join('')+'<button type="button" class="cr pri" data-w="x">‹ Atrás</button></div>','aj');
       d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.remove();if(b.dataset.w!=='x'&&S.game===g)ordGana(+b.dataset.w)})};
   }
-  [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s);
-    m.innerHTML='<div class="ci"><span class="cnm">'+cav(g.p[s])+'<b>'+(g.p[s]===meId()?'Tú':esc(fname(g.p[s])))+'</b>'+asgBtn(s)+'</span><span class="cst">'+piedra.repeat(nPiedras(g,s))+'</span><i class="cring">×'+VAL[s]+'</i></div>'});
+  /* al asignar jugador, su avatar ocupa el sitio del botón persona+; tocarlo (o el nombre) sigue cambiándolo */
+  [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s),id=g.p[s],n=Math.min(5,nPiedras(g,s));
+    const cara=sinPoner(id)&&asgBtn(s)?'<button type="button" class="cadd'+(g.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+PERSONA+'</button>':'<i class="cav">'+rkAv(id,50)+'</i>';
+    m.innerHTML='<div class="ci"><span class="cnm">'+cara+'<b>'+(id===meId()?'Tú':esc(fname(id)))+'</b></span><i class="cring">×'+VAL[s]+'</i>'
+      +(n?'<span class="cst">'+MONTON.slice(0,n).map(([x,y])=>moneda(x,y,'var(--q)')).join('')+'</span>':'<span class="cas">'+PALOS[s]+'</span>')+'</div>'});
   r.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
   const par=(t,v)=>'<small>'+t+' <b class="bl">'+v[0]+'</b> – <b class="rd">'+v[1]+'</b></small>';
-  r.querySelectorAll('.ck').forEach(k=>k.innerHTML=(c.vacas>1&&!g.inf?par('VACAS',g.vc):'')+par('JUEGOS',g.jg)+'<strong><b class="bl">'+g.pts[0]+'</b><em>–</em><b class="rd">'+g.pts[1]+'</b></strong>');
+  r.querySelectorAll('.ck').forEach(k=>k.innerHTML=(c.vacas>1&&!g.inf?par('VACAS',g.vc):'')+par('JUEGOS',g.jg)+'<strong'+(g.pts[0]>9&&g.pts[1]>9?' class="dd"':'')+'><b class="bl">'+g.pts[0]+'</b><em>–</em><b class="rd">'+g.pts[1]+'</b></strong>');
 }
 /* Solo arrastrar: del montón a una alfombra suma; de la alfombra al centro resta. Un toque no hace nada. Varios dedos a la vez. */
 function arrastre(r){
