@@ -284,7 +284,6 @@ function bootTo(fn){
   const de=document.documentElement;
   if(document.getElementById('boot')){fn();return}
   const b=document.createElement('div');b.id='boot';b.className='off';b.setAttribute('aria-hidden','true');
-  b.innerHTML='<div class="bs"><svg viewBox="0 0 48 48"><use href="#su-o"/></svg><svg viewBox="0 0 48 48"><use href="#su-c"/></svg><svg viewBox="0 0 48 48"><use href="#su-e"/></svg><svg viewBox="0 0 48 48"><use href="#su-b"/></svg></div>';
   de.classList.add('bt');document.body.appendChild(b);
   const t0=Date.now();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{

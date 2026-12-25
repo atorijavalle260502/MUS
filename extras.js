@@ -221,7 +221,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  try{history.replaceState({mus:'base'},'');history.pushState({mus:'app'},'')}catch(e){}
  window.addEventListener('popstate',function(){
   var volver=function(){try{history.pushState({mus:'app'},'')}catch(e){}};
-  var ovs=document.querySelectorAll('.ov');
+  var ovs=document.querySelectorAll('.ov,.ini-reg');
   if(ovs.length){var o=ovs[ovs.length-1];var x=o.querySelector('#dc,#cx,.cr2x,[aria-label="Cerrar"],[aria-label="Cancelar"]');if(x)x.click();else o.remove();volver();return}
   if(!AUTH||view==='welcome'){history.back();return}
   if(view==='game'){volver();dlg('¿Salir de la partida? Queda guardada y podrás continuarla desde Inicio.',{cancel:1,ok:'Salir'},function(){go('home')});return}
@@ -232,10 +232,10 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  });
 
  /* Guía de bienvenida (solo la primera vez) */
- var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: pulsa «Jugar partida» y apunta los lances de cada jugada.'],
+ var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: elige «Partida rápida» y apunta los lances de cada jugada.'],
   [ICO_FR,'Juega con tus amigos','En «Social» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
   [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO.']];
- function guia(){if(document.documentElement.classList.contains('ent'))return setTimeout(guia,500);
+ function guia(){if(document.documentElement.classList.contains('ini-in'))return setTimeout(guia,500);
   try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
   if(document.querySelector('.uxt'))return;
   var i=0,d=document.createElement('div');d.className='ov c uxt';document.body.appendChild(d);
@@ -249,78 +249,3 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  }catch(e){console.warn('ux-mejoras',e)}
 })();
 ;
-/* ===== (línea original 5808) ===== */
-(function(){
- try{
- var R=document.documentElement,A=document.getElementById('app'),HASH0=location.hash;
- var st={on:0,done:0,p:0,dl:0,dp:0,K:260,y0:null,pid:null,rdy:0,mv:0,closing:0,auto:0},cap,hint,ST=[0,.08,.16,.25],timers=[],raf=0;
- var cl=function(v){return Math.max(0,Math.min(1,v))};
- var tm=function(f,ms){var t=setTimeout(f,ms);timers.push(t);return t};
- function parts(){var h=A.querySelector('.hsum'),m=A.querySelector('.menu');
-  return{ups:[].slice.call(h?h.children:[]).concat([].slice.call(m?m.querySelectorAll(':scope>.hjb,:scope>button,:scope>p'):[]).concat([].slice.call(A.querySelectorAll(':scope>.wnote')))),logo:A.querySelector('.logo'),su:A.querySelector('.hsuits'),bar:document.getElementById('tabbar')}}
- function apply(p){var o=parts(),H=innerHeight;st.p=p;
-  if(o.logo)o.logo.style.transform='translateY('+st.dl*(1-p)+'px)';
-  if(o.su)o.su.style.transform='translateY('+st.dp*(1-p)+'px)';
-  o.ups.forEach(function(e,i){var s=ST[Math.min(i,3)];e.style.transform='translateY('+(1-cl((p-s)/(1-s)))*H*.7+'px)'});
-  if(o.bar)o.bar.style.transform='translateY('+(1-p)*140+'px)';
-  if(hint)hint.style.opacity=(st.rdy&&!st.auto&&!st.closing)?cl(1-p*3):0}
- function measure(){var o=parts(),H=innerHeight,c=function(e){var r=e.getBoundingClientRect();return r.top+r.height/2};
-  if(o.logo)o.logo.style.transform='';if(o.su)o.su.style.transform='';
-  st.dl=o.logo?H*.385-c(o.logo):0;st.dp=o.su?H*.56-c(o.su):0;st.K=st.wel?Math.max(H*.3,Math.min(Math.abs(st.dp),H*.45)):H*.3}
- function remeasure(){if(!st.on||st.done||st.closing||st.y0!==null)return;measure();apply(st.p)}
- /* Cierre único y a prueba de toques: deja todo en su sitio pase lo que pase */
- function finish(){if(st.done)return;st.done=1;st.on=0;st.y0=null;st.pid=null;
-  timers.forEach(clearTimeout);timers=[];if(raf)cancelAnimationFrame(raf);raf=0;
-  var o=parts();[o.logo,o.su,o.bar].concat(o.ups).forEach(function(e){if(e)e.style.transform=''});
-  R.classList.remove('ent','ent2','etr');if(cap)cap.remove();if(hint)hint.remove();cap=hint=null;
-  window.removeEventListener('resize',remeasure);window.removeEventListener('orientationchange',remeasure)}
- /* Cierra con la animación (una sola vez; después ignora cualquier toque) */
- function close(){if(st.closing||st.done)return;st.closing=1;st.y0=null;st.pid=null;
-  if(raf){cancelAnimationFrame(raf);raf=0}
-  R.classList.add('etr');apply(1);tm(finish,520);tm(finish,1500)}
- /* Entrada automática (de la segunda vez en adelante): los palos bajan solos */
- function auto(){var t0=null,D=1350,from=st.p;
-  var step=function(ts){if(st.done||st.closing)return;if(t0===null)t0=ts;
-   var u=cl((ts-t0)/D),e=1-Math.pow(1-u,3);apply(from+(1-from)*e);
-   if(u<1)raf=requestAnimationFrame(step);else{raf=0;st.closing=1;tm(finish,80)}};
-  raf=requestAnimationFrame(step)}
- function start(modo){if(st.on||st.done)return;st.on=1;st.wel=modo==='welcome';st.auto=st.wel?0:1;R.classList.add('ent');
-  cap=document.createElement('div');cap.id='entcap';
-  document.body.appendChild(cap);
-  /* Quita gestos raros (zoom con dos dedos, menú al mantener) mientras dura la entrada */
-  ['contextmenu','gesturestart','gesturechange','dblclick'].forEach(function(n){cap.addEventListener(n,function(e){e.preventDefault()})});
-  cap.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
-  if(st.auto){
-   /* Toque en cualquier momento = saltar la animación */
-   ['touchstart','pointerdown'].forEach(function(t){cap.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
-   tm(function(){measure();apply(0);R.classList.add('ent2');
-    /* Espera a que la pantalla de carga (MUS + palos) se haya ido para que se vea la animación entera */
-    var w0=Date.now(),esp=function(){if(st.done||st.closing)return;var b=document.getElementById('boot');
-     if(!b||b.classList.contains('off')||Date.now()-w0>4500)tm(auto,350);else tm(esp,60)};esp()},250);
-  }else{
-   hint=document.createElement('div');hint.id='enthint';hint.innerHTML='Desliza hacia abajo para empezar<svg viewBox="0 0 30 18" fill="none" stroke="#f0cd6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l12 12L27 3"/></svg>';
-   document.body.appendChild(hint);
-   /* Solo se atiende a UN dedo; los demás se ignoran del todo */
-   cap.addEventListener('pointerdown',function(e){if(!st.rdy||st.closing||st.y0!==null)return;
-    st.y0=e.clientY;st.pid=e.pointerId;st.mv=0;R.classList.remove('etr');try{cap.setPointerCapture(e.pointerId)}catch(x){}});
-   cap.addEventListener('pointermove',function(e){if(st.y0===null||e.pointerId!==st.pid||st.closing)return;
-    var d=e.clientY-st.y0;if(Math.abs(d)>6)st.mv=1;apply(cl(d/st.K))});
-   var end=function(e){if(st.y0===null||e.pointerId!==st.pid||st.closing)return;st.y0=null;st.pid=null;
-    if(st.p>.35||!st.mv)close();else{R.classList.add('etr');apply(0)}};
-   cap.addEventListener('pointerup',end);cap.addEventListener('pointercancel',end);cap.addEventListener('lostpointercapture',end);
-   tm(function(){measure();apply(0);R.classList.add('ent2');tm(function(){st.rdy=1;apply(st.p)},1000)},250)}
-  window.addEventListener('resize',remeasure);window.addEventListener('orientationchange',remeasure);
-  /* Si la pantalla se vuelve a pintar (llegan datos), se recoloca con medidas nuevas */
-  new MutationObserver(function(){if(st.on&&!st.done&&!st.closing&&st.y0===null&&st.rdy!==undefined)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing&&st.y0===null)remeasure()})}).observe(A,{childList:true,subtree:true});
-  /* Red de seguridad: si algo se queda atascado, a los 25 s se abre solo */
-  tm(function(){if(!st.done){st.auto=1;close()}},25000)}
- var _em=enterMode;enterMode=function(m){var r=_em.apply(this,arguments);if(m==='user'&&!window.__entNo)start('user');return r};
- /* Sin sesión: antes de «Iniciar sesión / Crear perfil» sale la pantalla de deslizar */
- var sinTok=/access_token=|refresh_token=|error=|error_code=|type=(signup|recovery|magiclink|invite|email_change)/.test(HASH0);
- window.__entW=function(){if(!AUTH&&!window.__entNo&&!sinTok&&!st.on&&!st.done&&view==='welcome')start('welcome')};
- if(window.__entDone)window.__entW();
- var _w=welcome;welcome=function(){var r=_w.apply(this,arguments);if(st.on&&!st.done&&!st.closing&&st.y0===null)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing)remeasure()});return r};
- var _ad=authDlg;authDlg=function(){window.__entNo=1;return _ad.apply(this,arguments)};
- var _h=home;home=function(){var r=_h.apply(this,arguments);if(st.on&&!st.done&&!st.closing&&st.y0===null)requestAnimationFrame(function(){if(st.on&&!st.done&&!st.closing)remeasure()});return r};
- }catch(e){console.warn('e59',e)}
-})();

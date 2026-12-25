@@ -342,6 +342,7 @@ const olvidarSesion=()=>{API.salir()};
 
 /* Ventana de acceso: modo 'in' (Iniciar sesión) o 'up' (Crear perfil); mismo menú con correo, contraseña y Aceptar */
 function authDlg(modo,prefill){
+  window.__entNo=1; /* quien inicia sesión entra a Inicio sin animación */
   const up=modo==='up',d=document.createElement('div');d.className='ov c auth';
   d.innerHTML='<div class="mp"><b>'+(up?'Crear perfil':'Iniciar sesión')+'</b>'
    +'<label class="alb" for="ae">Correo electrónico</label><input id="ae" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nombre@correo.com">'
@@ -578,7 +579,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-137';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-138';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -764,12 +765,12 @@ function enterMode(m){
 }
 function welcome(){
   app.classList.add('wel');
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+fan()
+  app.innerHTML='<div class="logo">MUS</div>'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="cp">Crear perfil</button><button class="ghost" style="width:100%;background:var(--card)" id="li">Iniciar sesión</button><div class="hjb"><div class="wsep">o</div><button class="wguest" id="gs">Jugar sin cuenta</button></div>'
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;{const k=$('#cp');k.style.setProperty('background','linear-gradient(#f6d06a,#eebc4e)','important');k.style.setProperty('color','#123C26','important')}$('#gs').onclick=()=>enterMode('guest');
 }
-function draw(){if(!AUTH)view='welcome';app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
+function draw(){if(!AUTH)view='welcome';document.documentElement.classList.toggle('vini',view==='home');if(view!=='home'&&(INI.st===1||INI.st===2))iniFin();app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
 const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
@@ -830,20 +831,59 @@ function sdProg(){
   return '<span class="sdp"><span class="sdb"><em style="width:'+pct.toFixed(1)+'%"></em></span><span class="sdn">'+trIcon(25)+'<b>'+fmt(t)+'</b></span></span>';
 }
 const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.500 2.500 0 0 0 2.600 3.600M17 6h2.500a2.500 2.500 0 0 1-2.600 3.600M12 14v3.500M8.500 20h7M10 17.500h4"/></svg>';
+/* ===== E-138 · Inicio: MUS, saludo y hoja fija con los tres modos ===== */
+const INI={st:0,t0:0,punto:0}; /* entrada animada (solo al abrir la app): 0 sin empezar, 1 esperando a la carga, 2 en marcha, 3 hecha */
+const iniQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function iniFin(){if(INI.st===3)return;INI.st=3;document.documentElement.classList.remove('ini-in');const e=app.querySelector('.ini');if(e)e.classList.remove('wait','anim')}
+function iniPunto(){const p=app.querySelector('.ini-punto');if(!p)return;if(!INI.punto)INI.punto=Date.now();p.style.animationDelay=(1000-(Date.now()-INI.punto))+'ms'}
+function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=document.getElementById('boot');
+    if(((b&&!b.classList.contains('off'))||document.getElementById('ini-tapa'))&&Date.now()-w0<6000)return setTimeout(t,40);
+    if(b)b.remove();document.documentElement.classList.remove('bt'); /* mismo verde: se quita sin fundido para que la animación se vea entera */
+    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}iniPunto();setTimeout(iniFin,1300)};
+  setTimeout(t,40)}
 function home(){
-  /* E-125 · aviso del cruce de torneo pendiente más reciente (salvo si es el que ya tengo a medias) */
-  const sg=AUTH==='user'?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i;
-  const tarj=sg&&!propio?'<div class="hav"><div class="havt"><b>'+esc(sg[0].n)+'</b><span>'+esc(tRonda(sg[0],sg[1]))+'</span></div><button type="button" class="hjug'+(tOtro(sg[0],sg[1].i)?' off':'')+'" id="hjg">Jugar</button></div>':'';
-  app.innerHTML='<div class="hsuits">'+['o','c','e','b'].map(k=>suit(k,k==='o'?50:64)).join('')+'</div><div class="logo">MUS</div>'+'<div class="menu"><div class="hjb'+(tarj?'':' solo')+'">'+tarj+(S.game?'<button class="gold" style="width:100%" id="cont">Continuar partida</button>':'<button class="gold" style="width:100%" id="go">Jugar partida</button>')+'</div>'
-  +'<button class="ghost'+(rkInv().length||rkAvisos()?' late':'')+'" id="rk" style="width:100%;background:var(--card)"><span class="hico hbox">'+ICO_RK+'</span><span class="sdt">Ligas</span>'+(rkInv().length||rkAvisos()?'<span class="mbadge" aria-label="Novedades en ligas"></span>':'')+'</button>'
-  +'<div class="nav" style="margin-top:0"><button id="fr">'+ICO_FR+'Social'+(reqList().length||(S.avisoAm||[]).length?'<span class="mbadge" aria-label="Novedades en amigos"></span>':'')+'</button><button id="mp">'+ICO_ME+'Mi perfil'+'</button></div></div>';
-  if($('#go'))$('#go').onclick=jugarDlg;
-  if($('#cont'))$('#cont').onclick=continuarPartida;
-  if($('#hjg'))$('#hjg').onclick=()=>tJugar(sg[0],sg[1].i);
-  if(AUTH==='user')tCargar();
-  $('#rk').onclick=()=>go('rankings');
-  $('#mp').onclick=()=>ensureMe(()=>{S.profile=S.me;profBack='home';profPila.length=0;go('profile')});
-  $('#fr').onclick=()=>{SOC_TAB='am';SOC_Q='';go('friends')};
+  const user=AUTH==='user',off=AUTH==='guest',sg=user?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i,pend=!!sg&&!propio;
+  let saludo='<div class="ini-sal"><p class="ini-hola">Hola</p></div>';
+  if(user){const me=S.friends.find(f=>f.id===meId())||{},v=avOf(me);let elo=S.iniElo||'—';
+    if(RK.raw&&S.uid){elo=rkElo(S.uid);if(S.iniElo!==elo){S.iniElo=elo;save()}}
+    saludo='<div class="ini-sal"><span class="ini-av">'+avInner(v.a,v.u)+'</span><div class="ini-txt"><p class="ini-hola">Hola'+(me.name?', '+esc(me.name):'')+'</p><span class="ini-elo"><span>ELO</span><b>'+elo+'</b></span></div></div>'}
+  if(!INI.st){if(window.__entNo)INI.st=3;else{INI.st=1;document.documentElement.classList.add('ini-in');iniEsperar()}}
+  const sin=k=>k.replace(/<circle[^>]*\/>/,''),
+    modo=(c,ic,t,d,extra)=>'<button type="button" class="ini-b '+c+(off?' off':'')+'">'+ic+'<b>'+t+'</b>'+(d&&!off?'<small>'+d+'</small>':'')+(extra||'')+'</button>';
+  app.classList.add('inicio');
+  app.innerHTML='<div class="ini'+(INI.st===1?' wait':INI.st===2?' anim':'')+'" style="--el:'+(INI.st===2?Date.now()-INI.t0:0)+'ms">'
+   +'<i class="ini-a"></i><div class="ini-mus" role="heading" aria-level="1">MUS</div><i class="ini-c"></i>'+saludo+'<i class="ini-d"></i>'
+   +'<div class="ini-hoja"><i class="ini-fondo"></i><div class="ini-tit" role="heading" aria-level="2">¿Qué quieres jugar?</div>'
+   +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
+   +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')
+   +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'',pend?'<i class="ini-punto" role="img" aria-label="Torneo pendiente"></i>':'')+'</div></div></div>';
+  if(INI.st!==1)iniPunto();
+  app.querySelector('.ini-r').onclick=e=>iniTocar(e.currentTarget,'#F3CF63',()=>S.game?continuarPartida():partidaRapida());
+  app.querySelector('.ini-l').onclick=e=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(e.currentTarget,'#B3BD72',()=>rkElegir(()=>partidaLiga(SETUP_RK.slice())))};
+  app.querySelector('.ini-t').onclick=e=>{if(AUTH==='guest')return iniReg();iniTocar(e.currentTarget,'#8FA9C4',tElige)};
+  if(user)tCargar();
+}
+/* Al tocar un modo: una capa de su color crece desde el botón, se abre el flujo y la capa se retira */
+let iniCapa=null;
+async function iniTocar(b,color,fn){
+  if(iniCapa)return;
+  if(iniQuieto())return fn();
+  const r=b.getBoundingClientRect(),c=document.createElement('div');iniCapa=c;c.className='ini-capa';c.setAttribute('aria-hidden','true');c.style.background=color;
+  c.style.clipPath='inset('+r.top+'px '+(innerWidth-r.right)+'px '+(innerHeight-r.bottom)+'px '+r.left+'px round '+getComputedStyle(b).borderTopLeftRadius+')';
+  document.body.appendChild(c);void c.offsetWidth;c.style.clipPath='inset(0px 0px 0px 0px round 0px)';
+  await sleep(460);
+  try{await Promise.race([Promise.resolve(fn()),sleep(4000)])}finally{c.classList.add('fuera');setTimeout(()=>{c.remove();if(iniCapa===c)iniCapa=null},220)}
+}
+/* Sin cuenta: hoja para registrarse al tocar liga o torneo */
+function iniReg(){
+  if(document.querySelector('.ini-reg'))return;
+  const d=document.createElement('div');d.className='ini-reg';
+  d.innerHTML='<div class="ini-rp" role="dialog" aria-modal="true" aria-label="Crear cuenta"><button type="button" class="ini-rc">Crear cuenta</button><button type="button" class="ini-rn" id="cx">Ahora no</button></div>';
+  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
+  const cerrar=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};
+  d.onclick=e=>{if(e.target===d)cerrar()};
+  d.querySelector('#cx').onclick=cerrar;
+  d.querySelector('.ini-rc').onclick=()=>{d.remove();crearPerfil()};
 }
 
 /* E-89: en Inicio, los puntos de aviso de Ligas y Torneos se actualizan solos */
@@ -859,25 +899,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat){e.preventD
 new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ov')&&[...document.body.children].some(o=>o!==n&&o.className===n.className&&o.innerHTML===n.innerHTML))n.remove()}))).observe(document.body,{childList:true});
 /* E-92: con sesión guardada no se ve un instante la pantalla de acceso */
 (()=>{try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return}catch(e){return}
-  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9999;background:#172b1f;color:#e8c766;display:flex;align-items:center;justify-content:center;font-size:44px;letter-spacing:14px';
-  v.textContent='♠♥♣♦';document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
+  const v=document.createElement('div');v.id='ini-tapa';v.style.cssText='position:fixed;inset:0;z-index:9999;background:#4F8462';
+ document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
 
 /* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
 (function(){const R=document.documentElement,Y=document.body;let cur=null;
-  const f=()=>{let c=[47,122,78];
-    const suma=el=>{if(!el)return;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return;const a=m.length>3?m[3]:1;c=c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))};
-    suma(document.querySelector('.clz')||document.getElementById('app'));document.querySelectorAll('.ov').forEach(suma);
-    const v='rgb('+c.join(',')+')';if(v===cur)return;cur=v;
-    [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v)};
+  const rgb=c=>'rgb('+c.join(',')+')',
+    suma=(c,el)=>{if(!el)return c;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return c;const a=m.length>3?m[3]:1;return c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))};
+  const f=()=>{const A=document.getElementById('app'),clz=document.querySelector('.clz'),ovs=[...document.querySelectorAll('.ov')];
+    const c=ovs.reduce(suma,suma([47,122,78],clz||A)),b=!clz&&A.classList.contains('inicio')?ovs.reduce(suma,[44,92,64]):c; /* E-138: en Inicio abajo está la hoja */
+    const v=rgb(c),w=rgb(b);if(v+w===cur)return;cur=v+w;
+    [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v);R.style.setProperty('--barb',w)};
   new MutationObserver(f).observe(Y,{childList:true,subtree:true});f()})();
-
-/* E-130 · sin tarjeta, «Jugar partida» queda centrado entre MUS y los palos */
-function centraJugar(){const h=app.querySelector('.hjb.solo');if(!h)return;h.style.position='relative';h.style.top='';
-  const l=app.querySelector('.logo'),s=app.querySelector('.hsuits');if(!l||!s)return;
-  const y=e=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
-  h.style.top=Math.round((y(l)+l.offsetHeight+y(s)-h.offsetHeight)/2-y(h))+'px'}
-new MutationObserver(()=>requestAnimationFrame(centraJugar)).observe(app,{childList:true});
-addEventListener('resize',centraJugar);addEventListener('load',centraJugar);
 
 /* E-131 · los nombres de pareja encogen hasta entrar en una línea (mínimo 11 px; si no, dos líneas) */
 function encajaNombres(){document.querySelectorAll('.hfila>span:nth-child(2),.rkgl .rknm').forEach(e=>{

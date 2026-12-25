@@ -3980,3 +3980,95 @@ html body .ov.ov.hist.hist .h2mes h3:not(#zz):not(#zy):not(#zx):not(#zw){color:#
 html body .ov.ov.hist.hist #hx#hx{white-space:nowrap}
 html body .ov.ov .mnt .mst strong:not(#zz):not(#zy):not(#zx):not(#zw){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .hult .hlado small:not(#zz):not(#zy):not(#zx){color:#123C26!important;opacity:1!important}
+/* ===== E-138 · Inicio ===== */
+html body #app#app.inicio:not(#zz):not(#zy){top:0!important;bottom:0!important;padding:0!important;overflow:hidden!important;background:#4F8462!important}
+html body #boot{background:#4F8462!important}
+html.vini::after{background:var(--barb,#2C5C40)!important}
+html.vini #tabbar{background:none!important}
+#app#app .ini{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);color:#fff;-webkit-user-select:none;user-select:none}
+#app#app .ini i{font-style:normal}
+#app#app .ini-a{flex:4 40 113px;min-height:4px}
+#app#app .ini-c{flex:1 1 40px;min-height:10px}
+#app#app .ini-d{flex:0 1 36px;min-height:12px}
+#app#app .ini-mus{flex:none;text-align:center;font-size:min(116px,30vw,calc(17.5*var(--vh)));line-height:1;font-weight:800;letter-spacing:8px;text-indent:8px;text-shadow:0 6px 0 rgba(18,60,38,.35)}
+#app#app .ini-sal{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:80px;padding:0 24px}
+#app#app .ini-av{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 38%,#2d7d4f,#123423);box-shadow:0 5px 0 rgba(18,60,38,.4)}
+#app#app .ini-av img{display:block;width:100%;height:100%;object-fit:cover}
+#app#app .ini-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+#app#app .ini-hola{margin:0;font-size:28px;line-height:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app#app .ini-elo{align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+#app#app .ini-elo>span{letter-spacing:1px}
+#app#app .ini-elo>b{padding:2px 12px;border-radius:13px;background:linear-gradient(135deg,#F3DF9D,#DCB45C);box-shadow:0 4px 0 rgba(18,60,38,.4);font-size:24px;line-height:32px;font-weight:800;color:#243A2E}
+#app#app .ini-hoja{flex:none;position:relative;padding:24px 16px calc(var(--tbh,82px) + env(safe-area-inset-bottom,0px) + 24px)}
+#app#app .ini-fondo{position:absolute;inset:0;border-radius:32px 32px 0 0;background:#2C5C40;box-shadow:0 -10px 30px rgba(9,35,21,.3)}
+#app#app .ini-fondo::after{content:'';position:absolute;left:0;right:0;top:100%;height:90px;background:#2C5C40}
+#app#app .ini-tit{position:relative;margin-bottom:14px;text-align:center;font-size:21px;line-height:30px;font-weight:800}
+#app#app .ini-b{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;margin:0;padding:0;border:0;font-weight:800;cursor:pointer}
+#app#app .ini-b svg{flex:none}
+#app#app .ini-b small{font-size:13px;line-height:16px;font-weight:700}
+#app#app .ini-r{height:94px;gap:12px;padding:0 10px;border-radius:24px;background:linear-gradient(160deg,#FBE38E,#EBBB3C);box-shadow:0 7px 0 #A87F1C;color:#243A2E}
+#app#app .ini-r svg{width:46px;height:46px;color:#644A14;stroke-width:2.4}
+#app#app .ini-r span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
+#app#app .ini-r b{font-size:23px;line-height:28px;font-weight:800}
+#app#app .ini-dos{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+#app#app .ini-l,#app#app .ini-t{flex-direction:column;gap:6px;height:114px;border-radius:20px}
+#app#app .ini-l{background:#B3BD72;box-shadow:0 6px 0 #7E8844;color:#20260B}
+#app#app .ini-t{background:#8FA9C4;box-shadow:0 6px 0 #5D7690;color:#0F1E2E}
+#app#app .ini-l svg{width:34px;height:34px;stroke-width:2.6}
+#app#app .ini-t svg{width:34px;height:34px;stroke-width:2}
+#app#app .ini-dos b{font-size:16px;line-height:20px;font-weight:800}
+#app#app .ini-dos small{padding:0 12px}
+#app#app .ini-dos .ini-b.off{background:#989E9A;box-shadow:none;color:#2B312D}
+#app#app .ini-punto{position:absolute;top:-6px;right:-8px;box-sizing:content-box;width:18px;height:18px;border-radius:50%;border:3px solid #2C5C40;background:#e0453a;animation:iniLate 1.4s ease-in-out 4}
+#app#app .ini.wait .ini-punto{animation:none}
+#app#app .ini button.ini-b:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){translate:none!important;filter:none!important;transition:transform .12s!important}
+#app#app .ini button.ini-b:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){transform:scale(.96)!important}
+#app#app .ini.wait :is(.ini-tit,.ini-b,.ini-sal){opacity:0}
+#app#app .ini.wait .ini-mus{transform:translateY(90px)}
+#app#app .ini.wait .ini-fondo{transform:translateY(100%)}
+#app#app .ini.anim .ini-mus{animation:iniTit .7s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-fondo{animation:iniSube .65s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-tit{animation:iniEntra .5s ease-out backwards;animation-delay:calc(180ms - var(--el))}
+#app#app .ini.anim .ini-r{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(250ms - var(--el))}
+#app#app .ini.anim .ini-l{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(360ms - var(--el))}
+#app#app .ini.anim .ini-t{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(440ms - var(--el))}
+#app#app .ini.anim .ini-sal{animation:iniEntra .5s ease-out backwards;animation-delay:calc(500ms - var(--el))}
+@keyframes iniSube{from{transform:translateY(100%)}}
+@keyframes iniEntra{from{opacity:0;transform:translateY(36px)}}
+@keyframes iniTit{from{transform:translateY(90px)}}
+@keyframes iniLate{50%{transform:scale(1.35)}}
+@keyframes iniFunde{from{opacity:0}}
+.ini-capa{position:fixed;inset:0;z-index:70;transition:clip-path .45s cubic-bezier(.6,0,.2,1),opacity .2s}
+.ini-capa.fuera{opacity:0;pointer-events:none}
+.ini-reg{position:fixed;inset:0;z-index:60;max-width:520px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:rgba(5,25,15,0);transition:background-color .3s}
+.ini-reg.on{background:rgba(5,25,15,.55)}
+.ini-reg .ini-rp{position:relative;display:flex;flex-direction:column;gap:6px;padding:24px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:32px 32px 0 0;background:#123C26;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.25,1.05)}
+.ini-reg .ini-rp::after{content:'';position:absolute;left:0;right:0;top:100%;height:60px;background:#123C26}
+.ini-reg.on .ini-rp{transform:none}
+html body .ini-reg button{width:100%;margin:0;padding:0;border:0;font-weight:800;box-shadow:none}
+html body .ini-reg button.ini-rc{height:60px;border-radius:18px;background:#F0D484;color:#123C26;font-size:18px}
+html body .ini-reg button.ini-rn{height:52px;background:transparent;color:#fff;font-size:16px}
+@media (prefers-reduced-motion:reduce){
+  #app#app .ini.wait :is(.ini-mus,.ini-fondo){transform:none;opacity:0}
+  #app#app .ini.anim :is(.ini-mus,.ini-fondo,.ini-tit,.ini-b,.ini-sal){animation:iniFunde .3s ease both;animation-delay:0s}
+  #app#app .ini-punto{animation:none}
+  #app#app .ini button.ini-b:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){transform:none!important}
+  .ini-reg .ini-rp{transform:none;opacity:0;transition:opacity .2s}
+  .ini-reg.on .ini-rp{opacity:1}
+}
+@media (max-height:620px){
+  #app#app .ini-mus{font-size:calc(13*var(--vh));text-shadow:0 4px 0 rgba(18,60,38,.35)}
+  #app#app .ini-sal{min-height:56px}
+  #app#app .ini-av{width:56px;height:56px}
+  #app#app .ini-txt{gap:2px}
+  #app#app .ini-hola{font-size:22px;line-height:28px}
+  #app#app .ini-d{min-height:8px}
+  #app#app .ini-hoja{padding-top:12px;padding-bottom:calc(var(--tbh,82px) + env(safe-area-inset-bottom,0px) + 12px)}
+  #app#app .ini-tit{margin-bottom:8px;font-size:18px;line-height:24px}
+  #app#app .ini-r{height:70px}
+  #app#app .ini-dos{margin-top:13px}
+  #app#app .ini-l,#app#app .ini-t{height:92px;gap:3px}
+  #app#app .ini-dos svg{width:26px;height:26px}
+  #app#app .ini-dos small{font-size:11px;line-height:13px;padding:0 6px}
+}
+@media (max-width:340px){#app#app .ini-dos b{font-size:14px}#app#app .ini-r svg{width:38px;height:38px}}

@@ -166,7 +166,7 @@ async function rkElegir(cb){
   const e=d.querySelector('#re');let tm=0;
   const aviso=t=>{e.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{e.textContent=''},3800)};
   d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SETUP_RK=[b.dataset.i];d.remove();cb()});d.querySelector('#ok').remove();
-  d.querySelector('#cx').onclick=()=>{d.remove();jugarDlg()}}
+  d.querySelector('#cx').onclick=()=>d.remove()}
 const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?rkF(m.pts):'—')+' pts</b><small class="'+(m.pj&&m.cl&&i<3?'p'+(i+1):'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
 let RKTAB='c',RKPREV=null;
 const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><span class="inve">'+ic+'</span><div><div class="invt"><b>'+esc(n)+'</b><i>Invitación</i></div><small>'+sub+'</small><div class="invp">'+av.join('')+(tot>av.length?'<em>+'+(tot-av.length)+' jugadores</em>':'')+'</div></div></div><div class="invb"><button type="button" data-no="'+id+'">Rechazar</button><button type="button" data-si="'+id+'">Aceptar</button></div></div>';
