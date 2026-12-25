@@ -28,7 +28,7 @@ const tRName=(t,k)=>{const n=1<<(t.m.length-1-k);return({1:'Final',2:'Semifinale
 const tCName=(t,k)=>k===t.c.length-1?'Final de eliminados':'Ronda '+(k+1);
 const tP=(t,id)=>t.pl.find(p=>p.id===id)||{id,n:'?'};
 const tNm=p=>p.g||!S.friends.some(f=>f.id===p.id)?p.n:fname(p.id);
-const tAv=(p,s)=>p.g?'<span class="tg" style="--s:'+s+'px;--h:'+([...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360)+'">'+esc([...p.n][0].toUpperCase())+'</span>':avatarHTML(S.friends.find(f=>f.id===p.id)||{id:p.id},null,s);
+const tAv=(p,s)=>p.g?avFrame(0,ICO_PER,s,'sc'):avatarHTML(S.friends.find(f=>f.id===p.id)||{id:p.id},null,s);
 const tDuo=(t,i,s)=>'<span class="tduo">'+t.pr[i].map(id=>tAv(tP(t,id),s)).join('')+'</span>';
 const tPN=(t,i)=>t.pr[i].map(id=>esc(tNm(tP(t,id)))).join(' y ');
 /* Clasificación: puesto fijado por la ronda en la que cae cada pareja */

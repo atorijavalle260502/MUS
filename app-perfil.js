@@ -200,7 +200,7 @@ const ACES=['o','c','e','b'],ACEN=['Oros','Copas','Espadas','Bastos'];
 const PRUEBA_MARCOS=false; // SOLO PRUEBAS: desbloquea los 10 marcos para elegirlos. Poner false para quitarlo
 const lgCap=p=>PRUEBA_MARCOS?9:p.lg;
 const aceImg=k=>'<img alt="" draggable="false" src="'+AVIMG[Math.max(0,ACES.indexOf(k))]+'">';
-const avFrame=(fr,inner,s)=>'<span class="av" style="--s:'+s+'px"><span class="ct">'+inner+'</span></span>'; /* E-51: sin marcos (fr se ignora) */
+const avFrame=(fr,inner,s,c)=>'<span class="av" style="--s:'+s+'px"><span class="ct'+(c?' '+c:'')+'">'+inner+'</span></span>'; /* E-51: sin marcos (fr se ignora) */
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 /* Emblemas de liga (Senda, rangos, versus, victoria): imagen propia. Los marcos FRAMES quedan solo para el avatar */
 const EMBL=['img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp'];
@@ -208,9 +208,15 @@ const lgEmblem=(i,s)=>'<span class="av lge" style="--s:'+s+'px"><img class="le" 
 /* E-51 · Foto de perfil: va en Supabase Storage (bucket «avatares», ruta <mi id>/<marca de tiempo>.jpg) y en mi avatar solo se guarda esa marca («i»). Sin foto, sale el as */
 const AV_BUCKET='avatares';
 const avUrl=f=>{const v=f&&f.av,i=v&&Number.isInteger(v.i)&&v.i>0?v.i:0;return i&&isUuid(f.id)?SB_URL+'/storage/v1/object/public/'+AV_BUCKET+'/'+f.id+'/'+i+'.jpg':null};
-const avOf=(f,p)=>{const v=f&&f.av||{},a=ACES.includes(v.a)?v.a:'o';return{a:a,u:avUrl(f)}};
-const avInner=(a,u)=>u?'<img alt="" draggable="false" decoding="async" src="'+u+'" onerror="this.onerror=null;this.src=\''+AVIMG[Math.max(0,ACES.indexOf(a))]+'\'">':aceImg(a); /* si la foto no carga, se ve el as */
-const avatarHTML=(f,p,s)=>{const v=avOf(f,p);return avFrame(0,avInner(v.a,v.u),s)};
+/* E-141 · «v» = avatar de familia (avatares.js). Quien tenía un as (solo «a») lo conserva. Sin cuenta: simbolito de persona */
+const ICO_PER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg>';
+const avSinPerfil=f=>!f||!isUuid(f.id)||!!(S.gone&&S.gone[f.id]);
+const avOf=(f,p)=>{const v=f&&f.av||{};return{a:ACES.includes(v.a)?v.a:'o',v:Object.prototype.hasOwnProperty.call(AVDATA,v.v)?v.v:null,u:avUrl(f)}};
+const avSrc=(a,v)=>v?AVDATA[v]:AVIMG[Math.max(0,ACES.indexOf(a))];
+const avImg=u=>'<img alt="" draggable="false" src="'+u+'">';
+function avFalla(img,a,v){img.onerror=null;img.src=avSrc(a,v||null)} /* si la foto no carga, se ve el avatar de debajo */
+const avInner=o=>o.u?'<img alt="" draggable="false" decoding="async" src="'+o.u+'" onerror="avFalla(this,\''+o.a+'\',\''+(o.v||'')+'\')">':avImg(avSrc(o.a,o.v));
+const avatarHTML=(f,p,s)=>avSinPerfil(f)?avFrame(0,ICO_PER,s,'sc'):avFrame(0,avInner(avOf(f,p)),s);
 async function fotoSubir(blob){
   if(AUTH!=='user'||!S.uid)return{error:'sesion'};
   const t=Date.now();
@@ -263,29 +269,30 @@ function fotoRecortar(file){return new Promise(res=>{
   im.src=url})}
 function pickAvatar(f,p){
   const cur=avOf(f,p),canImg=AUTH==='user'&&!!S.uid&&f.id===S.uid;
-  const sel={a:cur.a,mode:cur.u?'i':'a',blob:null,pu:null};
+  /* pick = lo último elegido: null (nada, Guardar no cambia nada), 'a' (avatar) o 'i' (foto nueva) */
+  const sel={mode:'a',pick:null,v:null,fam:cur.v?cur.v.split('-')[0]:AVFAM[0][0],blob:null,pu:null};
   const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   const ICI=SV+'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/></svg>';
   const ICC=SV+'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg>';
-  const CHK=SV.replace('stroke-width="2"','stroke-width="3"')+'<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const d=overlay('<b class="apt0">Tu avatar</b><div id="apv"></div><div class="apt"></div><div id="apn"></div><div id="apm" style="min-height:16px;font-size:12.5px;color:var(--mute);text-align:center"></div><div class="row"><button class="ghost cr2" id="cx">Cancelar</button><button id="ok" class="cr">Guardar</button></div>');
+  const d=overlay('<b class="apt0">Tu avatar</b><div id="apv"></div><div class="avp"></div><div id="apf"></div><div id="apn"></div><div id="apm"></div><div class="avf"><button type="button" id="cx">Cancelar</button><button type="button" id="ok">Guardar</button></div>','avm');
   const q=x=>d.querySelector(x),msg=t=>{q('#apm').textContent=t||''};
   /* Galería: una sola foto, en cuanto la tocas sale el recorte. Cámara: «capture» abre la cámara directamente */
   const gal=document.createElement('input'),cam=document.createElement('input');
   [gal,cam].forEach(i=>{i.type='file';i.accept='image/*';i.style.display='none';d.appendChild(i)});cam.setAttribute('capture','user');
-  const prev=()=>{
-    const pv=q('#apv'),im=u=>'<img alt="" draggable="false" src="'+u+'">';
-    if(sel.mode==='a'){pv.innerHTML=avFrame(0,aceImg(sel.a),100);return}
-    if(sel.pu){pv.innerHTML=avFrame(0,im(sel.pu),100);return}
-    if(cur.u){pv.innerHTML=avFrame(0,avInner(sel.a,cur.u),100);return}
-    pv.innerHTML=avFrame(0,ICI,100);pv.querySelector('.ct').classList.add('ph')};
-  const panel=()=>{const n=q('#apn');msg('');
-    if(sel.mode==='a'){n.innerHTML='<div class="apk">'+ACES.map((k,i)=>'<button type="button" data-a="'+k+'" class="'+(k===sel.a?'on':'')+'" aria-label="As de '+ACEN[i]+'">'+aceImg(k)+'</button>').join('')+'</div>';
-      n.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sel.a=b.dataset.a;panel();prev()});return}
+  const prev=()=>{q('#apv').innerHTML=avFrame(0,sel.pick==='a'?avImg(AVDATA[sel.v]):sel.pick==='i'?avImg(sel.pu):avInner(cur),100)};
+  const marcado=()=>sel.pick==='a'?sel.v:(!sel.pick&&!cur.u?cur.v:null);
+  const panel=()=>{const n=q('#apn'),t=q('#apf');msg('');n.scrollTop=0;n.className=sel.mode==='i'?'foto':'';
+    if(sel.mode==='a'){
+      t.innerHTML=AVFAM.map(F=>'<button type="button" data-f="'+F[0]+'" class="'+(F[0]===sel.fam?'on':'')+'">'+F[1]+'</button>').join('');
+      t.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.fam=b.dataset.f;panel()});
+      const F=AVFAM.find(x=>x[0]===sel.fam)||AVFAM[0];
+      n.innerHTML='<div class="avg">'+F[2].map(x=>{const k=avId(F[0],x);return '<button type="button" data-v="'+k+'" class="'+(marcado()===k?'on':'')+'"><span>'+avImg(AVDATA[k])+'</span><small>'+x+'</small></button>'}).join('')+'</div>';
+      n.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sel.pick='a';sel.v=b.dataset.v;n.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));prev()});return}
+    t.innerHTML='';
     n.innerHTML='<div class="api"><button type="button" id="apg"'+(canImg?'':' disabled')+'>'+ICI+'<span>Galería</span></button><button type="button" id="apc"'+(canImg?'':' disabled')+'>'+ICC+'<span>Tomar foto</span></button></div>';
     q('#apg').onclick=()=>gal.click();q('#apc').onclick=()=>cam.click()};
-  const draw=()=>{const t=q('.apt');
-    t.innerHTML=[['a','As'],['i','Imagen']].map(([m,x])=>'<button type="button" data-m="'+m+'" class="'+(sel.mode===m?'on':'')+'">'+(sel.mode===m?CHK:'')+x+'</button>').join('');
+  const draw=()=>{const t=q('.avp');
+    t.innerHTML=[['a','Avatares'],['i','Imagen']].map(([m,x])=>'<button type="button" data-m="'+m+'" class="'+(sel.mode===m?'on':'')+'">'+x+'</button>').join('');
     t.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.mode=b.dataset.m;draw()});
     panel();prev()};
   const onFile=async inp=>{const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
@@ -293,22 +300,22 @@ function pickAvatar(f,p){
     const r=await fotoRecortar(file);
     if(!r){msg('No se ha podido abrir esa imagen. Prueba con otra.');return}
     if(r.cancel)return;
-    if(sel.pu)URL.revokeObjectURL(sel.pu);sel.blob=r.blob;sel.pu=URL.createObjectURL(r.blob);sel.mode='i';draw()};
+    if(sel.pu)URL.revokeObjectURL(sel.pu);sel.blob=r.blob;sel.pu=URL.createObjectURL(r.blob);sel.pick='i';sel.mode='i';draw()};
   gal.onchange=()=>onFile(gal);cam.onchange=()=>onFile(cam);
   const close=()=>{if(sel.pu)URL.revokeObjectURL(sel.pu);d.remove()};
   draw();
   q('#cx').onclick=close;
   q('#ok').onclick=async()=>{
-    const B=q('#ok');let i=0;const blob=sel.mode==='i'?sel.blob:null;
-    if(sel.mode==='i'){
+    if(!sel.pick){close();return}
+    const B=q('#ok');let i=0;
+    if(sel.pick==='i'){
       if(!canImg)return;
-      if(!blob){if(cur.u)i=f.av.i;else{msg('Elige una foto de la galería o hazte una.');return}}
-    }
-    if(blob){B.disabled=true;B.textContent='Subiendo…';const r=await fotoSubir(blob);B.disabled=false;B.textContent='Guardar';
+      B.disabled=true;B.textContent='Subiendo…';const r=await fotoSubir(sel.blob);B.disabled=false;B.textContent='Guardar';
       if(r.error){msg('No se ha podido subir la foto ('+String(r.error).slice(0,110)+').');return}i=r.i}
-    const quitar=sel.mode==='a'&&!!cur.u;
-    f.av=i?{a:sel.a,f:-1,i:i}:{a:sel.a,f:-1};save();close();profile();
-    if(blob||quitar){clearTimeout(resT);subirResumenYa().then(ok=>{if(ok)fotosBorrar(i||0)})} /* la foto antigua se borra cuando el perfil ya apunta a la nueva */
+    const quitar=sel.pick==='a'&&!!cur.u,v=sel.pick==='a'?sel.v:(f.av&&f.av.v);
+    const av={a:cur.a,f:-1};if(v)av.v=v;if(i)av.i=i;
+    f.av=av;S.avPend=true;save();close();profile();
+    if(i||quitar){clearTimeout(resT);subirResumenYa().then(ok=>{if(ok)fotosBorrar(i)})} /* la foto antigua se borra cuando el perfil ya apunta a la nueva */
     else subirResumen()};
 }
 const STAT_IMG_V='img/stat-victorias.webp?v=2';

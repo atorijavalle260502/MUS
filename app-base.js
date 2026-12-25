@@ -499,12 +499,13 @@ function adoptarId(viejo,nuevo){if(!viejo||viejo===nuevo)return;S=JSON.parse(JSO
 /* Carga el perfil de la nube y lo hace «mi perfil» en este dispositivo */
 async function prepararPerfil(user){
   if(S.uid&&S.uid!==user.id){try{localStorage.removeItem(KEY)}catch(e){}location.reload();return false} // otra cuenta en este dispositivo: empieza limpio
-  const{data:p,error}=await sb.from('perfiles').select('nombre,mus_id').eq('id',user.id).maybeSingle();
+  const{data:p,error}=await sb.from('perfiles').select('nombre,mus_id,avatar').eq('id',user.id).maybeSingle();
   if(error||!p)return S.uid===user.id?true:(cloudErr(),false); // sin conexión: si ya conocíamos la cuenta, se entra con los datos del dispositivo
   let nombre=p.nombre;if(!nombre)nombre=await nombreDlg();
   const me=S.friends.find(f=>f.id===S.me);adoptarId(me&&me.id,user.id);S.me=user.id;
   const mi=S.friends.find(f=>f.id===user.id);mi.name=nombre;mi.musId=p.mus_id;S.uid=user.id;
-   if(!p.nombre&&!(mi.av&&ACES.includes(mi.av.a))){mi.av={a:ACES[Math.floor(Math.random()*ACES.length)]};subirResumen()} /* E-111: perfil nuevo = uno de los cuatro ases al azar */
+   if(p.avatar&&!S.avPend)mi.av=p.avatar; /* E-141: el avatar vuelve al cerrar sesión o cambiar de móvil (salvo un cambio de aquí aún sin subir) */
+   if(!p.nombre&&!mi.av){mi.av={a:'o',f:-1,v:AVIDS[Math.floor(Math.random()*AVIDS.length)]};S.avPend=true;subirResumen()} /* E-141: perfil nuevo = un avatar cualquiera */
    save();return true}
 let entrando=false;
 async function entrarUsuario(){if(entrando)return;entrando=true;
@@ -579,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-140';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-141';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -662,13 +663,17 @@ function resumenMio(){
   const bp=matesOf(id,p,null).filter(r=>isUuid(r.id)).slice(0,8).map(r=>[r.id,r.g,r.w]);
   return{v:1,tr:p.tr,lg:p.lg,pk:p.peak,w:p.w,l:p.l,b:p.best,st:stat(p),md:md,sec:sec,pm:pm,bp:bp}}
 let resSig='',resT=null;
+const avSubir=v=>{if(!v||!(ACES.includes(v.a)||v.v))return null;const o={a:ACES.includes(v.a)?v.a:'o',f:-1};
+  if(/^[a-z]+-[a-z]+$/.test(v.v||''))o.v=v.v;if(Number.isInteger(v.i)&&v.i>0)o.i=v.i;return o};
+const avSubido=(me,av)=>{if(S.avPend&&JSON.stringify(avSubir(me.av))===JSON.stringify(av)){delete S.avPend;save()}};
 async function subirResumenYa(){
   if(AUTH!=='user'||!S.uid||BORRANDO)return false;
   try{const me=S.friends.find(f=>f.id===S.me);if(!me)return false;
-    const res=resumenMio(),av=me.av&&ACES.includes(me.av.a)?(Number.isInteger(me.av.i)&&me.av.i>0?{a:me.av.a,f:-1,i:me.av.i}:{a:me.av.a,f:-1}):null,dest=(me.medals||[]).slice(0,4);
-    const sig=JSON.stringify([res,av,dest]);if(sig===resSig)return true;
-    const{error}=await sb.from('perfiles').update({resumen:res,avatar:av,destacadas:dest}).eq('id',S.uid);
-    if(!error){resSig=sig;return true}else DBG.res=errTxt(error)}catch(e){}return false}
+    const res=resumenMio(),av=avSubir(me.av),dest=(me.medals||[]).slice(0,4);
+    const sig=JSON.stringify([res,av,dest]);if(sig===resSig){avSubido(me,av);return true}
+    const up={resumen:res,destacadas:dest};if(av)up.avatar=av; /* E-141: nunca se sube vacío, borraría el guardado */
+    const{error}=await sb.from('perfiles').update(up).eq('id',S.uid);
+    if(!error){resSig=sig;avSubido(me,av);return true}else DBG.res=errTxt(error)}catch(e){}return false}
 function subirResumen(){clearTimeout(resT);resT=setTimeout(subirResumenYa,1500)}
 /* Sube una partida (una sola vez). Devuelve true si queda guardada en la nube */
 async function subirPartida(h){

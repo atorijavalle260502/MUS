@@ -4083,3 +4083,35 @@ html body .hult>b>small.hvac{display:block;text-align:center;font-size:13px;font
 html body .hult .hlado.gv{background:#B9D3A6}
 html body .hult .hlado.gr{background:#EDAFA3}
 html body #app#app#app .hult .hlado small:not(#zz):not(#zy):not(#zx):not(#zw){color:#123C26!important;-webkit-text-fill-color:#123C26!important}
+
+/* ===== E-141 · Avatares ===== */
+/* borde negro fino pegado a la foto, sin hueco; sin cuenta = simbolito de persona */
+html body .av:not(.lge) .ct:not(#zz):not(#zy):not(#zx){box-sizing:border-box;border:1.5px solid #000!important;box-shadow:none!important}
+html body .av:not(.lge) .ct:has(img[src^="data:"]):not(#zz):not(#zy):not(#zx){background:#000!important} /* los ases antiguos conservan su fondo verde */
+html body .av .ct.sc:not(#zz):not(#zy):not(#zx){background:#fbf7ea!important;color:#123C26!important}
+html body .av .ct.sc svg:not(#zz):not(#zy):not(#zx){width:66%;height:66%;margin:17% auto 0}
+/* menú «Tu avatar» */
+html body .ov.c.avm .mp:not(#zz):not(#zy){width:min(366px,calc(100vw - 24px))!important;max-width:none!important;height:min(670px,calc(100*var(--vh) - 176px));max-height:none!important;padding:18px 12px 14px!important;display:flex;flex-direction:column}
+html body .ov.c.avm .mp .mpi:not(#zz):not(#zy){flex:1 1 0;min-height:0;max-height:none!important;overflow:hidden!important;padding:0!important;gap:10px}
+html body .ov.c.avm .mp .mpi>*:not(#zz){flex:none}
+html body .ov.c.avm .mp #apv:not(#zz){margin:0}
+.avm .avp{display:flex;justify-content:center}
+html body .ov.c.avm .mp .avp button:not(#zz):not(#zy){width:132px;padding:8px 0;border-radius:999px;border:2px solid #123C26!important;background:transparent!important;color:#123C26!important;box-shadow:none!important;text-shadow:none!important;font-size:16px;font-weight:800}
+html body .ov.c.avm .mp .avp button.on:not(#zz):not(#zy){background:#123C26!important;color:#fbf7ea!important}
+.avm #apf{display:flex;justify-content:space-between;gap:2px}
+.avm #apf:empty{display:none}
+html body .ov.c.avm .mp #apf button:not(#zz):not(#zy){padding:7px 9px;border:0!important;border-radius:999px;background:transparent!important;color:#123C26!important;box-shadow:none!important;text-shadow:none!important;font-size:clamp(12px,3.6vw,14px);font-weight:800;white-space:nowrap}
+html body .ov.c.avm .mp #apf button.on:not(#zz):not(#zy){background:#d7ead8!important}
+html body .ov.c.avm .mp #apn:not(#zz){flex:1 1 0;min-height:0;margin:0;overflow-y:auto;justify-content:flex-start;padding-top:4px}
+.avm .avg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px}
+html body .ov.c.avm .mp .avg button:not(#zz):not(#zy){display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#123C26!important;text-shadow:none!important}
+.avm .avg button span{display:block;box-sizing:border-box;width:66px;height:66px;padding:2px;border-radius:50%;border:3px solid transparent}
+.avm .avg button.on span{border-color:#123C26}
+.avm .avg img{display:block;box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:1.5px solid #000;background:#000}
+html body .ov.c.avm .mp .avg small:not(#zz):not(#zy){font-size:12.5px;font-weight:800;white-space:nowrap;color:#123C26!important}
+.avm #apm{font-size:12.5px;font-weight:700;color:#123C26;text-align:center}
+.avm #apm:empty{display:none}
+.avm .avf{display:flex;gap:10px;margin-top:auto}
+html body .ov.c.avm .mp #apn.foto:not(#zz):not(#zy){flex:0 0 auto}
+@media (max-height:700px){.avm #apv .av{--s:64px!important}html body .ov.c.avm .mp .mpi:not(#zz):not(#zy){gap:6px}}
+html body .ov.c.avm .mp .avf button:not(#zz):not(#zy){flex:1 1 0;padding:12px 0;border:0!important;border-radius:14px;background:#123C26!important;color:#fbf7ea!important;box-shadow:none!important;text-shadow:none!important;font-size:17px;font-weight:800}
