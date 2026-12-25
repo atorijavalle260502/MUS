@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-142';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-143';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -770,7 +770,7 @@ function enterMode(m){
 }
 function welcome(){
   app.classList.add('wel');
-  app.innerHTML='<div class="logo">MUS</div>'+fan()
+  app.innerHTML='<img class="wlogo" src="mus-logo.png" alt="MUS">'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="cp">Crear perfil</button><button class="ghost" style="width:100%;background:var(--card)" id="li">Iniciar sesión</button><div class="hjb"><div class="wsep">o</div><button class="wguest" id="gs">Jugar sin cuenta</button></div>'
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;{const k=$('#cp');k.style.setProperty('background','linear-gradient(#f6d06a,#eebc4e)','important');k.style.setProperty('color','#123C26','important')}$('#gs').onclick=()=>enterMode('guest');
@@ -856,7 +856,7 @@ function home(){
     modo=(c,ic,t,d,extra)=>'<button type="button" class="ini-b '+c+(off?' off':'')+'">'+ic+'<b>'+t+'</b>'+(d&&!off?'<small>'+d+'</small>':'')+(extra||'')+'</button>';
   app.classList.add('inicio');
   app.innerHTML='<div class="ini'+(INI.st===1?' wait':INI.st===2?' anim':'')+'" style="--el:'+(INI.st===2?Date.now()-INI.t0:0)+'ms">'
-   +'<i class="ini-a"></i><div class="ini-mus" role="heading" aria-level="1">MUS</div><i class="ini-c"></i>'+saludo+'<i class="ini-d"></i>'
+   +'<i class="ini-a"></i><div class="ini-mus" role="heading" aria-level="1"><img src="mus-logo.png" alt="MUS"></div><i class="ini-c"></i>'+saludo+'<i class="ini-d"></i>'
    +'<div class="ini-hoja"><i class="ini-fondo"></i><div class="ini-tit" role="heading" aria-level="2">¿Qué quieres jugar?</div>'
    +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
    +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')

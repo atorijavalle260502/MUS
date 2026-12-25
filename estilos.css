@@ -4116,3 +4116,11 @@ html body .ov.c.avm .mp .avg small:not(#zz):not(#zy){font-size:12.5px;font-weigh
 html body .ov.c.avm .mp #apn.foto:not(#zz):not(#zy){flex:0 0 auto}
 @media (max-height:700px){.avm #apv .av{--s:64px!important}html body .ov.c.avm .mp .mpi:not(#zz):not(#zy){gap:6px}}
 html body .ov.c.avm .mp .avf button:not(#zz):not(#zy){flex:1 1 0;padding:12px 0;border:0!important;border-radius:14px;background:#123C26!important;color:#fbf7ea!important;box-shadow:none!important;text-shadow:none!important;font-size:17px;font-weight:800}
+
+/* E-143 · identidad: la cara del logo en Acceso e Inicio (el PNG trae ~10 % de margen propio, se compensa en negativo) */
+#app#app .wlogo{display:block;flex:none;align-self:center;--w:min(280px,68vw,calc(34*var(--vh)));width:var(--w);height:var(--w);margin:calc(9*var(--vh)) auto calc(var(--w)*-.1)}
+#app#app .ini-mus{--w:min(240px,56vw,calc(23*var(--vh)));font-size:0;line-height:0;letter-spacing:0;text-indent:0;text-shadow:none}
+#app#app .ini-mus img{display:block;width:var(--w);height:var(--w);margin:calc(var(--w)*-.09) auto calc(var(--w)*-.1)}
+#app#app .ini-c{flex:1 1 56px;min-height:28px}
+@media (max-height:700px){#app#app .ini-mus{--w:calc(16*var(--vh))}#app#app .ini-c{min-height:18px}}
+@media (max-height:620px){#app#app .ini-mus{--w:calc(14*var(--vh))}#app#app .ini-c{min-height:12px}#app#app .wlogo{--w:calc(28*var(--vh));margin-top:calc(3*var(--vh))}}

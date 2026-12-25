@@ -52,7 +52,7 @@ html::before,html::after{transition:background-color .35s ease}
 
 (function(){var t0=Date.now(),MIN=300,CAP=3000,done=0;
 /* Precarga de imágenes durante la pantalla de carga: se piden todas a la vez (las más usadas primero). La pantalla espera a que terminen, con un tope de CAP ms; las que falten siguen bajando en segundo plano. Si cambias una imagen o su ?v=, cámbialo también aquí. */
-var IMGS=['img/amarraco.webp','img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp','img/avatar-as-oros.webp?v=3','img/avatar-as-copas.webp?v=3','img/avatar-as-espadas.webp?v=3','img/avatar-as-bastos.webp?v=3','img/vs-escudos.webp','img/vs-esfera.webp','img/stat-victorias.webp?v=2','img/stat-racha.webp?v=2','img/stat-pareja.webp','img/nd-l0.webp','img/nd-l1.webp','img/nd-l2.webp','img/nd-l3.webp','img/nd-l4.webp','img/nd-l5.webp','img/nd-l6.webp','img/nd-l7.webp','img/nd-l8.webp','img/nd-l9.webp','img/rm-r0.webp','img/rm-r1.webp','img/rm-r2.webp','img/gp-sl-br.webp','img/gp-sl-sv.webp','img/gp-sl-go.webp','?v=2','?v=2','?v=2','?v=2','?v=2','?v=2','img/mf-s.webp?v=3','?v=4','?v=4','?v=4','?v=3','?v=4','?v=4','?v=6'];
+var IMGS=['mus-logo.png','img/amarraco.webp','img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp','img/avatar-as-oros.webp?v=3','img/avatar-as-copas.webp?v=3','img/avatar-as-espadas.webp?v=3','img/avatar-as-bastos.webp?v=3','img/vs-escudos.webp','img/vs-esfera.webp','img/stat-victorias.webp?v=2','img/stat-racha.webp?v=2','img/stat-pareja.webp','img/nd-l0.webp','img/nd-l1.webp','img/nd-l2.webp','img/nd-l3.webp','img/nd-l4.webp','img/nd-l5.webp','img/nd-l6.webp','img/nd-l7.webp','img/nd-l8.webp','img/nd-l9.webp','img/rm-r0.webp','img/rm-r1.webp','img/rm-r2.webp','img/gp-sl-br.webp','img/gp-sl-sv.webp','img/gp-sl-go.webp','?v=2','?v=2','?v=2','?v=2','?v=2','?v=2','img/mf-s.webp?v=3','?v=4','?v=4','?v=4','?v=3','?v=4','?v=4','?v=6'];
 var imgsReady=null;try{window.__pre=[];var ps=IMGS.map(function(u){return new Promise(function(ok){var i=new Image();i.onload=i.onerror=function(){ok()};i.src=u;window.__pre.push(i)})});
 imgsReady=Promise.race([Promise.all(ps),new Promise(function(ok){setTimeout(ok,Math.max(0,CAP-(Date.now()-t0)))})])}catch(e){imgsReady=null}
 window.__bootHide=function(){if(done)return;done=1;var b=document.getElementById('boot');if(!b){document.documentElement.classList.remove('bt');return}
@@ -63,16 +63,16 @@ window.addEventListener('load',function(){setTimeout(window.__bootHide,4000)})})
 </script>
 
 <div id="app"></div>
-<link rel="stylesheet" href="estilos.css?v=142">
+<link rel="stylesheet" href="estilos.css?v=143">
 
 <script src="supabase.js"></script>
-<script src="avatares.js?v=142"></script>
-<script src="torneos.js?v=142"></script>
-<script src="app-base.js?v=142"></script>
-<script src="app-ligas.js?v=142"></script>
-<script src="app-perfil.js?v=142"></script>
-<script src="app-juego.js?v=142"></script>
-<script src="app-sala.js?v=142"></script>
+<script src="avatares.js?v=143"></script>
+<script src="torneos.js?v=143"></script>
+<script src="app-base.js?v=143"></script>
+<script src="app-ligas.js?v=143"></script>
+<script src="app-perfil.js?v=143"></script>
+<script src="app-juego.js?v=143"></script>
+<script src="app-sala.js?v=143"></script>
 <div id="rotlock" aria-live="polite"><svg viewBox="0 0 48 48" fill="none" stroke="#f0cf7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></svg><span>Gira el móvil</span><small style="font:600 14px Literata,Georgia,serif;color:#d9ceb4">Mus se juega en vertical</small></div>
 
 
@@ -81,6 +81,6 @@ window.addEventListener('load',function(){setTimeout(window.__bootHide,4000)})})
 
 
 
-<script src="extras.js?v=142"></script>
+<script src="extras.js?v=143"></script>
 </body>
 </html>
