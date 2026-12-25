@@ -579,7 +579,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-138';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-139';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -832,14 +832,13 @@ function sdProg(){
 }
 const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.500 2.500 0 0 0 2.600 3.600M17 6h2.500a2.500 2.500 0 0 1-2.600 3.600M12 14v3.500M8.500 20h7M10 17.500h4"/></svg>';
 /* ===== E-138 · Inicio: MUS, saludo y hoja fija con los tres modos ===== */
-const INI={st:0,t0:0,punto:0}; /* entrada animada (solo al abrir la app): 0 sin empezar, 1 esperando a la carga, 2 en marcha, 3 hecha */
+const INI={st:0,t0:0}; /* entrada animada (solo al abrir la app): 0 sin empezar, 1 esperando a la carga, 2 en marcha, 3 hecha */
 const iniQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function iniFin(){if(INI.st===3)return;INI.st=3;document.documentElement.classList.remove('ini-in');const e=app.querySelector('.ini');if(e)e.classList.remove('wait','anim')}
-function iniPunto(){const p=app.querySelector('.ini-punto');if(!p)return;if(!INI.punto)INI.punto=Date.now();p.style.animationDelay=(1000-(Date.now()-INI.punto))+'ms'}
 function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=document.getElementById('boot');
     if(((b&&!b.classList.contains('off'))||document.getElementById('ini-tapa'))&&Date.now()-w0<6000)return setTimeout(t,40);
     if(b)b.remove();document.documentElement.classList.remove('bt'); /* mismo verde: se quita sin fundido para que la animación se vea entera */
-    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}iniPunto();setTimeout(iniFin,1300)};
+    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}setTimeout(iniFin,1300)};
   setTimeout(t,40)}
 function home(){
   const user=AUTH==='user',off=AUTH==='guest',sg=user?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i,pend=!!sg&&!propio;
@@ -857,23 +856,14 @@ function home(){
    +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
    +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')
    +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'',pend?'<i class="ini-punto" role="img" aria-label="Torneo pendiente"></i>':'')+'</div></div></div>';
-  if(INI.st!==1)iniPunto();
-  app.querySelector('.ini-r').onclick=e=>iniTocar(e.currentTarget,'#F3CF63',()=>S.game?continuarPartida():partidaRapida());
-  app.querySelector('.ini-l').onclick=e=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(e.currentTarget,'#B3BD72',()=>rkElegir(()=>partidaLiga(SETUP_RK.slice())))};
-  app.querySelector('.ini-t').onclick=e=>{if(AUTH==='guest')return iniReg();iniTocar(e.currentTarget,'#8FA9C4',tElige)};
+  app.querySelector('.ini-r').onclick=()=>iniTocar(()=>S.game?continuarPartida():partidaRapida());
+  app.querySelector('.ini-l').onclick=()=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(()=>rkElegir(()=>partidaLiga(SETUP_RK.slice())))};
+  app.querySelector('.ini-t').onclick=()=>{if(AUTH==='guest')return iniReg();iniTocar(tElige)};
   if(user)tCargar();
 }
-/* Al tocar un modo: una capa de su color crece desde el botón, se abre el flujo y la capa se retira */
-let iniCapa=null;
-async function iniTocar(b,color,fn){
-  if(iniCapa)return;
-  if(iniQuieto())return fn();
-  const r=b.getBoundingClientRect(),c=document.createElement('div');iniCapa=c;c.className='ini-capa';c.setAttribute('aria-hidden','true');c.style.background=color;
-  c.style.clipPath='inset('+r.top+'px '+(innerWidth-r.right)+'px '+(innerHeight-r.bottom)+'px '+r.left+'px round '+getComputedStyle(b).borderTopLeftRadius+')';
-  document.body.appendChild(c);void c.offsetWidth;c.style.clipPath='inset(0px 0px 0px 0px round 0px)';
-  await sleep(460);
-  try{await Promise.race([Promise.resolve(fn()),sleep(4000)])}finally{c.classList.add('fuera');setTimeout(()=>{c.remove();if(iniCapa===c)iniCapa=null},220)}
-}
+/* E-139 · un solo toque a la vez mientras se abre la partida */
+let iniOcupado=false;
+async function iniTocar(fn){if(iniOcupado)return;iniOcupado=true;try{await fn()}finally{iniOcupado=false}}
 /* Sin cuenta: hoja para registrarse al tocar liga o torneo */
 function iniReg(){
   if(document.querySelector('.ini-reg'))return;

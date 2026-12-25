@@ -4019,8 +4019,7 @@ html.vini #tabbar{background:none!important}
 #app#app .ini-dos b{font-size:16px;line-height:20px;font-weight:800}
 #app#app .ini-dos small{padding:0 12px}
 #app#app .ini-dos .ini-b.off{background:#989E9A;box-shadow:none;color:#2B312D}
-#app#app .ini-punto{position:absolute;top:-6px;right:-8px;box-sizing:content-box;width:18px;height:18px;border-radius:50%;border:3px solid #2C5C40;background:#e0453a;animation:iniLate 1.4s ease-in-out 4}
-#app#app .ini.wait .ini-punto{animation:none}
+#app#app .ini-punto{position:absolute;top:-6px;right:-8px;box-sizing:content-box;width:18px;height:18px;border-radius:50%;border:3px solid #2C5C40;background:#e0453a}
 #app#app .ini button.ini-b:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){translate:none!important;filter:none!important;transition:transform .12s!important}
 #app#app .ini button.ini-b:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){transform:scale(.96)!important}
 #app#app .ini.wait :is(.ini-tit,.ini-b,.ini-sal){opacity:0}
@@ -4036,10 +4035,7 @@ html.vini #tabbar{background:none!important}
 @keyframes iniSube{from{transform:translateY(100%)}}
 @keyframes iniEntra{from{opacity:0;transform:translateY(36px)}}
 @keyframes iniTit{from{transform:translateY(90px)}}
-@keyframes iniLate{50%{transform:scale(1.35)}}
 @keyframes iniFunde{from{opacity:0}}
-.ini-capa{position:fixed;inset:0;z-index:70;transition:clip-path .45s cubic-bezier(.6,0,.2,1),opacity .2s}
-.ini-capa.fuera{opacity:0;pointer-events:none}
 .ini-reg{position:fixed;inset:0;z-index:60;max-width:520px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:rgba(5,25,15,0);transition:background-color .3s}
 .ini-reg.on{background:rgba(5,25,15,.55)}
 .ini-reg .ini-rp{position:relative;display:flex;flex-direction:column;gap:6px;padding:24px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:32px 32px 0 0;background:#123C26;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.25,1.05)}
@@ -4051,7 +4047,6 @@ html body .ini-reg button.ini-rn{height:52px;background:transparent;color:#fff;f
 @media (prefers-reduced-motion:reduce){
   #app#app .ini.wait :is(.ini-mus,.ini-fondo){transform:none;opacity:0}
   #app#app .ini.anim :is(.ini-mus,.ini-fondo,.ini-tit,.ini-b,.ini-sal){animation:iniFunde .3s ease both;animation-delay:0s}
-  #app#app .ini-punto{animation:none}
   #app#app .ini button.ini-b:is(:active,.pr):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){transform:none!important}
   .ini-reg .ini-rp{transform:none;opacity:0;transition:opacity .2s}
   .ini-reg.on .ini-rp{opacity:1}
@@ -4072,3 +4067,8 @@ html body .ini-reg button.ini-rn{height:52px;background:transparent;color:#fff;f
   #app#app .ini-dos small{font-size:11px;line-height:13px;padding:0 6px}
 }
 @media (max-width:340px){#app#app .ini-dos b{font-size:14px}#app#app .ini-r svg{width:38px;height:38px}}
+/* E-139 · historial: «(vacas)» bajo el marcador; verde de «tú» en las clasificaciones y rojo a juego */
+html body .hult>b>small.hvac{display:block;text-align:center;font-size:13px;font-weight:700;line-height:1.2}
+html body .hult .hlado.gv{background:#B9D3A6}
+html body .hult .hlado.gr{background:#EDAFA3}
+html body #app#app#app .hult .hlado small:not(#zz):not(#zy):not(#zx):not(#zw){color:#123C26!important;-webkit-text-fill-color:#123C26!important}

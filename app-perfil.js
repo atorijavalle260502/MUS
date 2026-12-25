@@ -430,11 +430,12 @@ const HIS={};
 const hisLado=a=>a.map(x=>{const i=x.id===S.uid?meId():x.id;if(!S.friends.some(f=>f.id===i))SLNOM[i]=x.n||'Jugador';return i});
 const hisAvs=a=>'<span class="havs">'+a.map(i=>rkAv(i,38)).join('')+'</span>',hisNom=a=>a.map(i=>esc(fname(i))).join(' y ');
 const hisVieja=m=>m.t==='m'&&m.sa==null;   /* manuales de antes de E-137, sin marcador */
-const hisPill=m=>{const k=hisVieja(m)?'m':m.t==='m'?'l':m.t;return '<span class="hpill t-'+k+'">'+(k==='m'?'✍️ Partida manual':k==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(k==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(k==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+(m.u==='vacas'?' (vacas)':'')+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+'</span>'};
+/* E-139 · cómo se anotó da igual: una manual es una partida de liga */
+const hisPill=m=>{const k=m.t==='m'?'l':m.t;return '<span class="hpill t-'+k+'">'+(k==='r'?'<i class="hray">⚡</i> Partida rápida':esc((m.sy||(k==='t'?'🏆':rkEmoDef(m.lid)))+' '+(m.n||(k==='t'?'Torneo':'Liga')))+(m.mas?' +'+m.mas:''))+' · '+new Date(m.f).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+'</span>'};
 const hisN=v=>v==null?'·':v;
 /* E-137 · misma fila en «Última partida» y en el historial: pareja · resultado · pareja, recuadro en la ganadora */
 const hisCuerpo=m=>{const l=(x,c)=>'<span class="hlado'+c+'">'+hisAvs(x)+'<small>'+hisNom(x)+'</small></span>';
-  return '<div class="hult">'+l(hisLado(m.a),m.gana?' gv':'')+'<b>'+(hisVieja(m)?(m.gana?'🏆 –':'– 🏆'):hisN(m.sa)+' – '+hisN(m.sb))+'</b>'+l(hisLado(m.b),m.gana?'':' gr')+'</div>'+hisPill(m)};
+  return '<div class="hult">'+l(hisLado(m.a),m.gana?' gv':'')+'<b>'+(hisVieja(m)?(m.gana?'🏆 –':'– 🏆'):hisN(m.sa)+' – '+hisN(m.sb))+(m.u==='vacas'?'<small class="hvac">(vacas)</small>':'')+'</b>'+l(hisLado(m.b),m.gana?'':' gr')+'</div>'+hisPill(m)};
 async function hisPinta(id){
   const u=id===meId()?S.uid:id;
   const pinta=()=>{const c=document.getElementById('hult');if(!c||c.dataset.u&&c.dataset.u!==u)return;c.dataset.u=u;const L=HIS[u],m=L&&L[0];
