@@ -28,7 +28,7 @@ const tRName=(t,k)=>{const n=1<<(t.m.length-1-k);return({1:'Final',2:'Semifinale
 const tCName=(t,k)=>k===t.c.length-1?'Final de eliminados':'Ronda '+(k+1);
 const tP=(t,id)=>t.pl.find(p=>p.id===id)||{id,n:'?'};
 const tNm=p=>p.g||!S.friends.some(f=>f.id===p.id)?p.n:fname(p.id);
-const tAv=(p,s)=>p.g?avFrame(0,ICO_PER,s,'sc'):avatarHTML(S.friends.find(f=>f.id===p.id)||{id:p.id},null,s);
+const tAv=(p,s)=>p.g?avFrame(0,ICO_PER,s,'sc'):rkAv(p.id,s);
 const tDuo=(t,i,s)=>'<span class="tduo">'+t.pr[i].map(id=>tAv(tP(t,id),s)).join('')+'</span>';
 const tPN=(t,i)=>t.pr[i].map(id=>esc(tNm(tP(t,id)))).join(' y ');
 /* Clasificación: puesto fijado por la ronda en la que cae cada pareja */
@@ -166,7 +166,8 @@ async function tCargar(){
   const ab=await rpcSala('partidas_mias'),ab0=JSON.stringify(AB);if(Array.isArray(ab))AB=ab;
   const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
   data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
-  S.tor=L;if(JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
+  const aj=L.flatMap(t=>t.pl).filter(p=>!p.g&&!PUB[p.id]&&!S.friends.some(f=>f.id===p.id)).map(p=>p.id),np=Object.keys(PUB).length;if(aj.length)await cargarPub(aj); // E-142: avatar de quien no es tu amigo
+  S.tor=L;if(Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
 }
 let tCerrando=false;
 async function tFinal(t){

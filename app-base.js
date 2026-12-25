@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-141';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-142';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -850,7 +850,7 @@ function home(){
   let saludo='<div class="ini-sal"><p class="ini-hola">Hola</p></div>';
   if(user){const me=S.friends.find(f=>f.id===meId())||{},v=avOf(me);let elo=S.iniElo||'—';
     if(RK.raw&&S.uid){elo=rkElo(S.uid);if(S.iniElo!==elo){S.iniElo=elo;save()}}
-    saludo='<div class="ini-sal"><span class="ini-av">'+avInner(v.a,v.u)+'</span><div class="ini-txt"><p class="ini-hola">Hola'+(me.name?', '+esc(me.name):'')+'</p><span class="ini-elo"><span>ELO</span><b>'+elo+'</b></span></div></div>'}
+    saludo='<div class="ini-sal"><span class="ini-av">'+avInner(v)+'</span><div class="ini-txt"><p class="ini-hola">Hola'+(me.name?', '+esc(me.name):'')+'</p><span class="ini-elo"><span>ELO</span><b>'+elo+'</b></span></div></div>'}
   if(!INI.st){if(window.__entNo)INI.st=3;else{INI.st=1;document.documentElement.classList.add('ini-in');iniEsperar()}}
   const sin=k=>k.replace(/<circle[^>]*\/>/,''),
     modo=(c,ic,t,d,extra)=>'<button type="button" class="ini-b '+c+(off?' off':'')+'">'+ic+'<b>'+t+'</b>'+(d&&!off?'<small>'+d+'</small>':'')+(extra||'')+'</button>';
@@ -894,7 +894,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat){e.preventD
 new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ov')&&[...document.body.children].some(o=>o!==n&&o.className===n.className&&o.innerHTML===n.innerHTML))n.remove()}))).observe(document.body,{childList:true});
 /* E-92: con sesión guardada no se ve un instante la pantalla de acceso */
 (()=>{try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return}catch(e){return}
-  const v=document.createElement('div');v.id='ini-tapa';v.style.cssText='position:fixed;inset:0;z-index:9999;background:#4F8462';
+  const v=document.createElement('div');v.id='ini-tapa';v.style.cssText='position:fixed;inset:0;z-index:9999;background:#1F5A3A';
  document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
 
 /* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
@@ -902,9 +902,9 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
   const rgb=c=>'rgb('+c.join(',')+')',
     suma=(c,el)=>{if(!el)return c;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return c;const a=m.length>3?m[3]:1;return c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))};
   const f=()=>{const A=document.getElementById('app'),clz=document.querySelector('.clz'),ovs=[...document.querySelectorAll('.ov')];
-    const c=ovs.reduce(suma,suma([47,122,78],clz||A)),b=!clz&&A.classList.contains('inicio')?ovs.reduce(suma,[44,92,64]):c; /* E-138: en Inicio abajo está la hoja */
+    const c=ovs.reduce(suma,suma([31,90,58],clz||A)),b=!clz&&A.classList.contains('inicio')?ovs.reduce(suma,[18,60,38]):c; /* E-138: en Inicio abajo está la hoja */
     const v=rgb(c),w=rgb(b);if(v+w===cur)return;cur=v+w;
-    [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v);R.style.setProperty('--barb',w)};
+    [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v);R.style.setProperty('--barb',w);const T=document.querySelector('meta[name=theme-color]');if(T)T.content=v};
   new MutationObserver(f).observe(Y,{childList:true,subtree:true});f()})();
 
 /* E-131 · los nombres de pareja encogen hasta entrar en una línea (mínimo 11 px; si no, dos líneas) */
