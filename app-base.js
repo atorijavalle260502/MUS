@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-143';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-144';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -770,7 +770,7 @@ function enterMode(m){
 }
 function welcome(){
   app.classList.add('wel');
-  app.innerHTML='<img class="wlogo" src="mus-logo.png" alt="MUS">'+fan()
+  app.innerHTML='<img class="wlogo" src="mus-logo.png?v=144" alt="MUS">'+fan()
   +'<div class="menu"><button class="gold" style="width:100%" id="cp">Crear perfil</button><button class="ghost" style="width:100%;background:var(--card)" id="li">Iniciar sesión</button><div class="hjb"><div class="wsep">o</div><button class="wguest" id="gs">Jugar sin cuenta</button></div>'
   +'</div><p class="wnote"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>';
   $('#ct').onclick=e=>{e.preventDefault();contactoDlg()};$('#li').onclick=login;$('#cp').onclick=crearPerfil;{const k=$('#cp');k.style.setProperty('background','linear-gradient(#f6d06a,#eebc4e)','important');k.style.setProperty('color','#123C26','important')}$('#gs').onclick=()=>enterMode('guest');
@@ -843,7 +843,7 @@ function iniFin(){if(INI.st===3)return;INI.st=3;document.documentElement.classLi
 function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=document.getElementById('boot');
     if(((b&&!b.classList.contains('off'))||document.getElementById('ini-tapa'))&&Date.now()-w0<6000)return setTimeout(t,40);
     if(b)b.remove();document.documentElement.classList.remove('bt'); /* mismo verde: se quita sin fundido para que la animación se vea entera */
-    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}setTimeout(iniFin,1300)};
+    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}setTimeout(iniFin,1500)};
   setTimeout(t,40)}
 function home(){
   const user=AUTH==='user',off=AUTH==='guest',sg=user?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i,pend=!!sg&&!propio;
@@ -856,7 +856,7 @@ function home(){
     modo=(c,ic,t,d,extra)=>'<button type="button" class="ini-b '+c+(off?' off':'')+'">'+ic+'<b>'+t+'</b>'+(d&&!off?'<small>'+d+'</small>':'')+(extra||'')+'</button>';
   app.classList.add('inicio');
   app.innerHTML='<div class="ini'+(INI.st===1?' wait':INI.st===2?' anim':'')+'" style="--el:'+(INI.st===2?Date.now()-INI.t0:0)+'ms">'
-   +'<i class="ini-a"></i><div class="ini-mus" role="heading" aria-level="1"><img src="mus-logo.png" alt="MUS"></div><i class="ini-c"></i>'+saludo+'<i class="ini-d"></i>'
+   +'<i class="ini-a"></i><div class="ini-mus" role="heading" aria-level="1"><img src="mus-logo.png?v=144" alt="MUS"></div><i class="ini-c"></i>'+saludo+'<i class="ini-d"></i>'
    +'<div class="ini-hoja"><i class="ini-fondo"></i><div class="ini-tit" role="heading" aria-level="2">¿Qué quieres jugar?</div>'
    +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
    +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')
@@ -888,6 +888,18 @@ setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document
 
 /* E-90: al volver a la app se refrescan las amistades */
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||AUTH!=='user')return;try{await sincAmistades();if(view==='friends'&&!document.querySelector('.ov'))draw()}catch(e){}});
+
+/* E-144 · con el teclado abierto, Enter hace lo mismo que el botón de aceptar (los campos que ya lo hacían no pasan por aquí) */
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||!t||!t.matches||!t.matches('input:not([type=checkbox]):not([type=file]),textarea')||t.form)return;
+  e.preventDefault();
+  if(t.classList.contains('tg-in')){const a=t.closest('.ov').querySelector('#tga');if(a)a.click();return} /* torneo, «Añadir»: el teclado sigue abierto */
+  t.blur(); /* nombre del perfil y buscador de listas: basta con cerrar el teclado (el nombre se guarda solo) */
+  if(t.id==='pn'||t.id==='lsq')return;
+  const b=(t.closest('.ov')||app).querySelector('#dk,#eqk,#ok,#tok');
+  if(b&&!b.disabled)b.click();
+});
 
 /* E-92: ni Intro mantenida ni dos ventanas iguales */
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat){e.preventDefault();e.stopImmediatePropagation()}},true);

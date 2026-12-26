@@ -357,7 +357,7 @@ function profile(){
   const cands=[...(dm?[dm]:[]),...real.filter(m=>m!==dm&&effLvl(f,p,m.id)>0).sort((x,y)=>effLvl(f,p,y.id)-effLvl(f,p,x.id))].slice(0,4);
   const pend=mine&&pendCount(f.id)>0;
   app.innerHTML='<div class="top pf2t pf3t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
-  +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,68)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
+  +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,95)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div>'
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos</small></div></div>'
@@ -396,12 +396,23 @@ $('#pmid').onclick=()=>musCopiar(f);
         if(error){pn.value=f.name;msg(nombreMalo(error)?NOMBRE_NO:'No se ha podido guardar. Revisa tu conexión.');return}}
       f.name=v;pn.value=v;save();subirResumen()}}
   if(mine)$('#av').onclick=()=>pickAvatar(f,p);
-     hisPinta(f.id);
+     requestAnimationFrame(pfEncaja);hisPinta(f.id);
   const goP=(b,d)=>{b.onclick=()=>{if(d)d.remove();abrirPerfil(b.dataset.pid,true)};b.onkeydown=e=>{if(e.key==='Enter')b.onclick()}};
   app.querySelectorAll('.mt [data-pid],.pf2bp [data-pid]').forEach(b=>goP(b));
   const ap=$('#ap');if(ap)ap.onclick=()=>{const d=overlay('<h2 style="text-align:center">Principales parejas</h2>'+mtab(mates,true)+'<button id="dk" class="cr pri">Cerrar</button>');d.querySelector('#dk').onclick=()=>d.remove();d.querySelectorAll('[data-pid]').forEach(b=>goP(b,d))};
   const cxb=$('[data-cx]');if(cxb)cxb.onclick=()=>cancelSolDlg(f.id,()=>profile());const sta=$('[data-sta]');if(sta)sta.onclick=()=>vsStats(f.id);const fs=$('#fsol');if(fs)fs.onclick=async()=>{fs.disabled=true;if(fs.dataset.k==='acc')await acceptReq(f.id);else await enviarSol(f.id);profile()};
 }
+
+/* E-144 · Perfil sin scroll con el avatar grande: solo si no cabe, se aprietan las tarjetas de debajo */
+function pfEncaja(){
+  if(view!=='profile'||!app.classList.contains('pf2')||(document.activeElement&&document.activeElement.id==='pn'))return; /* con el teclado abierto no se recoloca */
+  const Z=app.querySelectorAll('.pf2rq,.pf2par,.pf2ult'),sobra=()=>app.scrollHeight-app.clientHeight>1;
+  app.classList.remove('pfc');Z.forEach(e=>e.style.zoom='');
+  if(!sobra())return;
+  app.classList.add('pfc');
+  for(let z=.97;sobra()&&z>.66;z-=.03)Z.forEach(e=>e.style.zoom=z.toFixed(2));
+}
+addEventListener('resize',()=>requestAnimationFrame(pfEncaja));
 
 /* Lista «Escoger jugador»: la usan configurar partida y la propia partida (E-124) */
 function pickerJugador(i,cur,o,onPick){
@@ -448,7 +459,7 @@ async function hisPinta(id){
   const pinta=()=>{const c=document.getElementById('hult');if(!c||c.dataset.u&&c.dataset.u!==u)return;c.dataset.u=u;const L=HIS[u],m=L&&L[0];
     if(!m){c.innerHTML='<span class="pf2mu">'+(L?'Sin partidas todavía.':u?'Cargando…':'Sin partidas todavía.')+'</span>';return}
     c.innerHTML=hisCuerpo(m);
-    const v=document.getElementById('hver');v.hidden=false;v.onclick=()=>hisVer(L)};
+    const v=document.getElementById('hver');v.hidden=false;v.onclick=()=>hisVer(L);pfEncaja()};
   pinta();if(!u)return;const r=await rpcSala('historial_de',{p_user:u});
   if(Array.isArray(r)){HIS[u]=r;pinta()}else if(!HIS[u]){const c=document.getElementById('hult');if(c)c.innerHTML='<span class="pf2mu">No se ha podido cargar.</span>'}}
 function hisVer(L){

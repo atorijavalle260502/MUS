@@ -4036,13 +4036,13 @@ html.vini #tabbar{background:none!important}
 #app#app .ini.wait :is(.ini-tit,.ini-b,.ini-sal){opacity:0}
 #app#app .ini.wait .ini-mus{transform:translateY(90px)}
 #app#app .ini.wait .ini-fondo{transform:translateY(100%)}
-#app#app .ini.anim .ini-mus{animation:iniTit .7s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(0ms - var(--el))}
-#app#app .ini.anim .ini-fondo{animation:iniSube .65s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(0ms - var(--el))}
-#app#app .ini.anim .ini-tit{animation:iniEntra .5s ease-out backwards;animation-delay:calc(180ms - var(--el))}
-#app#app .ini.anim .ini-r{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(250ms - var(--el))}
-#app#app .ini.anim .ini-l{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(360ms - var(--el))}
-#app#app .ini.anim .ini-t{animation:iniEntra .5s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(440ms - var(--el))}
-#app#app .ini.anim .ini-sal{animation:iniEntra .5s ease-out backwards;animation-delay:calc(500ms - var(--el))}
+#app#app .ini.anim .ini-mus{animation:iniTit .8s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-fondo{animation:iniSube .75s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-tit{animation:iniEntra .58s ease-out backwards;animation-delay:calc(207ms - var(--el))}
+#app#app .ini.anim .ini-r{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(288ms - var(--el))}
+#app#app .ini.anim .ini-l{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(414ms - var(--el))}
+#app#app .ini.anim .ini-t{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(506ms - var(--el))}
+#app#app .ini.anim .ini-sal{animation:iniEntra .58s ease-out backwards;animation-delay:calc(575ms - var(--el))}
 @keyframes iniSube{from{transform:translateY(100%)}}
 @keyframes iniEntra{from{opacity:0;transform:translateY(36px)}}
 @keyframes iniTit{from{transform:translateY(90px)}}
@@ -4124,3 +4124,43 @@ html body .ov.c.avm .mp .avf button:not(#zz):not(#zy){flex:1 1 0;padding:12px 0;
 #app#app .ini-c{flex:1 1 56px;min-height:28px}
 @media (max-height:700px){#app#app .ini-mus{--w:calc(16*var(--vh))}#app#app .ini-c{min-height:18px}}
 @media (max-height:620px){#app#app .ini-mus{--w:calc(14*var(--vh))}#app#app .ini-c{min-height:12px}#app#app .wlogo{--w:calc(28*var(--vh));margin-top:calc(3*var(--vh))}}
+
+/* ===== E-144 ===== */
+/* Órdago del Clásico: el mismo botón que en el Contador */
+html body #app .cbar #cord{border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+/* ELO de Inicio: el dorado de Social */
+#app#app .ini-elo>b{background:linear-gradient(135deg,#f5dc8e,#e2b24a);color:#1f3a2c}
+/* Avatar de Perfil un 40 % mayor (80 → 112 px) */
+html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:58px}
+html body #app#app.pf2 .pf3h .pav{top:-72px;width:128px}
+html body #app#app.pf2 .pf3h .pav .avb{width:128px;height:128px}
+@media (max-height:750px){
+  html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:52px}
+  html body #app#app.pf2 .pf3h .pav{top:-70px;width:122px}
+  html body #app#app.pf2 .pf3h .pav .avb{width:122px;height:122px}
+}
+/* Solo cuando no cabe (pfEncaja) */
+html body #app#app.pf2.pfc:not(#zz){gap:6px}
+html body #app#app.pf2.pfc .pcard.pf3h:not(#zz){margin-top:-10px;padding-bottom:8px;gap:4px}
+html body #app#app.pf2.pfc .pf3h .pid{gap:4px}
+html body #app#app.pf2.pfc .pf3h .pf2x:not(#zz){min-height:48px;padding:4px}
+html body #app#app.pf2.pfc .pf3h .pf2x b{font-size:22px}
+html body #app#app.pf2.pfc .pf2par:not(#zz),html body #app#app.pf2.pfc .pf2ult:not(#zz){padding-top:8px;padding-bottom:8px;gap:4px}
+html body #app#app.pf2.pfc .pf2rq button.sgb:not(#zz){min-height:42px}
+html body #app#app.pf2.pfc .pf2par .pf2bav{zoom:.8}
+html body #app#app.pf2.pfc .pf2ult .pf2by{gap:4px}
+html body #app#app.pf2.pfc .pf2ult .hult .hlado{padding:3px}
+html body #app#app.pf2.pfc .pf2ult .hult .hlado .havs{zoom:.75}
+html body #app#app.pf2.pfc .pf2l:not(#zz):not(#zy){padding:2px 0}
+/* Tu avatar: el marco acaba por encima de la barra inferior */
+html body .ov.c.avm{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--tbh,81px) + 24px)}
+html body .ov.c.avm .mp:not(#zz):not(#zy){flex:0 1 auto;height:min(590px,100%);min-height:0}
+/* Galería y Tomar foto: grandes, en verde y blanco */
+html body .ov.c.avm .mp #apn:has(.api):not(#zz){background:#d7ead8}
+html body .ov.c.avm .mp #apn:has(.api):not(#zz)::before{border-bottom-color:#d7ead8}
+html body .ov.c.avm .mp .api button:not(#zz):not(#zy){flex-direction:column;gap:10px;min-height:128px;padding:16px 8px;border-radius:20px;background:#123C26!important;border:0!important;color:#fbf7ea!important;font-size:18px;box-shadow:0 4px 0 rgba(18,60,38,.3)!important}
+html body .ov.c.avm .mp .api button+button:not(#zz):not(#zy){background:#fff!important;border:2px solid #123C26!important;color:#123C26!important}
+html body .ov.c.avm .mp .api button svg:not(#zz){width:46px;height:46px}
+@media (max-height:700px){html body .ov.c.avm .mp .api button:not(#zz):not(#zy){min-height:96px;gap:6px}html body .ov.c.avm .mp .api button svg:not(#zz){width:36px;height:36px}}
+/* el avatar grande no toca «‹ Social» / «‹ Atrás» */
+html body #app#app.pf2 .top.pf3t #b{margin-left:-14px}
