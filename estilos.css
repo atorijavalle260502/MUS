@@ -4130,14 +4130,14 @@ html body .ov.c.avm .mp .avf button:not(#zz):not(#zy){flex:1 1 0;padding:12px 0;
 html body #app .cbar #cord{border-radius:999px;border:1px solid rgba(255,255,255,.35)}
 /* ELO de Inicio: el dorado de Social */
 #app#app .ini-elo>b{background:linear-gradient(135deg,#f5dc8e,#e2b24a);color:#1f3a2c}
-/* Avatar de Perfil un 40 % mayor (80 → 112 px) */
-html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:58px}
-html body #app#app.pf2 .pf3h .pav{top:-72px;width:128px}
-html body #app#app.pf2 .pf3h .pav .avb{width:128px;height:128px}
+/* Avatar de Perfil: 100 px (E-145; antes 112) */
+html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:52px}
+html body #app#app.pf2 .pf3h .pav{top:-64px;width:116px}
+html body #app#app.pf2 .pf3h .pav .avb{width:116px;height:116px}
 @media (max-height:750px){
-  html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:52px}
-  html body #app#app.pf2 .pf3h .pav{top:-70px;width:122px}
-  html body #app#app.pf2 .pf3h .pav .avb{width:122px;height:122px}
+  html body #app#app.pf2 .pcard.pf3h:not(#zz){padding-top:48px}
+  html body #app#app.pf2 .pf3h .pav{top:-62px;width:110px}
+  html body #app#app.pf2 .pf3h .pav .avb{width:110px;height:110px}
 }
 /* Solo cuando no cabe (pfEncaja) */
 html body #app#app.pf2.pfc:not(#zz){gap:6px}
