@@ -4171,3 +4171,36 @@ html body .ov.c.avm .mp .api button svg:not(#zz){width:46px;height:46px}
 @media (max-height:700px){html body .ov.c.avm .mp .api button:not(#zz):not(#zy){min-height:96px;gap:6px}html body .ov.c.avm .mp .api button svg:not(#zz){width:36px;height:36px}}
 /* el avatar grande no toca «‹ Social» / «‹ Atrás» */
 html body #app#app.pf2 .top.pf3t #b{margin-left:-14px}
+
+/* ===== E-148 ===== */
+body:has(>.ov.fin) #tabbar{display:none!important}
+html body .ov.fin:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:8px;box-sizing:border-box;overflow-y:auto;margin:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 24px calc(env(safe-area-inset-bottom,0px) + 14px);background:#1F5A3A!important;color:#FFF6DF;backdrop-filter:none}
+.fin .az{--eq:#2E6DA4;--num:#7DB8E8}.fin .rj{--eq:#BD5145;--num:#F09A8B}
+.fin-eq{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.fin-der{background:var(--eq);border-radius:20px;padding:6px 18px;font-size:13px;font-weight:800;letter-spacing:2px}
+html body .ov.fin .fin-eq h2{display:flex;align-items:center;gap:10px;margin:0;color:#FFC93C!important;font-size:36px;font-weight:800;line-height:1.1;text-shadow:none}
+.fin-eq h2 svg{width:36px;height:30px}
+.fin-js{display:flex;justify-content:center;gap:clamp(30px,12vw,52px)}
+.fin-j{display:flex;flex-direction:column;align-items:center;gap:6px;width:120px}
+.fin-j b{font-size:15px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gana .fin-j b{font-size:18px}
+.fin-av{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+.gana .fin-av{width:112px;height:112px}
+html body .fin .fin-av>*{margin:0!important}
+.fin-franja{align-self:stretch;height:16px;border-radius:8px;background:var(--eq)}
+.fin-mar{flex:none;background:#123C26;border-radius:32px;padding:16px 10px;text-align:center}
+.fin-mar small{color:#94C184;font-size:15px;font-weight:800;letter-spacing:6px}
+.fin-mar p{display:flex;align-items:center;justify-content:center;gap:40px;margin:0}
+.fin-mar b{min-width:80px;font-size:80px;line-height:1.05;font-weight:800;color:var(--num)}
+.fin-mar i{width:46px;height:6px;border-radius:3px;background:#94C184}
+.fin-bts{display:flex;gap:12px;flex:none}
+html body .ov.fin .fin-bts button:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){display:flex;align-items:center;justify-content:center;gap:10px;flex:1;height:58px;margin:0;padding:0;border:0;border-radius:30px;font:800 19px 'DM Sans',sans-serif;color:#123C26;text-shadow:none;background:#FFF6DF}
+html body .ov.fin .fin-bts button.fin-rev:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){flex:1.4;background:linear-gradient(#FFD24D,#F5B820);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.fin-bts svg{width:24px;height:24px}
+.cfly.cvuelve{pointer-events:none}
+html body .ov.aj .ajb button.ghost.az:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.gpn .mp .opts.odo>button[data-od="0"]:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:linear-gradient(#2A6DA3,#205B8B)!important;color:#FFF6DF!important;border:0!important;text-shadow:none!important}
+html body .ov.aj .ajb button.ghost.rj:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov.gpn .mp .opts.odo>button[data-od="1"]:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:linear-gradient(#C05043,#B44439)!important;color:#FFF6DF!important;border:0!important;text-shadow:none!important}
+html body #app#app.pf2 .pf2pen:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){width:36px;height:36px;right:calc(14.6% - 13px);bottom:calc(14.6% - 13px);z-index:2}
+html body #app#app.pf2 .pf2pen:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q) svg{width:18px;height:18px}
+#app#app .ini-av{cursor:pointer}
+html body .ov.fin .fin-av>*:not(#q):not(#q):not(#q){width:100%!important;height:100%!important;box-sizing:border-box!important}
+html body .ov.fin .fin-av>*:not(#q):not(#q):not(#q){overflow:hidden!important;border-radius:50%!important}

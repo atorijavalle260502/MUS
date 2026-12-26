@@ -26,7 +26,7 @@
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png?v=144">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-640x1136.png?v=144">
 <!-- Precarga de lo que se ve en la portada (el abanico de ases y la tipografía de uso inmediato) para que aparezca sin parpadeos -->
-<link rel="preload" href="mus-logo.png?v=144" as="image">
+<link rel="preload" href="mus-logo.png?v=148" as="image">
 <link rel="preload" href="fonts/dm-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/as-oros.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="img/as-copas.webp?v=3" as="image" type="image/webp">
@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:#1F5A3A}
 #boot{position:fixed;inset:0;z-index:2147483647;background:#1F5A3A;opacity:1;transition:opacity .35s ease}
 #boot.off{opacity:0;pointer-events:none}
 /* E-144: la capa de carga lleva el logo en el mismo sitio y tamaño que el splash (--bdy compensa la barra de estado) */
-#boot::after,#ini-tapa::after{content:'';position:absolute;left:50%;top:calc(50% - var(--bdy,0px));width:min(42.06vw,220px);aspect-ratio:1;background:url(mus-logo.png?v=144) center/contain no-repeat;transform:translate(-49.12%,-49.51%)}
+#boot::after,#ini-tapa::after{content:'';position:absolute;left:50%;top:calc(50% - var(--bdy,0px));width:min(42.06vw,220px);aspect-ratio:1;background:url(mus-logo.png?v=148) center/contain no-repeat;transform:translate(-49.12%,-49.51%)}
 html.bt::before,html.bt::after{background:#1F5A3A!important}
 html::before,html::after{transition:background-color .35s ease}
 .card.inv{text-align:left}.invh{display:flex;gap:14px}.inve{font-size:52px;width:64px;flex:none;text-align:center}.inve svg{width:52px;height:52px}
@@ -55,7 +55,7 @@ html::before,html::after{transition:background-color .35s ease}
 
 (function(){var t0=Date.now(),MIN=300,CAP=3000,done=0;
 /* Precarga de imágenes durante la pantalla de carga: se piden todas a la vez (las más usadas primero). La pantalla espera a que terminen, con un tope de CAP ms; las que falten siguen bajando en segundo plano. Si cambias una imagen o su ?v=, cámbialo también aquí. */
-var IMGS=['mus-logo.png?v=144','img/amarraco.webp','img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp','img/avatar-as-oros.webp?v=3','img/avatar-as-copas.webp?v=3','img/avatar-as-espadas.webp?v=3','img/avatar-as-bastos.webp?v=3','img/vs-escudos.webp','img/vs-esfera.webp','img/stat-victorias.webp?v=2','img/stat-racha.webp?v=2','img/stat-pareja.webp','img/nd-l0.webp','img/nd-l1.webp','img/nd-l2.webp','img/nd-l3.webp','img/nd-l4.webp','img/nd-l5.webp','img/nd-l6.webp','img/nd-l7.webp','img/nd-l8.webp','img/nd-l9.webp','img/rm-r0.webp','img/rm-r1.webp','img/rm-r2.webp','img/gp-sl-br.webp','img/gp-sl-sv.webp','img/gp-sl-go.webp','?v=2','?v=2','?v=2','?v=2','?v=2','?v=2','img/mf-s.webp?v=3','?v=4','?v=4','?v=4','?v=3','?v=4','?v=4','?v=6'];
+var IMGS=['mus-logo.png?v=148','img/amarraco.webp','img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp','img/avatar-as-oros.webp?v=3','img/avatar-as-copas.webp?v=3','img/avatar-as-espadas.webp?v=3','img/avatar-as-bastos.webp?v=3','img/vs-escudos.webp','img/vs-esfera.webp','img/stat-victorias.webp?v=2','img/stat-racha.webp?v=2','img/stat-pareja.webp','img/nd-l0.webp','img/nd-l1.webp','img/nd-l2.webp','img/nd-l3.webp','img/nd-l4.webp','img/nd-l5.webp','img/nd-l6.webp','img/nd-l7.webp','img/nd-l8.webp','img/nd-l9.webp','img/rm-r0.webp','img/rm-r1.webp','img/rm-r2.webp','img/gp-sl-br.webp','img/gp-sl-sv.webp','img/gp-sl-go.webp','?v=2','?v=2','?v=2','?v=2','?v=2','?v=2','img/mf-s.webp?v=3','?v=4','?v=4','?v=4','?v=3','?v=4','?v=4','?v=6'];
 var imgsReady=null;try{window.__pre=[];var ps=IMGS.map(function(u){return new Promise(function(ok){var i=new Image();i.onload=i.onerror=function(){ok()};i.src=u;window.__pre.push(i)})});
 imgsReady=Promise.race([Promise.all(ps),new Promise(function(ok){setTimeout(ok,Math.max(0,CAP-(Date.now()-t0)))})])}catch(e){imgsReady=null}
 window.__bootHide=function(){if(done)return;done=1;var b=document.getElementById('boot');if(!b){document.documentElement.classList.remove('bt');return}
@@ -66,16 +66,16 @@ window.addEventListener('load',function(){setTimeout(window.__bootHide,4000)})})
 </script>
 
 <div id="app"></div>
-<link rel="stylesheet" href="estilos.css?v=147">
+<link rel="stylesheet" href="estilos.css?v=148">
 
 <script src="supabase.js"></script>
-<script src="avatares.js?v=147"></script>
-<script src="torneos.js?v=147"></script>
-<script src="app-base.js?v=147"></script>
-<script src="app-ligas.js?v=147"></script>
-<script src="app-perfil.js?v=147"></script>
-<script src="app-juego.js?v=147"></script>
-<script src="app-sala.js?v=147"></script>
+<script src="avatares.js?v=148"></script>
+<script src="torneos.js?v=148"></script>
+<script src="app-base.js?v=148"></script>
+<script src="app-ligas.js?v=148"></script>
+<script src="app-perfil.js?v=148"></script>
+<script src="app-juego.js?v=148"></script>
+<script src="app-sala.js?v=148"></script>
 <div id="rotlock" aria-live="polite"><svg viewBox="0 0 48 48" fill="none" stroke="#f0cf7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></svg><span>Gira el móvil</span><small style="font:600 14px Literata,Georgia,serif;color:#d9ceb4">Mus se juega en vertical</small></div>
 
 
@@ -84,6 +84,6 @@ window.addEventListener('load',function(){setTimeout(window.__bootHide,4000)})})
 
 
 
-<script src="extras.js?v=147"></script>
+<script src="extras.js?v=148"></script>
 </body>
 </html>

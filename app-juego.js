@@ -78,7 +78,7 @@ function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2)
 
 const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
 /* E-140 · Tapete Clásico: moneda (dibujada una vez en #mon), palos y persona+ tal cual la guía */
-const MONEDA='<circle cy="1.5" r="14.5" fill="#C78A12"/><circle r="14.5" fill="#FFC93C" stroke="#C78A12" stroke-width="1"/><circle r="10.5" fill="#FFDB6E"/><g fill="#946500"><circle cx="6.30" cy="0.00" r="1.6"/><circle cx="4.45" cy="4.45" r="1.6"/><circle cx="0.00" cy="6.30" r="1.6"/><circle cx="-4.45" cy="4.45" r="1.6"/><circle cx="-6.30" cy="0.00" r="1.6"/><circle cx="-4.45" cy="-4.45" r="1.6"/><circle cx="-0.00" cy="-6.30" r="1.6"/><circle cx="4.45" cy="-4.45" r="1.6"/><circle r="3"/></g>';
+const MONEDA='<circle cy="1.5" r="14.5" fill="#C78A12"/><circle r="14.5" fill="#FFC93C" stroke="#C78A12" stroke-width="1"/><circle r="10.5" fill="#FFDB6E"/><g fill="none" stroke="#946500" stroke-linecap="round" stroke-linejoin="round"><circle r="9.6" stroke-width="1"/><path transform="scale(.56) translate(-32 -32)" stroke-width="2.4" d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></g>';
 const piedra='<svg class="lau" viewBox="-18 -18 36 38" aria-hidden="true"><use href="#mon"/></svg>';
 const PERSONA='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-4 3.3-6 6.5-6s5.700 2 6.500 6M19 7v6M16 10h6"/></svg>';
 const PALOS=['<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="21"/><path d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></svg>',
@@ -216,6 +216,7 @@ function avisoFaltan(){
     else{delete g.fin;save();game()}})
 }
 
+let CIERRE=null;
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
 function finish(i,inc,pre){
   const g=S.game,c=S.cfg;
@@ -223,13 +224,13 @@ function finish(i,inc,pre){
   if(!inc&&g.rk&&g.rk.length&&!completa(g)){g.fin=i;if(pre)g.pre=pre;save();game();return}
   if(g.lk&&!g.okk){pAbrirP(g,g.p).then(a=>{if(S.game!==g)return;
     if(pRechazo(a)){anularPartida();go('home');tAviso(a.motivo==='contando'?'Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.':pTexto(a)+': la tuya no cuenta.');return}
-    rpcSala('partida_cerrar',{p_j:g.lk});g.okk=1;finish(i,inc)});return}
+    CIERRE=rpcSala('partida_cerrar',{p_j:g.lk});g.okk=1;finish(i,inc)});return}
   const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
-  if(g.tor){const t=tL().find(t=>t.id===g.tor.t),m=rkMarcRec(rec),A=progress();S.game=null;save();go('home');victory(rec,i,A,A);if(!inc&&t&&m)tPon(t,g.tor.mid,i?[m.g[1],m.g[0],m.u]:[...m.g,m.u],g.tor.q);return}
-  const A=progress();ensureClaims(A);if(cuatroCuentas(rec)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}const B=progress();subirResumen();
-  S.game=null;save();go('home');victory(rec,i,A,B);
+  if(g.tor){const t=tL().find(t=>t.id===g.tor.t),m=rkMarcRec(rec);S.game=null;save();go('home');victory(rec,i,g.fp||g.pts,true);if(!inc&&t&&m)tPon(t,g.tor.mid,i?[m.g[1],m.g[0],m.u]:[...m.g,m.u],g.tor.q);return}
+  ensureClaims(progress());if(cuatroCuentas(rec)){S.hist.push(rec);subirPartida(rec).then(ok=>{if(ok)save()});rkPend(rec)}subirResumen();
+  S.game=null;save();go('home');victory(rec,i,g.fp||g.pts);
 }
 /* Terminar partida a mano: se anula (sin resultado, sin ELO, sin ganador) y se libera a los jugadores */
 function endGame(){
@@ -247,9 +248,10 @@ function add(i,n,rec,antes){
     if(g.rsf&&g.rsf[i]){g.rs=[...(g.rs||[0,0])];g.rs[i]++}g.rsf=[false,false];
     if(g.pts[1-i]===0){g.pal=[...(g.pal||[0,0])];g.pal[i]++}
     if(g.jt){g.jt=[...g.jt];g.jt[i]++}
+    g.fp=g.pts.map(x=>Math.min(x,c.meta));const vuelve=recoger(g.fp);
     g.jg=[...g.jg];g.jg[i]++;g.pts=[0,0];g.mesa={};ev='j';
     if(!g.inf&&g.jg[i]>=c.juegos){sumaVaca(i);ev='v'}
-    cierra(i,ev,pre);return
+    cierra(i,ev,pre);vuelve();return
   }
   save();game();
 }
@@ -257,7 +259,6 @@ function sumaVaca(i){const g=S.game,c=S.cfg;
   if(g.jg[1-i]===0&&c.juegos>=3){g.pz=[...(g.pz||[0,0])];g.pz[i]++}g.vc=[...g.vc];g.vc[i]++;g.jg=[0,0]}
 function cierra(i,ev,pre){const g=S.game,c=S.cfg;
   haptico(ev);
-  if(g.inf||g.vc[i]<c.vacas)fx(ev,i);
   if(!g.inf&&g.vc[i]>=c.vacas){finish(i,0,pre);return}
   save();game();
 }
@@ -271,23 +272,12 @@ function objetivoBajado(antes){
   const pre=g.rk&&g.rk.length&&!completa(g)?JSON.stringify({...g,cfgAntes:antes}):null;
   if(!g.inf){
     let i=llega(g.vc,c.vacas);if(i>=0){finish(i,0,pre);return true}
-    i=llega(g.jg,c.juegos);if(i>=0){g.hist.push(snap(g));sumaVaca(i);g.pts=[0,0];g.mesa={};cierra(i,'v',pre);return true}
+    i=llega(g.jg,c.juegos);if(i>=0){g.hist.push(snap(g));const vuelve=recoger(g.pts);sumaVaca(i);g.pts=[0,0];g.mesa={};cierra(i,'v',pre);vuelve();return true}
   }
   const i=llega(g.pts,c.meta);if(i>=0){add(i,0,null,pre);return true}
   return false;
 }
 
-function rain(box,n,loop,up){
-  for(let k=0;k<n;k++){const s=document.createElement('span');s.className='drop'+(up?' up':'');
-    s.style.cssText='left:'+(Math.random()*92)+'%;animation-duration:'+(2+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*(loop?3:1.2))+'s;animation-iteration-count:'+(loop?'infinite':'1')+';--r:'+(k%4<2?Math.round(Math.random()*50-25):Math.round(Math.random()*720-360))+'deg';
-    const z=24+Math.round(Math.random()*14);s.innerHTML='<span class="coin" style="width:'+z+'px;height:'+z+'px">'+suit(['o','c','e','b'][k%4],Math.round(z*.68))+'</span>';box.appendChild(s)}
-}
-function fx(k,i){
-  const v=k==='v',d=document.createElement('div');d.className='fx';
-  d.innerHTML='<div class="flash" style="'+(v?'top:0;height:100%':(i?'top:0':'bottom:0'))+'"></div><div class="ficha '+(v?'vaca ':'juego ')+'f'+i+'"><span class="fs a">'+suit(v?'o':'e',16)+'</span><b>'+(v?'V':'J')+'</b><em>'+(v?'Vaca':'Juego')+'</em><span class="fs z">'+suit(v?'o':'e',16)+'</span></div>';
-  if(v)rain(d,26,false);
-  document.body.appendChild(d);setTimeout(()=>d.remove(),v?3600:1600);
-}
 /* Ajusta el contenido a la altura disponible: si no cabe, lo reduce (nunca se corta) */
 function fitBox(root,boxSel,fitSel,center){
   root.querySelectorAll(boxSel).forEach(box=>{
@@ -299,20 +289,35 @@ function fitBox(root,boxSel,fitSel,center){
       f.style.marginBottom=(-(need*(1-k)))+'px'}
   });
 }
-function victory(rec,i,A,B){
-  const d=document.createElement('div');d.className='ov vic';
-  const nMed=id=>{const a=A[id]||blank(),b=B[id];if(!b)return 0;return FAM.filter(m=>lvl(b,m.id)>lvl(a,m.id)).length+SEC.filter(m=>b.sec[m.id]&&!a.sec[m.id]).length};
-  const tile=id=>{const f=S.friends.find(x=>x.id===id)||{id:id,av:PUB[id]&&PUB[id].av},a=A[id]||blank(),b=B[id]||blank(),dl=b.tr-a.tr,nm=0;
-    return '<div class="vk"><div class="vk-av">'+avatarHTML(f,b,64)+'</div><div class="vk-nm">'+esc(fname(id))+'</div>'
-    +((rec.am||rec.inv||rec.inc)?'':'<div class="vk-d '+(dl>0?'up':dl<0?'dn':'')+'"><b>'+(dl>0?'+'+dl:dl<0?'−'+Math.abs(dl):'0')+'</b>'+trIcon(20)+'</div>')
-    +(nm?'<div class="vk-md">'+(nm>1?nm+' medallas':'Medalla')+'</div>':'')+'</div>'};
-  const pn=r=>{const ids=rec.t[r],won=r===i;
-    return '<div class="mp vp'+(won?'':' def')+(r?' rot tjr':' taz')+'"><div class="vc-fit"><small>'+(won?lanceIcon('G',20)+'¡Victoria!':'Derrota')+'</small><div class="vg">'+ids.map(tile).join('')+'</div>'+'</div></div>'};
-  d.innerHTML=pn(1)+'<div class="row vrow"><button id="vx" type="button">Volver a inicio</button></div>'+pn(0);
-  document.body.appendChild(d);rain(d,34,true,i===1);
-  const fit=()=>fitBox(d,'.mp.vp','.vc-fit',false);fit();window.addEventListener('resize',fit);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-  d.querySelector('#vx').onclick=()=>{window.removeEventListener('resize',fit);bootTo(()=>{d.remove();go('home')})};
+/* E-148 · pantalla final: perdedor arriba, ganador abajo, color de cada equipo y los dos números del formato */
+const IC_REV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+IC_CASA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>';
+function victory(rec,i,fp,tor){
+  const d=document.createElement('div');d.className='ov fin';
+  const c=rec.cfg||{},[t,v]=+c.vacas>1?['VACAS',rec.vc]:+c.juegos>1?['JUEGOS',rec.jt]:['PUNTOS',fp];
+  const eq=r=>'<div class="fin-eq '+(r===i?'gana':'pierde')+(r?' rj':' az')+'">'+(r===i?'<h2><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M2 3l5.500 5L12 1l4.500 7L22 3l-2 12H4zM4 16.500h16V19H4z"/></svg>¡VICTORIA!</h2>':'<span class="fin-der">DERROTA</span>')
+    +'<div class="fin-js">'+rec.t[r].map(id=>'<div class="fin-j"><i class="fin-av">'+rkAv(id,r===i?112:68)+'</i><b>'+esc(fname(id))+'</b></div>').join('')+'</div><i class="fin-franja"></i></div>';
+  d.innerHTML=eq(1-i)+'<div class="fin-mar"><small>'+t+'</small><p><b class="az">'+v[0]+'</b><i></i><b class="rj">'+v[1]+'</b></p></div>'+eq(i)
+    +'<div class="fin-bts">'+(tor?'':'<button type="button" class="fin-rev">'+IC_REV+'Revancha</button>')+'<button type="button" class="fin-ini">'+IC_CASA+'Inicio</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('.fin-ini').onclick=()=>bootTo(()=>{d.remove();go('home')});
+  const rv=d.querySelector('.fin-rev');
+  if(rv)rv.onclick=async()=>{rv.disabled=true;
+    await CIERRE; /* el servidor debe liberar la partida anterior antes de abrir la nueva */
+    SETUP_RK=(rec.rk||[]).slice();
+    const ok=await nuevaPartida({p:[...rec.t[0],...rec.t[1]],am:rec.am,rk:SETUP_RK.slice(),cfg:{...c}});
+    if(ok){S.game.tn=[...rec.tn];save();d.remove()}else rv.disabled=false};
+}
+/* E-148 · al ganar un juego, las monedas de las alfombras vuelven al montón (sin carteles) */
+function recoger(pts){
+  const r=app.querySelector('.clz');if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return()=>{};
+  const g=S.game,antes=g.pts;g.pts=pts;clasico();g.pts=antes;
+  const de=[...r.querySelectorAll('.cst i')].map(e=>e.getBoundingClientRect());
+  return()=>{if(!r.isConnected||!S.game)return;const m=r.querySelector('.cpile').getBoundingClientRect();
+    de.forEach((b,k)=>{const f=document.createElement('i');f.className='cfly cvuelve';f.innerHTML=piedra;
+      f.style.cssText='left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px;margin:0';r.appendChild(f);
+      const x=m.left+m.width/2-b.left-b.width/2+(k*37%50-25),y=m.top+m.height/2-b.top-b.height/2+(k*53%40-20);
+      f.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px)'}],{duration:500,delay:220+k*12,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).onfinish=()=>f.remove()})};
 }
 
 /* Pantalla de carga al volver al inicio: aparece con fundido, cambia a inicio por debajo y se retira */

@@ -191,7 +191,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   app.classList.toggle('tabs',!!mostrar);app.classList.toggle('tabroot',!!mostrar&&esRaiz());
   var bar=document.getElementById('tabbar');
   if(!mostrar){if(bar)bar.remove();return}
-  var dots={torneos:hay(function(){return tL().some(tPend)}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length}),me:hay(function(){return /mbadge/.test(mpBadge())})};
+  var dots={torneos:hay(function(){return tL().some(tPend)}),rankings:hay(function(){return rkInv().length||rkAvisos()}),friends:hay(function(){return reqList().length||(S.avisoAm||[]).length})};
   var it=[['home','Inicio',ICOH],['rankings','Ligas',ICO_RK],['torneos','Torneos',ICO_TO],['friends','Social',ICO_FR],['me','Perfil',ICO_ME]];
   var btns=it.map(function(x){return'<button type="button" data-tab="'+x[0]+'" aria-label="'+x[1]+'">'+x[2]+'<span>'+x[1]+'</span>'+(dots[x[0]]&&x[0]!==t?'<i class="tdot"></i>':'')+'</button>'}).join('');
   if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Navegación principal');document.body.appendChild(bar)}
