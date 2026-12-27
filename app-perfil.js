@@ -43,7 +43,7 @@ function userCard(u){
   return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="uidr"><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span>'+btn+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div>'+(got?'<div class="usb"><button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button></div>':'')+'</div>'}
 /* Menú con las solicitudes recibidas */
 function reqMenu(){
-  const d=overlay('');
+  const d=overlay('','soc');
   const paint=()=>{
     const L=reqList();if(!L.length){d.remove();friends();return}
     d.querySelector('.mpi').innerHTML='<h2 style="text-align:center">Solicitudes de amistad</h2><div class="rqls">'

@@ -4204,3 +4204,13 @@ html body #app#app.pf2 .pf2pen:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q) s
 #app#app .ini-av{cursor:pointer}
 html body .ov.fin .fin-av>*:not(#q):not(#q):not(#q){width:100%!important;height:100%!important;box-sizing:border-box!important}
 html body .ov.fin .fin-av>*:not(#q):not(#q):not(#q){overflow:hidden!important;border-radius:50%!important}
+
+/* ===== E-149 ===== */
+html body .ov.soc:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#1F5A3A!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body .ov.soc .mp:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:transparent!important;border:0!important;box-shadow:none!important}
+html body .ov.soc .mp h2:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){color:#FFF6DF!important;text-shadow:none!important}
+html body .ov.soc .rqr:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#F6EFDC!important;border:2px solid #94C184!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
+html body .ov.soc .frid:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){color:#2E7D4F!important}
+html body .ov.soc button#dk#dk#dk:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#F6EFDC!important;background-image:none!important;color:#123C26!important}
+html body #app#app#app .lk .rkt .rkch.tf:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){font-size:11.5px!important;padding-left:5px!important;padding-right:5px!important}
+html body #app#app#app .lk .rkp small.sc:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){font-size:11.5px!important;padding-left:2px!important;padding-right:2px!important}

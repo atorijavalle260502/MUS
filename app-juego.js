@@ -90,7 +90,7 @@ const PILA=[[207,337],[187,348],[157,353],[231,359],[209,360],[178,367],[155,374
 const nPiedras=(g,s)=>VAL[s]===1?g.pts[s>>1]%5:Math.floor(g.pts[s>>1]/5);
 const sinPoner=id=>{const f=S.friends.find(x=>x.id===id);return id!==meId()&&!!((f&&f.gen)||/^(?:sg|inv)[1-4]$/.test(id))};
 const moneda=(x,y,u)=>'<i style="left:calc('+u+'*'+(x-18)+');top:calc('+u+'*'+(y-18)+')">'+piedra+'</i>';
-function clasico(){
+function clasico(cu){ /* cu: monedas por asiento de la jugada ganadora, sin convertir ×1 en ×5 */
   const g=S.game,c=S.cfg;let r=app.querySelector('.clz');
   if(!r){
     app.innerHTML='<div class="clz"><svg width="0" height="0" style="position:absolute"><defs><g id="mon">'+MONEDA+'</g></defs></svg>'
@@ -106,10 +106,10 @@ function clasico(){
       d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.remove();if(b.dataset.w!=='x'&&S.game===g)ordGana(+b.dataset.w)})};
   }
   /* al asignar jugador, su avatar ocupa el sitio del botón persona+; tocarlo (o el nombre) sigue cambiándolo */
-  [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s),id=g.p[s],n=Math.min(MONTON.length,nPiedras(g,s));
+  [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s),id=g.p[s],n=Math.min(MONTON.length,cu?cu[s]:nPiedras(g,s));
     const cara=sinPoner(id)&&asgBtn(s)?'<button type="button" class="cadd'+(g.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+PERSONA+'</button>':'<i class="cav">'+rkAv(id,50)+'</i>';
     m.innerHTML='<div class="ci"><span class="cnm">'+cara+'<b>'+(id===meId()?'Tú':esc(fname(id)))+'</b></span><i class="cring">×'+VAL[s]+'</i>'
-      +(n?'<span class="cst">'+MONTON.slice(0,n).map(([x,y])=>moneda(x,y,'var(--q)')).join('')+'</span>':'<span class="cas">'+PALOS[s]+'</span>')+'</div>'});
+      +'<span class="cas">'+PALOS[s]+'</span>'+(n?'<span class="cst">'+MONTON.slice(0,n).map(([x,y])=>moneda(x,y,'var(--q)')).join('')+'</span>':'')+'</div>'});
   r.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
   const par=(t,v)=>'<small>'+t+' <b class="bl">'+v[0]+'</b> – <b class="rd">'+v[1]+'</b></small>';
   r.querySelectorAll('.ck').forEach(k=>k.innerHTML=(c.vacas>1&&!g.inf?par('VACAS',g.vc):'')+par('JUEGOS',g.jg)+'<strong'+(g.pts[0]>9&&g.pts[1]>9?' class="dd"':'')+'><b class="bl">'+g.pts[0]+'</b><em>–</em><b class="rd">'+g.pts[1]+'</b></strong>');
@@ -248,7 +248,8 @@ function add(i,n,rec,antes){
     if(g.rsf&&g.rsf[i]){g.rs=[...(g.rs||[0,0])];g.rs[i]++}g.rsf=[false,false];
     if(g.pts[1-i]===0){g.pal=[...(g.pal||[0,0])];g.pal[i]++}
     if(g.jt){g.jt=[...g.jt];g.jt[i]++}
-    g.fp=g.pts.map(x=>Math.min(x,c.meta));const vuelve=recoger(g.fp);
+    g.fp=g.pts.map(x=>Math.min(x,c.meta));const cu=[0,1,2,3].map(s=>{const k=s>>1,x=k===i?Math.max(0,n):0,p=g.pts[k]-x;return VAL[s]===1?p%5+x%5:Math.floor(p/5)+Math.floor(x/5)});
+    const vuelve=recoger(g.fp,cu);
     g.jg=[...g.jg];g.jg[i]++;g.pts=[0,0];g.mesa={};ev='j';
     if(!g.inf&&g.jg[i]>=c.juegos){sumaVaca(i);ev='v'}
     cierra(i,ev,pre);vuelve();return
@@ -309,15 +310,15 @@ function victory(rec,i,fp,tor){
     if(ok){S.game.tn=[...rec.tn];save();d.remove()}else rv.disabled=false};
 }
 /* E-148 · al ganar un juego, las monedas de las alfombras vuelven al montón (sin carteles) */
-function recoger(pts){
+function recoger(pts,cu){
   const r=app.querySelector('.clz');if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return()=>{};
-  const g=S.game,antes=g.pts;g.pts=pts;clasico();g.pts=antes;
+  const g=S.game,antes=g.pts;g.pts=pts;clasico(cu);g.pts=antes;
   const de=[...r.querySelectorAll('.cst i')].map(e=>e.getBoundingClientRect());
   return()=>{if(!r.isConnected||!S.game)return;const m=r.querySelector('.cpile').getBoundingClientRect();
     de.forEach((b,k)=>{const f=document.createElement('i');f.className='cfly cvuelve';f.innerHTML=piedra;
       f.style.cssText='left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px;margin:0';r.appendChild(f);
       const x=m.left+m.width/2-b.left-b.width/2+(k*37%50-25),y=m.top+m.height/2-b.top-b.height/2+(k*53%40-20);
-      f.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px)'}],{duration:500,delay:220+k*12,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).onfinish=()=>f.remove()})};
+      f.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px)'}],{duration:550,delay:300,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).onfinish=()=>f.remove()})};
 }
 
 /* Pantalla de carga al volver al inicio: aparece con fundido, cambia a inicio por debajo y se retira */
