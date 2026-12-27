@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-149';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-150';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -843,7 +843,7 @@ function iniFin(){if(INI.st===3)return;INI.st=3;document.documentElement.classLi
 function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=document.getElementById('boot');
     if(((b&&!b.classList.contains('off'))||document.getElementById('ini-tapa'))&&Date.now()-w0<6000)return setTimeout(t,40);
     if(b)b.remove();document.documentElement.classList.remove('bt'); /* mismo verde: se quita sin fundido para que la animación se vea entera */
-    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}setTimeout(iniFin,1500)};
+    INI.st=2;INI.t0=Date.now();const e=app.querySelector('.ini');if(e){e.style.setProperty('--el','0ms');e.classList.remove('wait');e.classList.add('anim')}setTimeout(iniFin,1750)};
   setTimeout(t,40)}
 function home(){
   const user=AUTH==='user',off=AUTH==='guest',sg=user?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i,pend=!!sg&&!propio;

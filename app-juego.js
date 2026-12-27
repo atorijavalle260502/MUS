@@ -78,7 +78,7 @@ function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2)
 
 const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
 /* E-140 · Tapete Clásico: moneda (dibujada una vez en #mon), palos y persona+ tal cual la guía */
-const MONEDA='<circle cy="1.5" r="14.5" fill="#C78A12"/><circle r="14.5" fill="#FFC93C" stroke="#C78A12" stroke-width="1"/><circle r="10.5" fill="#FFDB6E"/><g fill="none" stroke="#946500" stroke-linecap="round" stroke-linejoin="round"><circle r="9.6" stroke-width="1"/><path transform="scale(.56) translate(-32 -32)" stroke-width="2.4" d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></g>';
+const MONEDA='<circle cy="1.5" r="14.5" fill="#C78A12"/><circle r="14.5" fill="#FFC93C" stroke="#C78A12" stroke-width="1"/><circle r="10.5" fill="#FFDB6E"/><g fill="none" stroke="#946500" stroke-linecap="round" stroke-linejoin="round"><circle r="9.6" stroke-width="1"/><path fill="#7A4A12" stroke="#5E370A" transform="scale(.56) translate(-32 -32)" stroke-width="2.4" d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></g>';
 const piedra='<svg class="lau" viewBox="-18 -18 36 38" aria-hidden="true"><use href="#mon"/></svg>';
 const PERSONA='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-4 3.3-6 6.5-6s5.700 2 6.500 6M19 7v6M16 10h6"/></svg>';
 const PALOS=['<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#F6EFDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="21"/><path d="M32 30c-6-5-5-12 0-12s6 7 0 12ZM34 32c5-6 12-5 12 0s-7 6-12 0ZM32 34c6 5 5 12 0 12s-6-7 0-12ZM30 32c-5 6-12 5-12 0s7-6 12 0Z"/></svg>',
@@ -162,9 +162,7 @@ async function asignar(i){
     if(g.lk){const a=await pAbrirP(g,p);if(S.game!==g)return;if(pRechazo(a)){musToast(null,pTexto(a),true);return}} /* si esa persona ya está en otra partida, el hueco se queda como estaba */
     const m=x=>old.indexOf(x)<0?x:p[old.indexOf(x)];
     g.ord=(g.ord||[]).map(o=>({w:o.w.map(m),l:o.l.map(m)}));
-    g.tn=[0,1].map(t=>{const a=p.slice(t*2,t*2+2),b=old.slice(t*2,t*2+2),k=[...a].sort().join('|');
-      if(k===[...b].sort().join('|'))return(g.tn||[])[t]||'';
-      return(S.eqp||{})[a.map(x=>x===me?S.uid:x).sort().join('|')]||(S.tnames||{})[k]||''});
+    g.tn=['',''];
     g.p=p;if(g.fin!=null&&completa(g)){finish(g.fin,0);return}save();game()});
 }
 

@@ -6,7 +6,27 @@ let RKERR=false;
 async function cargarRankings(){
   if(AUTH!=='user'||!S.uid)return false;
   try{const q=await sb.rpc('liga_mis');if(q.error||!q.data){RKERR=true;return false}
-    RKERR=false;const x=q.data,y=Object.assign({},x);delete y.ahora;const raw=JSON.stringify(y),ch=raw!==RK.raw;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},ts:x.ts||[],sal:x.sal||[],off:x.ahora?x.ahora-Date.now():0,raw};rkReaplica();rkSimLoad();setTimeout(()=>{if(typeof rkRellena==='function')rkRellena()},300);return ch}catch(e){RKERR=true;return false}}
+    RKERR=false;const x=q.data,y=Object.assign({},x);delete y.ahora;const raw=JSON.stringify(y),oc=await cargarOcultos(),ch=raw!==RK.raw||oc;RK={rs:x.rs||[],ms:x.ms||[],n:x.n||{},ps:x.ps||[],elo:x.elo||{},ts:x.ts||[],sal:x.sal||[],off:x.ahora?x.ahora-Date.now():0,raw};rkReaplica();rkSimLoad();setTimeout(()=>{if(typeof rkRellena==='function')rkRellena()},300);return ch}catch(e){RKERR=true;return false}}
+/* E-150 · Ligas y torneos terminados que cada uno quita de su pantalla (no borra nada) */
+async function cargarOcultos(){try{const o=await sb.from('ocultos').select('tipo,ref');if(o.error)return false;const n=o.data.map(x=>x.tipo+':'+x.ref).sort();if(JSON.stringify(n)===JSON.stringify(S.oc||[]))return false;S.oc=n;save();return true}catch(e){return false}}
+const estaOculto=(tipo,ref)=>(S.oc||[]).includes(tipo+':'+ref);
+function quitarDlg(tipo,ref,nombre,done){
+  const de=tipo==='liga'?'de mis ligas':'de mis torneos';
+  const d=rkOvF('<div class="cr2h"><h2>Ajustes</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+RKX_I+'</button></div><div class="cr2b"><button type="button" class="cr2op red" id="oq">Quitar '+de+'</button></div>');
+  d.querySelector('#cx').onclick=()=>d.remove();
+  d.querySelector('#oq').onclick=()=>dlg('¿Quitar «'+nombre+'» '+de+'? Solo se oculta para ti.',{cancel:1,ok:'Quitar',cr:1},async()=>{
+    let r;try{r=await sb.from('ocultos').upsert({user_id:S.uid,tipo:tipo,ref:String(ref)},{ignoreDuplicates:true})}catch(e){r={error:e}}
+    if(r.error){toast('No se ha podido quitar. Revisa la conexión.',3000);return}
+    S.oc=[...(S.oc||[]),tipo+':'+ref].sort();save();d.remove();done()})}
+/* E-150 · ¿Qué liga? / ¿Qué torneo?: se marca una tarjeta y se confirma con Aceptar */
+function elegirDlg(titulo,items,ok){
+  const n=items.length,d=rkOv('<div class="cr2h"><h2>'+titulo+'</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+RKX_I+'</button></div><div class="cr2b"><div class="qg'+(n===1?' uno':n===2?' dos':n>4?' muchos':'')+'">'
+    +items.map((x,i)=>'<button type="button" class="qc" data-i="'+i+'" aria-pressed="false"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></button>').join('')+'</div><div class="qb"><button type="button" id="qa">‹ Atrás</button><button type="button" id="qk" disabled>Aceptar</button></div></div>');
+  d.classList.add('qsel');let sel=-1;
+  const sal=document.querySelector('.ini-sal');if(sal){sal.style.visibility='hidden';new MutationObserver((m,o)=>{if(!d.isConnected){o.disconnect();if(!document.querySelector('.qsel'))sal.style.visibility=''}}).observe(document.body,{childList:true})}
+  d.querySelectorAll('.qc').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;d.querySelectorAll('.qc').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});d.querySelector('#qk').disabled=false});
+  d.querySelector('#cx').onclick=d.querySelector('#qa').onclick=()=>d.remove();
+  d.querySelector('#qk').onclick=()=>{if(sel<0)return;d.remove();ok(sel)}}
 /* Iconos «dibujados» (trazo dorado, como el trofeo del inicio) */
 const rkSv=(p,s,w)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const RKG={
@@ -159,15 +179,8 @@ async function rkElegir(cb){
   if(!ok.length){dlg('Necesitas estar en alguna liga activa para jugar una partida de liga.',{});return}
   const dis=r=>{const q=rkSeason(r);return q.e==='sin'?'Sin comenzar':q.e==='fin'?'Temporada terminada':''},libres=ok.filter(r=>!dis(r));
   if(!libres.length){dlg('Ninguna de tus ligas tiene una temporada en curso. Un organizador debe comenzarla para poder jugar.',{});return}
-  const sel=new Set();
-  const TK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.5"/></svg>';
-  const cards=libres.map(r=>{const x=dis(r);return `<button type="button" class="rkzc${x?' off':''}${sel.has(r.id)?' on':''}"${x?' disabled':` data-i="${r.id}"`}><span class="rkze">${esc(rkSym(r.id))}</span><span class="rkzn">${esc(r.nombre)}</span>${x?`<small>${x}</small>`:''}<i class="rkzk" aria-hidden="true">${TK}</i></button>`}).join('');
-  const d=overlay(`<h2 style="text-align:center">¿Para qué liga cuenta?</h2><div id="rl" class="rkzs">${cards}</div><p id="re" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button><button class="cr" id="ok">Continuar</button></div>`);
-  const e=d.querySelector('#re');let tm=0;
-  const aviso=t=>{e.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{e.textContent=''},3800)};
-  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SETUP_RK=[b.dataset.i];d.remove();cb()});d.querySelector('#ok').remove();
-  d.querySelector('#cx').onclick=()=>d.remove()}
-const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?rkF(m.pts):'—')+' pts</b><small class="'+(m.pj&&m.cl&&i<3?'p'+(i+1):m.pj&&!m.cl?'sc':'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
+  elegirDlg('¿Qué liga?',libres.map(r=>[rkSym(r.id),r.nombre]),i=>{SETUP_RK=[libres[i].id];cb()})}
+const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?rkF(m.pts):'—')+' pts</b><small class="'+(!m.pj||!m.cl?'sc':i<3?'p'+(i+1):'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':'Sin clasificar'):'Sin partidas')+'</small></span>'};
 let RKTAB='c',RKPREV=null;
 const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><span class="inve">'+ic+'</span><div><div class="invt"><b>'+esc(n)+'</b><i>Invitación</i></div><small>'+sub+'</small><div class="invp">'+av.join('')+(tot>av.length?'<em>+'+(tot-av.length)+' jugadores</em>':'')+'</div></div></div><div class="invb"><button type="button" data-no="'+id+'">Rechazar</button><button type="button" data-si="'+id+'">Aceptar</button></div></div>';
 const rkUlt=r=>Math.max(0,...(RK.ps||[]).filter(p=>p.liga===r.id&&(p.gan.includes(S.uid)||p.per.includes(S.uid))).map(p=>p.t));
@@ -237,7 +250,7 @@ const rkUltL=r=>Math.max(0,...(RK.ps||[]).filter(p=>p.liga===r.id).map(p=>p.t));
 const rkSecs=(l,inv)=>{const fin=l.filter(r=>r.finalizado).sort((a,b)=>(b.cerrada||0)-(a.cerrada||0)),cur=l.filter(r=>!r.finalizado).sort((a,b)=>rkUltL(b)-rkUltL(a)),c=x=>x.map(r=>rkCard(r));
   return lstPanes('l',c(cur),c(fin),'<p class="rkn">'+(l.length?'No tienes ligas en curso.':'Todavía no estás en ninguna liga.')+'</p>','<p class="rkn">Aún no ha terminado ninguna.</p>',inv,!!inv)};
 function rankings(){
-  const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)),inv=rkInv();
+  const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)&&!(r.finalizado&&estaOculto('liga',r.id))),inv=rkInv();
   app.innerHTML=lstTop('Mis ligas')+'<button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nueva liga</button>'
   +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar las ligas. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
   +rkSecs(mine,inv.map(m=>{const r=RK.rs.find(x=>x.id===m.liga)||{id:m.liga},M=RK.ms.filter(x=>x.liga===m.liga&&x.estado!=='invitado');return invCard(rkIc(r.id),r.nombre||'Liga',rkTemp(r),M.slice(0,3).map(x=>rkAv(x.user_id,28)),M.length,m.liga)}).join(''));
@@ -394,6 +407,7 @@ const RKX_I=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6),RKPEN='<path d="M4 2
 const rkOvF=h=>{const e=rkOv(h);e.addEventListener('click',ev=>{if(ev.target===e)e.remove()});return e}; /* E-112: tocar fuera cierra */
 function rkAjustesDlg(r){
   const yo=rkAct(r).find(m=>m.user_id===S.uid);if(!yo)return;
+  if(r.finalizado){quitarDlg('liga',r.id,r.nombre,()=>go('rankings'));return}
   const org=yo.rol!=='jugador'&&!r.finalizado,CK=rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8);
   const hdr='<div class="cr2h"><span class="cr2gi">'+ICO_GEAR+'</span><h2>Ajustes</h2><button type="button" class="cr2x" id="cx" aria-label="Cerrar">'+RKX_I+'</button></div>';
   const AB=r.finalizado?'':'<button type="button" class="cr2ab" id="rkl">Abandonar liga</button>';

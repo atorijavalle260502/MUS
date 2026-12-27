@@ -43,15 +43,15 @@ function userCard(u){
   return '<div class="card amc usr"><div class="amx"><span class="ama" data-p="'+u.id+'">'+avatarHTML(V.f||u,V.p,43)+'</span><span class="amn"><b class="amnm" data-p="'+u.id+'">'+esc(u.name)+'</b><span class="uidr"><span class="frid" data-mid="'+u.id+'" role="button" tabindex="0">#'+esc(musOf(u))+'</span>'+btn+'</span></span><span class="ame"><small>ELO</small><b>'+elo+'</b></span></div>'+(got?'<div class="usb"><button class="sgb acc" type="button" data-acc="'+u.id+'">'+ICO_SOL_OK+'Aceptar solicitud</button></div>':'')+'</div>'}
 /* Menú con las solicitudes recibidas */
 function reqMenu(){
-  const d=overlay('','soc');
+  const d=rkOv('<div class="cr2h"><h2>Solicitudes de amistad</h2><button type="button" class="cr2x" id="dk" aria-label="Cerrar">'+RKX_I+'</button></div><div class="cr2b"></div>');d.classList.add('rqd');
+  d.querySelector('#dk').onclick=()=>{d.remove();friends()};
   const paint=()=>{
     const L=reqList();if(!L.length){d.remove();friends();return}
-    d.querySelector('.mpi').innerHTML='<h2 style="text-align:center">Solicitudes de amistad</h2><div class="rqls">'
+    d.querySelector('.cr2b').innerHTML='<div class="rqls">'
      +L.map(u=>{const V=vistaPerfil(u.id)||{f:u,p:blank()};return '<div class="rqr"><div class="rqh"><span class="rqav">'+avatarHTML(V.f,V.p,44)+'</span><div class="rqi"><b class="frn">'+esc(u.name)+'</b><span class="frid">#'+esc(musOf(u))+'</span></div></div>'
       +'<div class="rqa"><small>¿Aceptar solicitud?</small><div class="rqb"><button type="button" class="rqy" data-ok="'+u.id+'" aria-label="Aceptar solicitud de '+esc(u.name)+'">Aceptar</button>'
       +'<button type="button" class="rqn" data-no="'+u.id+'" aria-label="Rechazar solicitud de '+esc(u.name)+'">Rechazar</button></div></div></div>'}).join('')
-     +'</div><button id="dk" class="cr pri" type="button">Cerrar</button>';
-    d.querySelector('#dk').onclick=()=>{d.remove();friends()};
+     +'</div>';
     d.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{b.disabled=true;acceptReq(b.dataset.ok).then(paint)});
     d.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{b.disabled=true;rejectReq(b.dataset.no).then(paint)});
   };
@@ -64,38 +64,15 @@ function avisoAmigos(fin){
    +A.map(u=>'<div class="rqr"><div class="rqi"><b class="frn">'+esc(u.name)+'</b><small style="color:#e9dcb3;font-size:14px;line-height:1.3">ha aceptado tu solicitud</small></div></div>').join('')
    +'</div><button id="dk" class="cr" type="button">Aceptar</button>';
   d.querySelector('#dk').onclick=()=>{S.avisoAm=[];save();d.remove();fin()}}
-/* ---------- E-50: nombre de equipo compartido por la pareja ---------- */
-async function cargarEquipos(){
-  if(AUTH!=='user'||!S.uid)return false;
-  let r;try{r=await sb.from('equipos_pareja').select('a,b,nombre')}catch(e){return false}
-  if(!r||r.error||!Array.isArray(r.data))return false;
-  const m={};r.data.forEach(x=>{m[[x.a,x.b].sort().join('|')]=x.nombre});S.eqp=m;save();return true}
-function equipoDlg(fid){
-  if(!isUuid(fid)||!S.uid)return;
-  const k=[S.uid,fid].sort().join('|');
-  const d=document.createElement('div');d.className='ov c';
-  d.innerHTML=`<div class="mp eqd"><b>Nombre del equipo</b><p class="eqs">Cuando juegues con esta pareja, vuestro equipo se llamará así</p><input id="eqn" maxlength="${TEAM_MAX}" autocomplete="off" autocorrect="off" placeholder="Nombre del equipo" value="${esc((S.eqp||{})[k]||'')}"><p id="eqm" class="sl-msg" style="text-align:center"></p><div class="row"><button class="ghost cr2" id="eqx" type="button">Cancelar</button><button class="cr" id="eqk" type="button">Guardar</button></div></div>`;
-  document.body.appendChild(d);
-  const inp=d.querySelector('#eqn'),msg=t=>{d.querySelector('#eqm').textContent=t||''},busy=v=>d.querySelectorAll('button').forEach(b=>b.disabled=v);
-  let tocado=false;inp.oninput=()=>{tocado=true;msg('')};
-  cargarEquipos().then(ok=>{if(ok&&d.isConnected&&!tocado)inp.value=(S.eqp||{})[k]||''});
-  d.querySelector('#eqx').onclick=()=>d.remove();
-  d.querySelector('#eqk').onclick=async()=>{
-    const v=inp.value.trim().replace(/\s+/g,' ').slice(0,TEAM_MAX);
-    if(v&&nombreOfensivo(v)){msg('Ese nombre no está permitido. Elige otro.');return}
-    busy(true);const r=await rpcSala('equipo_guardar',{p_con:fid,p_nombre:v});busy(false);
-    if(!r||!r.ok){msg(r&&r.motivo==='nombre'?'Ese nombre no está permitido. Elige otro.':r&&r.motivo==='amistad'?'Solo puedes ponerle nombre a una pareja con un amigo.':(MSG[r&&r.motivo]||MSG.error));return}
-    S.eqp=S.eqp||{};if(v)S.eqp[k]=v;else delete S.eqp[k];save();d.remove()}}
 window.fitFx=l=>{const tw=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width},f=()=>l.querySelectorAll('.amnm').forEach(el=>{el.style.removeProperty('font-size');const bw=()=>el.getBoundingClientRect().width-2;if(tw(el)<=bw())return;const b=parseFloat(getComputedStyle(el).fontSize);let fs=Math.max(9,Math.floor(b*bw()/tw(el)*2)/2);el.style.fontSize=fs+'px';while(tw(el)>bw()&&fs>9){fs-=.5;el.style.fontSize=fs+'px'}});f();requestAnimationFrame(f);setTimeout(f,350);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);if(!window._fitRz){window._fitRz=1;addEventListener('resize',()=>{const x=document.querySelector('#list');if(x&&x.querySelector('.amnm'))window.fitFx(x)})}};
-var AM_OPEN=null;
-const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',AM_IC_EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.7 3.5 5.6"/></svg>';
+const AM_IC_ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>';
 var SOC_TAB='am',SOC_Q=''; /* E-118: pestaña de Social («am» Amigos | «bq» Buscar jugadores) y última búsqueda hecha */
 function friends(){
   if((S.avisoAm||[]).length){app.innerHTML='';avisoAmigos(friends);return}
   const P=progress(),mid=meId();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Social</h2></div>'
   +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)+'<div id="socb"></div>';
-  const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc${AM_OPEN===f.id?' open':''}" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div><div class="amd"><div class="amdi"><div class="amdb"><button type="button" class="amb" data-st="${f.id}">${AM_IC_ST}Estadísticas</button><button type="button" class="amb" data-eq="${f.id}">${AM_IC_EQ}Nombre equipo</button></div></div></div></div>`};
+  const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div></div>`};
   const body=()=>{
     const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen);
     box.innerHTML=(bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':reqBtnHTML())+'<div id="list"></div>';
@@ -111,8 +88,8 @@ function friends(){
   rd(bq?SOC_Q:'');
   l.onclick=ev=>{const cx=ev.target.closest('[data-cx]');if(cx){ev.stopPropagation();cancelSolDlg(cx.dataset.cx,()=>rd(SOC_Q));return}const rq=ev.target.closest('[data-rq]');if(rq){ev.stopPropagation();rq.disabled=true;enviarSol(rq.dataset.rq).then(ok=>{if(ok)musToast('','Solicitud enviada');rd(SOC_Q)});return}
     const ac=ev.target.closest('[data-acc]');if(ac){ev.stopPropagation();ac.disabled=true;acceptReq(ac.dataset.acc).then(()=>{SOC_TAB='am';SOC_Q='';friends()});return}
-    const eq=ev.target.closest('[data-eq]');if(eq){ev.stopPropagation();equipoDlg(eq.dataset.eq);return}const st=ev.target.closest('[data-st]');if(st){ev.stopPropagation();vsStats(st.dataset.st);return}const pr=ev.target.closest('[data-p]');if(pr){let hueco=false;if(pr.classList.contains('amnm')){const rg=document.createRange();rg.selectNodeContents(pr);hueco=ev.clientX>rg.getBoundingClientRect().right+4}if(!hueco){profBack='friends';abrirPerfil(pr.dataset.p);return}}
-    const cd=ev.target.closest('.amc:not(.usr)');if(cd){const ab=!cd.classList.contains('open');l.querySelectorAll('.amc.open').forEach(x=>x.classList.remove('open'));if(ab)cd.classList.add('open');AM_OPEN=ab?cd.dataset.f:null}};
+    const cd=ev.target.closest('.amc:not(.usr)');if(cd){profBack='friends';abrirPerfil(cd.dataset.f);return}
+    const pr=ev.target.closest('[data-p]');if(pr){profBack='friends';abrirPerfil(pr.dataset.p)}};
   if(bq){
     const I=$('#sbq');I.value=SOC_Q;
     const go2=async()=>{const q=I.value.trim();SOC_Q=q;if(q)await buscarMusId(q);if(view==='friends'&&SOC_TAB==='bq')rd(q)};
@@ -371,8 +348,8 @@ function profile(){
   app.classList.add('pf2');
   const volver=()=>{if(profPila.length)profAtras();else go(profBack==='home'?'friends':profBack)};
   const menu=(tit,bt)=>{const aj=tit==='Ajustes';
-    const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button id="mx" class="cr pri" type="button">Cerrar</button>'));
-    if(aj)d.classList.add('ajp');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
+    const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button type="button" class="opx" id="mx" aria-label="Cerrar">✕</button>'));
+    d.classList.add(aj?'ajp':'opc');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
   pfGanadas(mine?S.uid:f.id,mine);
   if(ajustes){$('#ct').onclick=e=>{e.preventDefault();contactoDlg()};
     $('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
@@ -380,7 +357,7 @@ function profile(){
       d.querySelector('#sl').onclick=()=>{d.remove();dlg('¿Cerrar sesión?',{cancel:1,ok:'Cerrar sesión',cr:1},logout)};
       d.querySelector('#sd').onclick=()=>{d.remove();eliminarCuentaDlg()};
       pieVersion(d.querySelector('.mpi'))}}
-  if(cuenta)$('#pdots').onclick=()=>{const bt=[['rd','Denunciar',1],['bk','Bloquear']];if(V.amigo)bt.push(['rf','Eliminar amigo',1]);const d=menu('Opciones',bt);
+  if(cuenta)$('#pdots').onclick=()=>{const bt=[['rd','Denunciar'],['bk','Bloquear']];if(V.amigo)bt.push(['rf','Eliminar amigo',1]);const d=menu('Opciones',bt);
     d.querySelector('#rd').onclick=()=>{d.remove();denunciarDlg(f.id,f.name,null,true,volver)};
     d.querySelector('#bk').onclick=()=>{d.remove();bloquearDlg(f.id,f.name,volver)};
     const rb=d.querySelector('#rf');if(rb)rb.onclick=()=>{d.remove();dlg('¿Eliminar a '+f.name+' de tus amigos? Las partidas que habéis jugado juntos se conservan.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(await borrarAmigo(f.id))volver()})}};
@@ -441,7 +418,7 @@ function pickerJugador(i,cur,o,onPick){
 }
 
 const col=i=>i?'var(--a)':'var(--b)',colF=i=>i?'var(--af)':'var(--bf)';
-const tname=i=>{const t=(S.game&&S.game.tn||[])[i];return t||(i?'Equipo rojo':'Equipo azul')};
+const tname=i=>i?'Equipo rojo':'Equipo azul';
 const pair=i=>esc(fname(S.game.p[i*2]))+' y '+esc(fname(S.game.p[i*2+1]));
 const ul=n=>String(n).replace(/[69]/g,d=>'<u class="u'+(d==='9'?' n9':'')+'">'+d+'</u>');
 const pn=k=>'<small class="pn"><span>'+pair(k)+'</span></small>';

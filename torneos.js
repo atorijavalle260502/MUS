@@ -77,7 +77,7 @@ const tAct=t=>Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));
 function torneos(){
   const rs=t=>t.m.length+(t.m.length>1?' rondas':' ronda'),
     inv=tL().filter(t=>!t.fin&&tPend(t)).map(t=>invCard(t.sy,t.n,t.pr.length+' parejas · '+rs(t),t.pl.slice(0,3).map(p=>p.g?tAv(p,28):rkAv(p.id,28)),t.pl.length,t.id)).join('');
-  app.innerHTML=lstTop('Mis torneos')+'<button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+lstPanes('t',tL().filter(t=>!t.fin&&tVis(t)).sort((a,b)=>tAct(b)-tAct(a)).map(t=>tCard(t)),tL().filter(t=>t.fin&&tVis(t)).sort((a,b)=>b.fin-a.fin).map(t=>tCard(t)),'<div class="card tmute">No hay torneos en curso.</div>','<div class="card tmute">Aún no ha terminado ninguno.</div>',inv,!!inv);
+  app.innerHTML=lstTop('Mis torneos')+'<button id="tn" class="rkcr" type="button"><span class="rkpl">'+rkSv(T_PLUS,14,2.6)+'</span>Crear nuevo torneo</button>'+lstPanes('t',tL().filter(t=>!t.fin&&tVis(t)).sort((a,b)=>tAct(b)-tAct(a)).map(t=>tCard(t)),tL().filter(t=>t.fin&&tVis(t)&&!estaOculto('torneo',t.id)).sort((a,b)=>b.fin-a.fin).map(t=>tCard(t)),'<div class="card tmute">No hay torneos en curso.</div>','<div class="card tmute">Aún no ha terminado ninguno.</div>',inv,!!inv);
   lstInit('t');
   $('#tn').onclick=()=>tForm();
   app.querySelectorAll('.inv [data-si],.inv [data-no]').forEach(b=>b.onclick=async()=>{const B=b.closest('.inv').querySelectorAll('button');B.forEach(x=>x.disabled=true);try{await tResp(b.dataset.si||b.dataset.no,!!b.dataset.si)}finally{B.forEach(x=>x.disabled=false)}});
@@ -163,11 +163,12 @@ async function tCargar(){
   const{data,error}=await sb.from('torneos').select('id,creador,datos,finalizado');if(error||!data)return;
   const q=await sb.from('torneos_resp').select('torneo_id,acepta').eq('user_id',S.uid),trs=JSON.stringify(S.trs);
   if(!q.error)S.trs=Object.fromEntries(q.data.map(r=>[r.torneo_id,r.acepta]));
+  const oc=await cargarOcultos();
   const ab=await rpcSala('partidas_mias'),ab0=JSON.stringify(AB);if(Array.isArray(ab))AB=ab;
   const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
   data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
   const aj=L.flatMap(t=>t.pl).filter(p=>!p.g&&!PUB[p.id]&&!S.friends.some(f=>f.id===p.id)).map(p=>p.id),np=Object.keys(PUB).length;if(aj.length)await cargarPub(aj); // E-142: avatar de quien no es tu amigo
-  S.tor=L;if(Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
+  S.tor=L;if(oc||Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
 }
 let tCerrando=false;
 async function tFinal(t){
@@ -211,8 +212,8 @@ function torneo(){
   const old=app.querySelector('.rkscr'),same=old&&old.dataset.k===TTAB,sc=same?old.scrollTop:0;
   app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   {const x=app.querySelector('.rkscr');x.scrollTop=sc;if(!same)miFila(x,x.querySelector('.rkf.me'))}
-  $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>tForm(t);
-  if(t.ro)$('#tcfg').style.visibility='hidden';
+  $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>t.fin?quitarDlg('torneo',t.id,t.n,()=>go('torneos')):tForm(t);
+  if(t.ro&&!t.fin)$('#tcfg').style.visibility='hidden';
   if($('#tfin'))$('#tfin').onclick=()=>dlg('¿Finalizar el torneo? Se cerrará la clasificación, se sumará el ELO y ya no se podrán cambiar resultados.',{cancel:1,ok:'Finalizar',cr:1},()=>tFinal(t));
   segInit(app.querySelector('.segt'),TTAB,k=>{TTAB=k;torneo()},120);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{TRD[TTAB]+=+b.dataset.r;torneo()});
@@ -264,9 +265,7 @@ const tRonda=(t,x)=>{const k=t.m.findIndex(r=>r.some(y=>y.i===x.i));if(k>=0)retu
 function tElige(){
   const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x.i])});
   if(!L.length)return tAviso('No tienes ningún partido de torneo pendiente con rival.');
-  const d=overlay(`<h2 style="text-align:center">¿Qué torneo?</h2><div class="rkzs">${L.map(([t],i)=>`<button type="button" class="rkzc" data-i="${i}"><span class="rkze">${esc(t.sy)}</span><span class="rkzn">${esc(t.n)}</span></button>`).join('')}</div><div class="row"><button class="ghost cr2" id="cx">‹ Atrás</button></div>`,'nov');
-  d.querySelector('#cx').onclick=()=>d.remove();
-  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{d.remove();tJugar(...L[b.dataset.i])});
+  elegirDlg('¿Qué torneo?',L.map(([t])=>[t.sy,t.n]),i=>tJugar(...L[i]));
 }
 /* E-125 · Una cuenta, una partida. El servidor guarda quién cuenta cada partida: rechaza si el cruce ya lo cuenta otro o si alguna cuenta ya está en otra partida, y suelta el bloqueo tras 15 min sin señales. */
 let AB=[];
@@ -294,7 +293,7 @@ setInterval(pLatido,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pLatido()});
 
 async function tResps(t){const r=await rpcSala('torneo_respuestas',{p_id:t.id});if(!Array.isArray(r))return;
-  document.querySelectorAll('[data-rsp]').forEach(el=>{const x=r.find(y=>y.u===tMio(el.dataset.rsp));el.textContent=x?(x.a?'Aceptado':'Rechazado'):'Sin responder'})}
+  document.querySelectorAll('[data-rsp]').forEach(el=>{const x=r.find(y=>y.u===tMio(el.dataset.rsp));el.textContent=x?(x.a?'':'Rechazado'):'Sin responder';el.className=x?(x.a?'':'rsp-n'):'rsp-p'})}
 
 /* E-92: un resultado más reciente del servidor no se pisa con una copia antigua del móvil */
 async function tMezcla(id,d){

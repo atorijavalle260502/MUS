@@ -4036,13 +4036,13 @@ html.vini #tabbar{background:none!important}
 #app#app .ini.wait :is(.ini-tit,.ini-b,.ini-sal){opacity:0}
 #app#app .ini.wait .ini-mus{transform:translateY(90px)}
 #app#app .ini.wait .ini-fondo{transform:translateY(100%)}
-#app#app .ini.anim .ini-mus{animation:iniTit .8s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(0ms - var(--el))}
-#app#app .ini.anim .ini-fondo{animation:iniSube .75s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(0ms - var(--el))}
-#app#app .ini.anim .ini-tit{animation:iniEntra .58s ease-out backwards;animation-delay:calc(207ms - var(--el))}
-#app#app .ini.anim .ini-r{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(288ms - var(--el))}
-#app#app .ini.anim .ini-l{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(414ms - var(--el))}
-#app#app .ini.anim .ini-t{animation:iniEntra .58s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(506ms - var(--el))}
-#app#app .ini.anim .ini-sal{animation:iniEntra .58s ease-out backwards;animation-delay:calc(575ms - var(--el))}
+#app#app .ini.anim .ini-mus{animation:iniTit .92s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-fondo{animation:iniSube .86s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(0ms - var(--el))}
+#app#app .ini.anim .ini-tit{animation:iniEntra .67s ease-out backwards;animation-delay:calc(238ms - var(--el))}
+#app#app .ini.anim .ini-r{animation:iniEntra .67s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(331ms - var(--el))}
+#app#app .ini.anim .ini-l{animation:iniEntra .67s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(476ms - var(--el))}
+#app#app .ini.anim .ini-t{animation:iniEntra .67s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(582ms - var(--el))}
+#app#app .ini.anim .ini-sal{animation:iniEntra .67s ease-out backwards;animation-delay:calc(661ms - var(--el))}
 @keyframes iniSube{from{transform:translateY(100%)}}
 @keyframes iniEntra{from{opacity:0;transform:translateY(36px)}}
 @keyframes iniTit{from{transform:translateY(90px)}}
@@ -4214,3 +4214,32 @@ html body .ov.soc .frid:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){color:#2
 html body .ov.soc button#dk#dk#dk:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){background:#F6EFDC!important;background-image:none!important;color:#123C26!important}
 html body #app#app#app .lk .rkt .rkch.tf:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){font-size:11.5px!important;padding-left:5px!important;padding-right:5px!important}
 html body #app#app#app .lk .rkp small.sc:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){font-size:11.5px!important;padding-left:2px!important;padding-right:2px!important}
+/* ===== E-150 ===== */
+html body .ov.rqd .frid:not(#q):not(#q){color:#2E7D4F!important}
+.ov.rqd .mp{max-height:82vh;display:flex;flex-direction:column}.ov.rqd .mpi{display:flex;flex-direction:column;min-height:0}.ov.rqd .cr2b{overflow-y:auto;min-height:0}
+#app .amc[data-f]{cursor:pointer}
+#app#app .tnoms>div>small.rsp-p:not(#q){background:#f2c94c!important;color:#3d2e00!important;padding:2px 9px;border-radius:999px;font-size:12px}
+#app#app .tnoms>div>small.rsp-n:not(#q){color:#b5483c!important}
+html body .ov.c.opc .mp{position:relative}
+html body .ov.c.opc .mp h2{font-size:28px}
+html body .ov.c.opc .mp .pf2mn button:not(#q):not(#q):not(#q){font-size:18px!important;min-height:54px}
+html body .ov.c.opc .mp .pf2mn button#rf:not(#q):not(#q):not(#q){background:#b5483c!important;border-color:#b5483c!important;color:#fff!important}
+html body .ov.c.opc .mp button.opx:not(#q):not(#q):not(#q){position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0!important;border-radius:50%!important;background:#123C26!important;color:#fff!important;font-size:18px;box-shadow:none!important}
+html body .ov.c.qsel:not(#q):not(#q){background:rgba(6,30,18,.9)!important}
+.qg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc(50% - 6px);gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.qg::-webkit-scrollbar{display:none}
+.qg.muchos{grid-auto-columns:calc(45% - 6px)}
+.qg.dos,.qg.uno{grid-template-rows:auto}.qg.uno{grid-auto-columns:calc(60% - 6px);justify-content:center}
+html body .ov.qsel .qg button.qc:not(#q):not(#q){min-width:0;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;margin:0;border-radius:18px;border:2px solid #d9ccaa!important;background:#fff!important;color:#123C26!important;box-shadow:none!important;text-shadow:none!important;font-family:"DM Sans",sans-serif}
+html body .ov.qsel .qc span{font-size:40px;line-height:1.1}
+html body .ov.qsel .qc b{font-size:17px;line-height:1.2;color:inherit!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body .ov.qsel .qg button.qc.on:not(#q):not(#q){background:#123C26!important;border-color:#123C26!important;color:#fff!important}
+.qb{display:flex;gap:10px;margin-top:14px}
+html body .ov.qsel .qb button:not(#q):not(#q){flex:1 1 0;min-height:50px;margin:0;padding:0;border-radius:999px;font:800 17px "DM Sans",sans-serif;box-shadow:none!important;text-shadow:none!important}
+html body .ov.qsel .qb button#qa:not(#q):not(#q){background:#fff!important;color:#123C26!important;border:2px solid #d9ccaa!important}
+html body .ov.qsel .qb button#qk:not(#q):not(#q){background:#123C26!important;color:#fff!important;border:2px solid #123C26!important}
+html body .ov.qsel .qb button#qk:disabled:not(#q):not(#q){opacity:.45}
+html body .ov.qsel .qg button.qc.on:not(#q):not(#q) :is(span,b):not(#q):not(#q):not(#q){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app .tnoms>div>small.rsp-n:not(#q):not(#q):not(#q){color:#b5483c!important}
+html body .ov.c.qsel:not(#q):not(#q){z-index:1000!important}
+html body #app#app#app .tnoms>div>small.rsp-p:not(#q):not(#q):not(#q){color:#3d2e00!important;-webkit-text-fill-color:#3d2e00!important}
