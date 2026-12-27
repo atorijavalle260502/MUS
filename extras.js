@@ -85,17 +85,19 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
 ;
 /* ===== (línea original 5445) ===== */
 /* Deslizar desde el borde izquierdo = «‹ Inicio / Atrás» con efecto: la pantalla sigue al dedo y detrás se ve la de destino.
-   Solo en Amigos, Nueva partida, Mi perfil y Senda; nunca en portada, inicio, mesa de juego ni sala conectada, ni con una ventana abierta. */
+   Solo en pantallas secundarias (y en Historial); nunca en las pestañas principales, la portada, la mesa de juego ni con un diálogo abierto. */
 (function(){
- var x0=0,y0=0,t0=0,lx=0,lt=0,vel=0,dx=0,W=0,vivo=false,drag=false,anim=false,SNAP=null,last='welcome',pv=null,ct=null,dim=null,sh=null,pos0='',z0='',tr0='';
+ var x0=0,y0=0,t0=0,lx=0,lt=0,vel=0,dx=0,W=0,vivo=false,drag=false,anim=false,SNAP=null,last='welcome',pv=null,ct=null,dim=null,sh=null,pos0='',z0='',tr0='',H=null;
  var _d=draw;
  draw=function(){ /* al salir de Inicio guardo una imagen suya para enseñarla detrás */
   if(last==='home'&&view!=='home'&&app.classList.contains('home')){try{SNAP=app.cloneNode(true)}catch(e){SNAP=null}}
   var r=_d.apply(this,arguments);last=view;return r};
+ function historial(){var o=document.querySelectorAll('.ov');return o.length===1&&o[0].querySelector('#hx')&&!document.querySelector('.legal-ov')?o[0]:null}
  function permitido(){
-  if(document.querySelector('.ov,.legal-ov'))return false;
+  H=historial();if(H)return true;
+  if(document.querySelector('.ov:not(.tpage),.legal-ov'))return false; /* .tpage es la propia página «Crear torneo» */
   var v;try{v=view}catch(e){return false}
-  if(['friends','torneo','torform','setup','profile','rankings','ranking','rkajustes','medallas'].indexOf(v)<0)return false;
+  if(['friends','torneo','torform','setup','profile','plist','rankings','ranking','rkajustes','medallas'].indexOf(v)<0||app.classList.contains('tabroot'))return false;
   return !!document.querySelector('#app .top #b');
  }
  function limpiar(){
@@ -103,6 +105,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   app.style.transition='';app.style.transform=tr0;app.style.position=pos0;app.style.zIndex=z0;ct=null;
  }
  function mover(d){
+  if(H){H.style.transform='translate3d('+d+'px,0,0)';return}
   var p=W?Math.min(1,d/W):0;
   app.style.transform='translate3d('+d+'px,0,0)';
   var o=(1-p)*W*0.25;ct.style.transform='translate3d('+(-o)+'px,0,0)';ct.style.clipPath='inset(0 0 0 '+o+'px)';
@@ -110,6 +113,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   sh.style.transform='translate3d('+(d-22)+'px,0,0)';
  }
  function empezar(){
+  if(H){W=H.offsetWidth;drag=true;H.style.animation='none';H.style.transition='none';return}
   var btn=document.querySelector('#app .top #b');if(!btn){vivo=false;return}
   var r=app.getBoundingClientRect(),cs=getComputedStyle(app);W=r.width;drag=true;
   pos0=app.style.position;z0=app.style.zIndex;tr0=app.style.transform;
@@ -132,6 +136,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   if(!vivo)return;vivo=false;if(!drag)return;drag=false;
   var d=Math.max(0,dx),ok=!cancelar&&(d>W*0.35||(vel>0.5&&d>40));
   anim=true;var tt='transform .22s ease-out';
+  if(H){var h=H;h.style.transition=tt;mover(ok?W:0);setTimeout(function(){if(ok){var x=h.querySelector('#hx');if(x)x.click()}else h.style.transition=h.style.transform='';H=null;anim=false},240);return}
   app.style.transition=tt;ct.style.transition=tt;sh.style.transition=tt;dim.style.transition='opacity .22s ease-out';
   mover(ok?W:0);
   setTimeout(function(){
@@ -185,6 +190,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  function esRaiz(){return view==='home'||view==='rankings'||view==='torneos'||view==='friends'||(view==='profile'&&esMio()&&(typeof profPila==='undefined'||!profPila.length))}
  function hay(f){try{return!!f()}catch(e){return false}}
  function irPerfil(){ensureMe(function(){S.profile=S.me;profBack='home';profPila.length=0;go('profile')})}
+ function irTab(k){if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends'){SOC_TAB='am';SOC_Q='';go('friends')}else if(k==='torneos')go('torneos');else irPerfil();document.getElementById('app').scrollTop=0}
  function pintar(){
   var app=document.getElementById('app');if(!app)return;
   var t=tabDe(view),mostrar=AUTH&&t&&view!=='welcome';
@@ -203,8 +209,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   /* La sombra de la pestaña activa se desliza hasta la nueva pestaña (un solo elemento que cambia de sitio) */
   var ind=w.querySelector('.tbi');
   if(ind&&ab&&ab.offsetWidth){var nuevo=!ind._p;if(nuevo)ind.style.transition='none';ind.style.width=ab.offsetWidth+'px';ind.style.height=ab.offsetHeight+'px';ind.style.top=ab.offsetTop+'px';ind.style.transform='translateX('+ab.offsetLeft+'px)';ind._p=1;if(nuevo){void ind.offsetWidth;requestAnimationFrame(function(){ind.style.transition=''})}}
-  bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;var k=b.dataset.tab;
-   if(k==='home')go('home');else if(k==='rankings')go('rankings');else if(k==='friends'){SOC_TAB='am';SOC_Q='';go('friends')}else if(k==='torneos')go('torneos');else irPerfil();app.scrollTop=0};
+  bar.onclick=function(e){var b=e.target.closest('[data-tab]');if(b)irTab(b.dataset.tab)};
   try{var th=w.offsetHeight;if(th&&bar.style.display!=='none')document.documentElement.style.setProperty('--tbh',(th+12)+'px')}catch(e){}
   vacios(app);
  }
@@ -217,11 +222,39 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  var app=document.getElementById('app'),pend=false;window.addEventListener('resize',pintar);
  new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;pintar()})}).observe(app,{childList:true});
 
+ /* E-151 · Deslizar a los lados en una pestaña principal pasa a la siguiente o anterior (sin dar la vuelta).
+    No actúa sobre campos de texto ni filas con scroll lateral; un diálogo abierto se cierra al cambiar (go). */
+ var ORDEN=['home','rankings','torneos','friends','me'],ges=null;
+ function scrollLateral(el){for(;el&&el!==document.body&&el.nodeType===1;el=el.parentNode){if(el.scrollWidth>el.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true}return false}
+ function puedeTab(t){
+  if(AUTH!=='user'||!app.classList.contains('tabroot')||!tabDe(view)||document.documentElement.classList.contains('ent'))return false;
+  if(document.querySelector('.ov.fin,.ov.vic,.ov.uxt,.ov.auth,.ov.lgn,.legal-ov,.ini-reg,#hx,#entcap,#ini-tapa'))return false;
+  if(t.closest&&t.closest('input,textarea,select,.crp,.chip'))return false;
+  return !scrollLateral(t);
+ }
+ function entrada(dir){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  [].forEach.call(app.children,function(c){if(c.animate)c.animate([{translate:(dir*32)+'px 0',opacity:.25},{translate:'0 0',opacity:1}],{duration:180,easing:'ease-out'})})}
+ document.addEventListener('touchstart',function(e){ges=null;if(e.touches.length!==1||!puedeTab(e.target))return;var t=e.touches[0];ges={x:t.clientX,y:t.clientY,t:Date.now(),h:false}},{passive:true});
+ document.addEventListener('touchmove',function(e){
+  if(!ges)return;if(e.touches.length!==1){ges=null;return}
+  var t=e.touches[0],dx=Math.abs(t.clientX-ges.x),dy=Math.abs(t.clientY-ges.y);
+  if(!ges.h){if(dx<10&&dy<10)return;if(dx<dy*1.5){ges=null;return}ges.h=true}
+  if(e.cancelable)e.preventDefault();
+ },{passive:false});
+ document.addEventListener('touchcancel',function(){ges=null},{passive:true});
+ document.addEventListener('touchend',function(e){
+  var g=ges;ges=null;if(!g||!g.h)return;
+  var dx=e.changedTouches[0].clientX-g.x,a=Math.abs(dx);
+  if(a<60&&!(a>35&&Date.now()-g.t<250))return;
+  var dir=dx<0?1:-1,k=ORDEN[ORDEN.indexOf(tabDe(view))+dir];
+  if(!k)return;irTab(k);entrada(dir);
+ },{passive:true});
+
  /* Botón / gesto «atrás» del móvil */
  try{history.replaceState({mus:'base'},'');history.pushState({mus:'app'},'')}catch(e){}
  window.addEventListener('popstate',function(){
   var volver=function(){try{history.pushState({mus:'app'},'')}catch(e){}};
-  var ovs=document.querySelectorAll('.ov,.ini-reg');
+  var ovs=document.querySelectorAll('.ov:not(.tpage),.ini-reg'); /* .tpage es una pantalla, no un diálogo: no se borra */
   if(ovs.length){var o=ovs[ovs.length-1];var x=o.querySelector('#dc,#cx,.cr2x,[aria-label="Cerrar"],[aria-label="Cancelar"]');if(x)x.click();else o.remove();volver();return}
   if(!AUTH||view==='welcome'){history.back();return}
   if(view==='game'){volver();dlg('¿Salir de la partida? Queda guardada y podrás continuarla desde Inicio.',{cancel:1,ok:'Salir'},function(){go('home')});return}
