@@ -3054,7 +3054,6 @@ html body #app#app .table .nb button:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5
 /* 4. Conectado: el marcador se ve de fondo y el menú de apuesta va centrado */
 html body .ov.gpn.bet.sala:not(#z1):not(#z2):not(#z3):not(#z4){background:rgba(6,22,14,.68)!important;justify-content:center}
 html body .ov.gpn.bet.sala .mp.bp:not(#z1):not(#z2):not(#z3):not(#z4){flex:0 0 auto;width:100%;padding:24px 16px}
-html:has(.ov.gpn.bet.sala)::before,html:has(.ov.gpn.bet.sala)::after{background:#133622!important}
 /* 5a. Mi perfil: el scroll termina justo bajo la versión */
 html body #app#app.profile.tabs:not(#z1):not(#z2){padding-bottom:calc(var(--tbh,78px) - 1px)!important}
 html body #app#app.profile.tabs #vpie:not(#z1){margin:4px 16px 0!important}
@@ -3072,7 +3071,6 @@ html body #app#app.plist .top h2:not(#z1){flex:1;margin:0;padding:0 76px;text-al
 /* ===== e82 (línea original 6161) ===== */
 /* E-82 · Norma: ninguna franja. Las franjas de la zona segura quedan por debajo de cualquier capa y todas las capas llegan a los bordes */
 html:has(.ov)::before,html:has(.ov)::after{z-index:-1!important}
-html:has(.ov.gpn.bet.sala)::before,html:has(.ov.gpn.bet.sala)::after,html:has(.ov.gpn.sl1)::before,html:has(.ov.gpn.sl1)::after{background:#1F5A3A!important}
 html body .ov:not(#z1):not(#z2){top:0;bottom:0}
 /* Pantalla VS: «VS» centrado en la costura entre equipos y nombres de equipo algo mayores */
 html body .ov.nvs .nv-vs:not(#z1):not(#z2){position:relative!important;left:auto!important;top:auto!important;transform:none!important;flex:0 0 66px;align-self:center;margin:-51px 0!important}
@@ -3562,8 +3560,6 @@ html body .ov.c .mp .rkzs button.rkzc:not(.on) .rkze{filter:none}
 
 /* ===== E-114 ===== */
 html body .ov.c.nov:not(#zz){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html::after{transition:background-color .3s ease}
-html.jsop::after{background:#f6efdc!important}
 html body #app#app.friends:not(#zz){overflow-y:auto!important}
 html body #app#app.friends #list:not(#zz){overflow:visible!important}
 html body #app#app .amc.usr .usb{margin-top:10px}
@@ -3649,8 +3645,6 @@ html body .ov.c .rqb:not(#q):not(#q){gap:10px}
 html body .ov.c .rqb button:not(#q):not(#q):not(#q){flex:1 1 0;width:auto;height:44px;padding:0 14px;border:0!important;border-radius:22px;font:800 16px "DM Sans",ui-rounded,system-ui,sans-serif;color:#f6efdc!important;box-shadow:none!important}
 html body .ov.c .rqb button.rqy:not(#q):not(#q):not(#q){background:#2f7a4e!important}
 html body .ov.c .rqb button.rqn:not(#q):not(#q):not(#q){background:#b5483c!important}
-/* 3. Franjas de arriba y abajo (zonas seguras): también se oscurecen con un diálogo abierto (rgba(16,40,26,.55) sobre #2f7a4e) */
-html::before{transition:background-color .3s ease}
 
 /* ===== E-121 · Dorado solo para entrar en partida, verde oscuro único, invitaciones, vacíos y píldora ===== */
 /* 1. Principal de gestión = verde oscuro; secundario = verde apagado. Siguen dorados: Jugar/Continuar partida, Unirme, Entrar, Aceptar y empezar, Empezar en local, ganador, medallas y ELO. */
@@ -3675,8 +3669,6 @@ html body #app.rks .rkcard .rkscr>.rkn0:not(#q):not(#q):not(#q){margin:0;text-al
 
 /* ===== E-122 · Franjas con cualquier diálogo, acceso en verde, texto de pastillas, avatar en solicitudes y botón único en verde oscuro ===== */
 /* 1. Franjas: el color lo calcula app-base.js a partir del propio diálogo abierto (clase dimm en <html>) */
-html.dimm{background-color:var(--strip)!important}
-html.dimm::before,html.dimm::after{background:var(--strip)!important}
 /* 2. Iniciar sesión: sin dorado en enlaces, foco ni ojo */
 html body .ov.auth .mp>button.alk:not(#q):not(#q):not(#q):not(#q){color:#123C26!important;text-decoration-color:#123C26!important}
 html body .ov.auth :focus-visible,html body .ov.auth input:focus:not(#q):not(#q):not(#q):not(#q){outline-color:#123C26!important;border-color:#123C26!important}
@@ -4243,3 +4235,5 @@ html body .ov.qsel .qg button.qc.on:not(#q):not(#q) :is(span,b):not(#q):not(#q):
 html body #app#app#app .tnoms>div>small.rsp-n:not(#q):not(#q):not(#q){color:#b5483c!important}
 html body .ov.c.qsel:not(#q):not(#q){z-index:1000!important}
 html body #app#app#app .tnoms>div>small.rsp-p:not(#q):not(#q):not(#q){color:#3d2e00!important;-webkit-text-fill-color:#3d2e00!important}
+/* E-154 · velo plano en todo el fondo: con un diálogo abierto, la barra de pestañas pierde su degradado de abajo (las franjas ya van por debajo, ver html:has(.ov)) */
+body:has(>.ov) #tabbar{background:none!important}
