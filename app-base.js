@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-152';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-153';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -910,13 +910,18 @@ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
   const v=document.createElement('div');v.id='ini-tapa';v.style.cssText='position:fixed;inset:0;z-index:9999;background:#1F5A3A';
  document.body.appendChild(v);const t0=Date.now(),id=setInterval(()=>{if(AUTH==='user'||Date.now()-t0>4000){clearInterval(id);v.remove()}},100)})();
 
-/* E-122: las franjas de arriba y abajo (zonas seguras) toman el mismo oscurecido que el diálogo abierto, sin depender de :has() */
+/* E-153: las franjas (zonas seguras y barra de la hora) llevan siempre el color de la pantalla. iOS no deja oscurecer la barra,
+   así que el velo de los diálogos se desvanece hasta transparente arriba y abajo para empalmar con ella. */
 (function(){const R=document.documentElement,Y=document.body;let cur=null;
-  const rgb=c=>'rgb('+c.join(',')+')',
-    suma=(c,el)=>{if(!el)return c;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return c;const a=m.length>3?m[3]:1;return c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))};
-  const f=()=>{const A=document.getElementById('app'),clz=document.querySelector('.clz'),ovs=[...document.querySelectorAll('.ov')];
-    const c=ovs.reduce(suma,suma([31,90,58],clz||A)),b=!clz&&A.classList.contains('inicio')?ovs.reduce(suma,[18,60,38]):c; /* E-138: en Inicio abajo está la hoja */
-    const v=rgb(c),w=rgb(b);if(v+w===cur)return;cur=v+w;
+  const suma=(c,el)=>{if(!el)return c;const m=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(m.length<3)return c;const a=m.length>3?m[3]:1;return c.map((v,i)=>Math.round(m[i]*a+v*(1-a)))},
+    velo=o=>{if(o.dataset.velo)return;const k=getComputedStyle(o).backgroundColor,m=(k.match(/[\d.]+/g)||[]).map(Number);
+      if(m.length<4||!m[3]||m[3]>=1)return; /* sin velo u opaco: no se toca */
+      o.dataset.velo=1;const t='rgba('+m.slice(0,3).join(',')+',0)',p=(n,v)=>o.style.setProperty(n,v,'important');
+      p('background','linear-gradient('+t+','+k+' 72px,'+k+' calc(100% - 72px),'+t+')');p('backdrop-filter','none');p('-webkit-backdrop-filter','none')};
+  const f=()=>{const A=document.getElementById('app'),clz=document.querySelector('.clz');
+    document.querySelectorAll('.ov').forEach(velo);
+    const c=suma([31,90,58],clz||A),b=!clz&&A.classList.contains('inicio')?[18,60,38]:c; /* E-138: en Inicio abajo está la hoja */
+    const v='rgb('+c.join(',')+')',w='rgb('+b.join(',')+')';if(v+w===cur)return;cur=v+w;
     [R,Y].forEach(e=>e.style.setProperty('background-color',v,'important'));R.style.setProperty('--bar',v);R.style.setProperty('--barb',w);const T=document.querySelector('meta[name=theme-color]');if(T)T.content=v};
   new MutationObserver(f).observe(Y,{childList:true,subtree:true});f()})();
 
