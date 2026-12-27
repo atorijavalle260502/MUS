@@ -4237,3 +4237,11 @@ html body .ov.c.qsel:not(#q):not(#q){z-index:1000!important}
 html body #app#app#app .tnoms>div>small.rsp-p:not(#q):not(#q):not(#q){color:#3d2e00!important;-webkit-text-fill-color:#3d2e00!important}
 /* E-154 · velo plano en todo el fondo: con un diálogo abierto, la barra de pestañas pierde su degradado de abajo (las franjas ya van por debajo, ver html:has(.ov)) */
 body:has(>.ov) #tabbar{background:none!important}
+
+/* E-155 · Perfil: etiquetas completas, más aire, y enlaces legales dentro de Ajustes */
+html body #app#app.pf2 .pf3h #pfgl+small:not(#zz),html body #app#app.pf2 .pf3h #pfgt+small:not(#zz){font-size:min(12px,3.05vw)!important}
+html body #app#app.pf2.pfk:not(#zz){gap:calc(6px + 10px*var(--k))}
+html body #app#app.pf2.pfk .pcard.pf3h:not(#zz){gap:calc(4px + 9px*var(--k))}
+html body #app#app.pf2.pfk .pf2par:not(#zz),html body #app#app.pf2.pfk .pf2ult:not(#zz){gap:calc(3px + 10px*var(--k))}
+html body .ov.ov.ajp .pf2aj{margin:14px 0 0;text-align:center;font-size:13px;font-weight:600;line-height:2;color:#123C26}
+html body .ov.ov.ajp .pf2aj a{color:#123C26;white-space:nowrap}

@@ -337,25 +337,25 @@ function profile(){
   +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,90)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div>'
-  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos</small></div></div>'
+  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
   +'</div>'
   +(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')
   +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver más</button>':'')+'</div><div class="pf2by">'
   +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
   +'<div class="card pf2c pf2ult"><div class="fr"><b>Última partida</b><button class="pf2v" id="hver" type="button" hidden>Ver más</button></div><div class="pf2by" id="hult"></div></div></div>'
-  +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'')
-  +(ajustes?'<p class="wnote pf2l"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>':'');
+  +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'');
   app.classList.add('pf2');
   const volver=()=>{if(profPila.length)profAtras();else go(profBack==='home'?'friends':profBack)};
   const menu=(tit,bt)=>{const aj=tit==='Ajustes';
     const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button type="button" class="opx" id="mx" aria-label="Cerrar">✕</button>'));
     d.classList.add(aj?'ajp':'opc');d.querySelector('#mx').onclick=()=>d.remove();d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});return d};
   pfGanadas(mine?S.uid:f.id,mine);
-  if(ajustes){$('#ct').onclick=e=>{e.preventDefault();contactoDlg()};
-    $('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
+  if(ajustes){$('#pgear').onclick=()=>{const d=menu('Ajustes',[['sq','Usuarios bloqueados'],['sl','Cerrar sesión'],['sd','Eliminar cuenta',1]]);
       d.querySelector('#sq').onclick=()=>{d.remove();bloqueadosDlg()};
       d.querySelector('#sl').onclick=()=>{d.remove();dlg('¿Cerrar sesión?',{cancel:1,ok:'Cerrar sesión',cr:1},logout)};
       d.querySelector('#sd').onclick=()=>{d.remove();eliminarCuentaDlg()};
+      d.querySelector('.mpi').insertAdjacentHTML('beforeend','<p class="pf2aj"><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a class="plink" href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a class="plink" href="licencias.html" target="_blank" rel="noopener">Licencias</a> · <a class="plink" href="#" id="ct">Ayuda y contacto</a></p>');
+      d.querySelector('#ct').onclick=e=>{e.preventDefault();d.remove();contactoDlg()};
       pieVersion(d.querySelector('.mpi'))}}
   if(cuenta)$('#pdots').onclick=()=>{const bt=[['rd','Denunciar'],['bk','Bloquear']];if(V.amigo)bt.push(['rf','Eliminar amigo',1]);const d=menu('Opciones',bt);
     d.querySelector('#rd').onclick=()=>{d.remove();denunciarDlg(f.id,f.name,null,true,volver)};
