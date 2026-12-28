@@ -4248,3 +4248,12 @@ html body #app#app#app.friends:has(>.fijo) .card:not(#zz):not(#zy){box-shadow:0 
 html body .ov.fin .fin-av .av .ct:not(#q):not(#q):not(#q){display:block;position:static;width:100%;height:100%;border:0!important}
 html body .ov.c .psgi{overflow:hidden;background:#F6EFDC}
 html body .ov.c .psgi img{display:block;width:100%;height:100%}
+
+/* ===== E-162 · avatar en el Contador, en el sitio y tamaño del circulito ===== */
+html body #app i.av28{display:inline-block;width:28px;height:28px;margin-left:6px;vertical-align:middle;flex:none;font-style:normal}
+html body #app button.asg.av28:not(#q){border:0!important;background:none!important;overflow:visible}
+html body #app .av28 .av{display:block;width:28px;height:28px;margin:0}
+html body #app .av28 .av .ct{display:block;position:static;width:100%;height:100%;box-sizing:border-box}
+html body #app i.av28:not(#q){margin-top:-6px!important;margin-bottom:-6px!important}
+html body #app#app .av28:not(#q),html body #app#app .av28:not(#q) .av{border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;padding:0!important}
+html body #app#app .av28:not(#q) .av .ct:not(#q){border:0!important;border-radius:50%!important;box-shadow:0 0 0 1.5px #f1e8c9!important}

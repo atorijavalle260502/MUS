@@ -73,7 +73,12 @@ const MASP='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="
 const tapete=()=>{try{return localStorage.getItem('musTapete')==='k'?'k':'c'}catch(e){return'c'}};
 const hueL=s=>!!(S.game.rk&&S.game.rk.length&&!isUuid(tMio(S.game.p[s])));
 const asgBtn=s=>S.game.tor||S.game.p[s]===meId()?'':'<button type="button" class="asg'+(S.game.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+MASP+'</button>';
-const nomA=s=>esc(fname(S.game.p[s]))+asgBtn(s);
+/* E-162 · hueco «con cara»: yo, cualquier asignado o un Jugador 1-4 elegido a mano (g.el); si no, persona+ */
+const conCara=id=>!sinPoner(id)||((S.game&&S.game.el)||[]).includes(id);
+let ELEG=[]; /* elegidos a mano de la última partida cerrada, para la revancha */
+const nomA=s=>{const id=S.game.p[s],b=asgBtn(s),n=esc(fname(id));
+  if(!conCara(id))return n+b;
+  return n+(b?'<button type="button" class="asg av28'+(S.game.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+rkAv(id,28)+'</button>':'<i class="av28">'+rkAv(id,28)+'</i>')};
 function ordGana(w){const g=S.game;g.ord=[...(g.ord||[]),{w:g.p.slice(w*2,w*2+2),l:g.p.slice((1-w)*2,(1-w)*2+2)}];add(w,S.cfg.meta-g.pts[w])}
 
 const VAL=[1,5,5,1]; /* asiento 0 abajo, 1 arriba, 2 izquierda, 3 derecha */
@@ -107,7 +112,7 @@ function clasico(cu){ /* cu: monedas por asiento de la jugada ganadora, sin conv
   }
   /* al asignar jugador, su avatar ocupa el sitio del botón persona+; tocarlo (o el nombre) sigue cambiándolo */
   [0,1,2,3].forEach(s=>{const m=r.querySelector('.cm.s'+s),id=g.p[s],n=Math.min(MONTON.length,cu?cu[s]:nPiedras(g,s));
-    const cara=sinPoner(id)&&asgBtn(s)?'<button type="button" class="cadd'+(g.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+PERSONA+'</button>':'<i class="cav">'+rkAv(id,50)+'</i>';
+    const cara=!conCara(id)&&asgBtn(s)?'<button type="button" class="cadd'+(g.asg&&hueL(s)?' glow':'')+'" data-as="'+s+'" aria-label="Asignar jugador">'+PERSONA+'</button>':'<i class="cav">'+rkAv(id,50)+'</i>';
     m.innerHTML='<div class="ci"><span class="cnm">'+cara+'<b>'+(id===meId()?'Tú':esc(fname(id)))+'</b></span><i class="cring">×'+VAL[s]+'</i>'
       +'<span class="cas">'+PALOS[s]+'</span>'+(n?'<span class="cst">'+MONTON.slice(0,n).map(([x,y])=>moneda(x,y,'var(--q)')).join('')+'</span>':'')+'</div>'});
   r.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>asignar(+b.dataset.as));
@@ -156,14 +161,15 @@ async function asignar(i){
   const me=meId(),yo=S.friends.find(x=>x.id===me),amigos=liga?[...rkPerm()].filter(x=>x!==me).map(id=>live().find(f=>f.id===id)||{id,name:SLNOM[id]=rkNom(id)}):live().filter(f=>!f.gen&&f.id!==me),gen=liga?null:S.friends.find(f=>!f.deleted&&f.gen===i+1);
   const par=g.p[i^1];
   pickerJugador(i,g.p.slice(),{tit:'Equipo '+(i>>1?'rojo':'azul')+(isUuid(tMio(par))?' · junto a '+fname(par):''),P:progress(),yo,amigos,gen},async id=>{
-    if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i)return;
+    if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i){g.el=[...new Set([...(g.el||[]),id])];save();game();return}
     if(liga&&j<0&&g.p[i]===me){dlg('En una partida de liga tienes que jugar tú.',{});return}
     const old=g.p,p=old.slice();if(j>=0)p[j]=p[i];p[i]=id;
     if(g.lk){const a=await pAbrirP(g,p);if(S.game!==g)return;if(pRechazo(a)){musToast(null,pTexto(a),true);return}} /* si esa persona ya está en otra partida, el hueco se queda como estaba */
     const m=x=>old.indexOf(x)<0?x:p[old.indexOf(x)];
     g.ord=(g.ord||[]).map(o=>({w:o.w.map(m),l:o.l.map(m)}));
     g.tn=['',''];
-    g.p=p;if(g.fin!=null&&completa(g)){finish(g.fin,0);return}save();game()});
+    g.p=p;g.el=[...new Set([...(g.el||[]),id])].filter(x=>p.includes(x));
+    if(g.fin!=null&&completa(g)){finish(g.fin,0);return}save();game()});
 }
 
 
@@ -175,7 +181,7 @@ async function nuevaPartida(o){
   if(S.game){tAviso('Ya tienes una partida a medias. Acábala primero.');return false}
   const gen=n=>(S.friends.find(f=>!f.deleted&&f.gen===n)||{}).id;
   const g={id:uid(),p:o.p||[meId(),gen(2),gen(3),gen(4)],pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:o.am?1:0,rk:o.rk||[],inf:0};
-  g.lk=g.id;if(o.tor){g.tor=o.tor;g.nm=o.nm}
+  g.lk=g.id;g.el=o.el||[];if(o.tor){g.tor=o.tor;g.nm=o.nm}
   const a=await pAbrirP(g,g.p);
   if(pRechazo(a)){musToast(null,pTexto(a),true);return false}
   if(S.game)return false;
@@ -218,6 +224,7 @@ let CIERRE=null;
 /* Cierra la partida: i = pareja ganadora; inc = terminada antes de tiempo (no cuenta como victoria/derrota/racha/amarracos; sí órdagos y medallas especiales) */
 function finish(i,inc,pre){
   const g=S.game,c=S.cfg;
+  ELEG=g.el||[];
   /* liga sin los 4 asignados: no se cierra; se avisa (asignar / seguir contando / salir sin contar) */
   if(!inc&&g.rk&&g.rk.length&&!completa(g)){g.fin=i;if(pre)g.pre=pre;save();game();return}
   if(g.lk&&!g.okk){pAbrirP(g,g.p).then(a=>{if(S.game!==g)return;
@@ -304,7 +311,7 @@ function victory(rec,i,fp,tor){
   if(rv)rv.onclick=async()=>{rv.disabled=true;
     await CIERRE; /* el servidor debe liberar la partida anterior antes de abrir la nueva */
     SETUP_RK=(rec.rk||[]).slice();
-    const ok=await nuevaPartida({p:[...rec.t[0],...rec.t[1]],am:rec.am,rk:SETUP_RK.slice(),cfg:{...c}});
+    const ok=await nuevaPartida({p:[...rec.t[0],...rec.t[1]],am:rec.am,rk:SETUP_RK.slice(),cfg:{...c},el:ELEG.slice()});
     if(ok){S.game.tn=[...rec.tn];save();d.remove()}else rv.disabled=false};
 }
 /* E-148 · al ganar un juego, las monedas de las alfombras vuelven al montón (sin carteles) */
