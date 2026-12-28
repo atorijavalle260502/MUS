@@ -264,20 +264,6 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   volver();
  });
 
- /* Guía de bienvenida (solo la primera vez) */
- var GUIA=[[IC_CARTAS,'Bienvenido a MUS','Lleva el marcador de tus partidas desde el móvil: elige «Partida rápida» y apunta los lances de cada jugada.'],
-  [ICO_FR,'Juega con tus amigos','En «Social» busca a tus compañeros por nombre o Mus ID y consulta vuestras estadísticas.'],
-  [ICO_RK,'Crea ligas y sube tu ELO','En «Ligas» organiza temporadas con tu grupo. Las partidas con los 4 jugadores con cuenta mueven tu ELO.']];
- function guia(){if(document.documentElement.classList.contains('ini-in'))return setTimeout(guia,500);
-  try{if(localStorage.getItem('mus_guia_v1'))return}catch(e){return}
-  if(document.querySelector('.uxt'))return;
-  var i=0,d=document.createElement('div');d.className='ov c uxt';document.body.appendChild(d);
-  var fin=function(){try{localStorage.setItem('mus_guia_v1','1')}catch(e){}d.remove()};
-  var r=function(){var g=GUIA[i];d.innerHTML='<div class="mp"><div class="uxi">'+g[0]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p><div class="uxd">'+GUIA.map(function(_,k){return'<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><div class="row"><button class="ghost" id="dc">Saltar</button><button class="cr" id="ux1">'+(i<GUIA.length-1?'Siguiente':'¡A jugar!')+'</button></div></div>';
-   d.querySelector('#dc').onclick=fin;d.querySelector('#ux1').onclick=function(){if(i<GUIA.length-1){i++;r()}else fin()}};
-  r();
- }
- var _home=home;home=function(){var r=_home.apply(this,arguments);if(AUTH)setTimeout(guia,400);return r};
  pintar();
  }catch(e){console.warn('ux-mejoras',e)}
 })();
