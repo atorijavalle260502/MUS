@@ -4242,3 +4242,6 @@ html body .ov.rkcr2 .cr2un .cr2r{margin:0;display:flex;gap:6px}
 html body .ov.rkcr2 .cr2un .cr2c{flex:1 1 0;min-width:0;justify-content:center;padding-left:4px;padding-right:4px}
 /* E-157 · cabeceras fijas en Mis ligas, Mis torneos y Social */
 html body #app#app .fijo{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;flex:0 0 auto;gap:12px;margin:0 -22px -8px;padding:0 22px 8px;background:#1F5A3A}
+
+/* E-158 · la sombra difusa de las tarjetas cae solo hacia abajo y los lados (sin línea bajo la cabecera fija) */
+html body #app#app#app.friends:has(>.fijo) .card:not(#zz):not(#zy){box-shadow:0 5px 0 rgba(0,0,0,.12),0 14px 20px -6px rgba(0,0,0,.1)!important}
