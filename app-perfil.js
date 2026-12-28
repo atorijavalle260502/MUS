@@ -71,11 +71,13 @@ function friends(){
   if((S.avisoAm||[]).length){app.innerHTML='';avisoAmigos(friends);return}
   const P=progress(),mid=meId();
   app.innerHTML='<div class="top"><button id="b">‹ Inicio</button><h2>Social</h2></div>'
-  +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)+'<div id="socb"></div>';
+  +segHTML('segl',[['am','Amigos'],['bq','Buscar jugadores']],SOC_TAB)+'<div id="socf"></div><div id="socb"></div>';
+  fijar(app.querySelector('.top'),app.querySelector('.segl'),$('#socf'));
   const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div></div>`};
   const body=()=>{
     const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-    box.innerHTML=(bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':reqBtnHTML())+'<div id="list"></div>';
+    $('#socf').innerHTML=bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':'';
+    box.innerHTML=(bq?'':reqBtnHTML())+'<div id="list"></div>';
     const l=$('#list');
   const rd=q=>{
     if(!bq){l.innerHTML=todos.length?todos.map(amC).join(''):'<div class="card"><span style="color:var(--mute)">Aún no hay amigos.</span></div>';if(window.fitFx)fitFx(l);return}

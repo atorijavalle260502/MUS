@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-156';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-157';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -860,7 +860,7 @@ function home(){
    +'<div class="ini-hoja"><i class="ini-fondo"></i><div class="ini-tit" role="heading" aria-level="2">¿Qué quieres jugar?</div>'
    +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
    +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')
-   +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'',pend?'<i class="ini-punto" role="img" aria-label="Torneo pendiente"></i>':'')+'</div></div></div>';
+   +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'','')+'</div></div></div>';
   {const a=app.querySelector('.ini-av');if(a){a.setAttribute('role','button');a.setAttribute('aria-label','Perfil');a.onclick=()=>{const t=document.querySelector('#tabbar [data-tab="me"]');if(t)t.click()}}}
   app.querySelector('.ini-r').onclick=()=>iniTocar(()=>S.game?continuarPartida():partidaRapida());
   app.querySelector('.ini-l').onclick=()=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(()=>rkElegir(()=>partidaLiga(SETUP_RK.slice())))};

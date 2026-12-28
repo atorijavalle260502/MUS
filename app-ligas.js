@@ -205,6 +205,8 @@ const lstPanes=(k,cur,fin,vc,vf,inv,dot)=>{const t=LST[k]||(LST[k]={q:'',o:{}}),
   return segHTML('segl',[['c','En curso'+(dot?'<u class="segd"></u>':'')],['f',k==='t'?'Terminados':'Terminadas']],on)
     +'<div class="lpane" data-p="c"'+(on==='c'?'':' hidden')+'>'+inv+(cur.length?lstSec('c','',4,cur.join('')):vc)+'</div>'
     +'<div class="lpane" data-p="f"'+(on==='f'?'':' hidden')+'>'+(fin.length?lstSec('f','',4,fin.join('')):vf)+'</div>'};
+/* E-157 · cabecera fija: agrupa arriba los bloques dados y la lista pasa por debajo */
+const fijar=(...els)=>{const h=document.createElement('div');h.className='fijo';els[0].before(h);h.append(...els.filter(Boolean));return h};
 function lstInit(key){const st=LST[key]||(LST[key]={q:'',o:{}}),i=$('#lsq'),no=document.createElement('p');no.className='rkn';no.hidden=true;app.appendChild(no);
   const NM={c:'En curso',f:key==='t'?'Terminados':'Terminadas'};
   const f=()=>{const q=norm2(st.q.trim()),act=st.tab||'c',cnt={c:0,f:0};
@@ -214,6 +216,7 @@ function lstInit(key){const st=LST[key]||(LST[key]={q:'',o:{}}),i=$('#lsq'),no=d
       P.querySelectorAll('.card.inv').forEach(c=>{c.hidden=!!q&&!norm2(c.querySelector('.invt b').textContent).includes(q);if(!c.hidden)cnt[pk]++})});
     const o=act==='c'?'f':'c';no.hidden=!q||cnt[act]>0;no.textContent=cnt[o]>0?'Solo hay coincidencias en '+NM[o]+'.':'Sin coincidencias.'};
   app.querySelectorAll('.lsec .vm').forEach(b=>b.onclick=()=>{const s=b.parentNode,k=s.dataset.k;st.o[k]=!st.o[k];f();if(!st.o[k])s.scrollIntoView({block:'start'})});
+  fijar(app.querySelector('.lstop'),app.querySelector('#rn,#tn'),app.querySelector('.segl'));
   segInit(app.querySelector('.segl'),st.tab||'c',k=>{st.tab=k;app.querySelectorAll('.lpane').forEach(P=>{P.hidden=P.dataset.p!==k});f()},0);
   i.value=st.q;i.oninput=()=>{st.q=i.value;f()};f()}
 const miFila=(sc,row)=>{if(!sc||!row)return;const go=()=>{const a=sc.getBoundingClientRect(),b=row.getBoundingClientRect(),v=Math.min(a.bottom,innerHeight-90);if(b.bottom>v)sc.scrollTop+=b.top-a.top-2*b.height};requestAnimationFrame(go)};
@@ -260,7 +263,7 @@ function rankings(){
   app.querySelectorAll('[data-si]').forEach(b=>b.onclick=resp(b.dataset.si,true));app.querySelectorAll('[data-no]').forEach(b=>b.onclick=resp(b.dataset.no,false));
   cargarRankings().then(ch=>{if(ch&&view==='rankings'&&!document.querySelector('.ov'))rankings()})}
 function rkNuevo(){
-  const amigos=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id));let sel=[],conT=false,durN='1',unit='dias',pub=false,mOpen=false,emo=RK_EMO[Math.floor(Math.random()*RK_EMO.length)];
+  const amigos=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id));let sel=[],conT=false,durN='1',unit='dias',pub=false,emo=RK_EMO[Math.floor(Math.random()*RK_EMO.length)];
   const CK=rkSv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16,2.8),CH=rkSv('<path d="M6 9l6 6 6-6"/>',18,2.4),XI=rkSv('<path d="M6 6l12 12M18 6L6 18"/>',18,2.6),
     UN={dias:'Días',meses:'Meses',minutos:'Minutos'},MULT={minutos:1,dias:1440},
     PEN='<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
@@ -278,12 +281,10 @@ function rkNuevo(){
     q('#rkpl').innerHTML='<div class="cr2pp me">'+rkAv(S.uid,36)+'<b>Tú</b></div>'+sel.map(id=>'<div class="cr2pp">'+rkAv(id,36)+'<b>'+esc(rkNom(id))+'</b></div>').join('');
     q('#rkd').innerHTML=chip('Sin temporada',!conT,'data-m="0"')+chip('Con temporada',conT,'data-m="-1"');
     /* el desplegable se abre justo debajo del botón, sin saltar a otro menú */
-    q('#rkm').innerHTML=conT?'<div class="cr2dr"><input id="rkdn" class="cr2dn" type="text" inputmode="numeric" maxlength="3" value="'+durN+'" aria-label="Duración de cada temporada"><div class="cr2dw"><button type="button" class="cr2dd" id="rkdd" aria-haspopup="listbox" aria-expanded="'+mOpen+'"><span>'+UN[unit]+'</span>'+CH+'</button>'+(mOpen?'<div class="cr2ddl" role="listbox">'+Object.keys(UN).map(k=>'<button type="button" class="cr2do'+(unit===k?' on':'')+'" data-n="'+k+'">'+UN[k]+'</button>').join('')+'</div>':'')+'</div></div>':'';
-    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{conT=+b.dataset.m!==0;mOpen=false;pinta()});
-    if(q('#rkdd'))q('#rkdd').onclick=e=>{e.stopPropagation();mOpen=!mOpen;pinta()};
-    d.querySelectorAll('[data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();unit=b.dataset.n;mOpen=false;pinta()});
+    q('#rkm').innerHTML=conT?'<div class="cr2dr cr2un"><input id="rkdn" class="cr2dn" type="text" inputmode="numeric" maxlength="3" value="'+durN+'" aria-label="Duración de cada temporada"><div class="cr2r">'+Object.keys(UN).map(k=>chip(UN[k],unit===k,'data-n="'+k+'" aria-pressed="'+(unit===k)+'"')).join('')+'</div></div>':'';
+    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{conT=+b.dataset.m!==0;pinta()});
+    d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{unit=b.dataset.n;pinta()});
     if(q('#rkdn'))q('#rkdn').oninput=e=>{durN=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=durN}};
-  d.addEventListener('click',e=>{if(mOpen&&!e.target.closest('.cr2dw')){mOpen=false;pinta()}});
   q('#cx').onclick=()=>d.remove();
   /* símbolo: cuadrícula de emojis (lista cerrada, sin teclado) */
   q('#rksy').onclick=()=>{
