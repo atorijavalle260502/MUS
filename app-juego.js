@@ -288,14 +288,13 @@ function fitBox(root,boxSel,fitSel,center){
       f.style.marginBottom=(-(need*(1-k)))+'px'}
   });
 }
-/* E-160 · pantalla final: título según mi equipo (si no juego, victoria), solo la pareja ganadora, color de su equipo */
+/* E-161 · pantalla final: «GANADORES», solo la pareja ganadora, color de su equipo */
 const IC_REV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
 IC_CASA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>';
 function victory(rec,i,fp,tor){
   const d=document.createElement('div');d.className='ov fin';
   const c=rec.cfg||{},[t,v]=+c.vacas>1?['VACAS',rec.vc]:+c.juegos>1?['JUEGOS',rec.jt]:['PUNTOS',fp];
-  const mio=rec.t.findIndex(e=>e.includes(meId())),pierdo=mio>=0&&mio!==i;
-  d.innerHTML=(pierdo?'<h2 class="fin-tit der">Derrota</h2>':'<h2 class="fin-tit"><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M2 3l5.5 5L12 1l4.5 7L22 3l-2 12H4zM4 16.5h16V19H4z"/></svg>¡Victoria!</h2>')
+  d.innerHTML='<h2 class="fin-tit">GANADORES</h2>'
     +'<div class="fin-car'+(i?' rj':' az')+'">'+rec.t[i].map(id=>'<div class="fin-j"><i class="fin-av">'+rkAv(id,128)+'</i><b>'+esc(fname(id))+'</b></div>').join('')+'</div>'
     +'<div class="fin-mar"><small>'+t+'</small><p><b class="az">'+v[0]+'</b><i></i><b class="rj">'+v[1]+'</b></p></div>'
     +'<div class="fin-bts">'+(tor?'':'<button type="button" class="fin-rev">'+IC_REV+'Revancha</button>')+'<button type="button" class="fin-ini">'+IC_CASA+'Inicio</button></div>';

@@ -4158,9 +4158,7 @@ body:has(>.ov.fin) #tabbar{display:none!important}
 html body .ov.fin:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:8px;box-sizing:border-box;overflow-y:auto;margin:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 24px calc(env(safe-area-inset-bottom,0px) + 14px);background:#1F5A3A!important;color:#FFF6DF;backdrop-filter:none}
 .fin .az{--num:#7DB8E8}.fin .rj{--num:#F09A8B}
 /* E-160 · título, tarjeta de la pareja ganadora */
-html body .ov.fin h2.fin-tit:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;margin:0;color:#FFC93C!important;font-size:clamp(46px,15vw,58px);font-weight:800;line-height:1.1;text-align:center;text-shadow:none}
-html body .ov.fin h2.fin-tit.der:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){color:#F09A8B!important}
-.fin-tit svg{width:52px;height:44px}
+html body .ov.fin h2.fin-tit:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){flex:none;margin:0;color:#FFC93C!important;font-size:clamp(38px,12.5vw,52px);font-weight:800;line-height:1.1;letter-spacing:1px;text-align:center;text-shadow:none}
 .fin-car{position:relative;flex:none;display:flex;justify-content:center;gap:clamp(14px,6vw,32px);padding:30px 12px 24px;border-radius:36px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
 .fin-car.az{background:linear-gradient(#2A6DA3,#205B8B)}.fin-car.rj{background:linear-gradient(#C05043,#B44439)}
 .fin-car::after{content:'';position:absolute;inset:7px;border:1px solid rgba(246,239,220,.45);border-radius:29px;pointer-events:none}
@@ -4245,3 +4243,8 @@ html body #app#app .fijo{position:sticky;top:0;z-index:20;display:flex;flex-dire
 
 /* E-159 · en las listas con cabecera fija las tarjetas solo llevan el relieve inferior, sin sombra difusa */
 html body #app#app#app.friends:has(>.fijo) .card:not(#zz):not(#zy){box-shadow:0 5px 0 rgba(0,0,0,.12)!important}
+
+/* ===== E-161 · avatar centrado en la pantalla final y genérico nuevo ===== */
+html body .ov.fin .fin-av .av .ct:not(#q):not(#q):not(#q){display:block;position:static;width:100%;height:100%;border:0!important}
+html body .ov.c .psgi{overflow:hidden;background:#F6EFDC}
+html body .ov.c .psgi img{display:block;width:100%;height:100%}

@@ -188,7 +188,8 @@ const lgEmblem=(i,s)=>'<span class="av lge" style="--s:'+s+'px"><img class="le" 
 const AV_BUCKET='avatares';
 const avUrl=f=>{const v=f&&f.av,i=v&&Number.isInteger(v.i)&&v.i>0?v.i:0;return i&&isUuid(f.id)?SB_URL+'/storage/v1/object/public/'+AV_BUCKET+'/'+f.id+'/'+i+'.jpg':null};
 /* E-141 · «v» = avatar de familia (avatares.js). Quien tenía un as (solo «a») lo conserva. Sin cuenta: simbolito de persona */
-const ICO_PER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg>';
+/* E-161 · genérico único (vectorial, como imagen para que los degradados no choquen entre sí) */
+const ICO_PER='<img alt="" draggable="false" src="data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 256 256'><defs><radialGradient id='f' cx='.5' cy='.34' r='.72'><stop offset='0' stop-color='#FFFDF4'/><stop offset='.65' stop-color='#FAF3DE'/><stop offset='1' stop-color='#E6D8B2'/></radialGradient><linearGradient id='v' x1='.2' y1='0' x2='.7' y2='1'><stop offset='0' stop-color='#3E8A60'/><stop offset='.45' stop-color='#22603F'/><stop offset='1' stop-color='#0F3421'/></linearGradient><filter id='s' x='-30%' y='-30%' width='160%' height='170%'><feDropShadow dx='0' dy='6' stdDeviation='5' flood-color='#3B2F10' flood-opacity='.3'/></filter></defs><rect width='256' height='256' fill='url(#f)'/><g fill='url(#v)' filter='url(#s)'><circle cx='128' cy='98' r='34'/><path d='M66 186c0-31 26-48 62-48s62 17 62 48c0 10-7 15-17 15H83c-10 0-17-5-17-15z'/></g><g fill='none' stroke='#fff' stroke-linecap='round' stroke-opacity='.32' stroke-width='6'><path d='M106 88c4-10 11-15 20-16'/><path d='M80 172c6-13 19-21 34-23'/></g></svg>").replace(/'/g,'%27')+'">';
 const avSinPerfil=f=>!f||!isUuid(f.id)||!!(S.gone&&S.gone[f.id]);
 const avOf=(f,p)=>{const v=f&&f.av||{};return{a:ACES.includes(v.a)?v.a:'o',v:Object.prototype.hasOwnProperty.call(AVDATA,v.v)?v.v:null,u:avUrl(f)}};
 const avSrc=(a,v)=>v?AVDATA[v]:AVIMG[Math.max(0,ACES.indexOf(a))];
@@ -408,7 +409,7 @@ function pickerJugador(i,cur,o,onPick){
     const placed=pool.filter(f=>where(f.id)>=0).sort((a,b)=>where(a.id)-where(b.id)),free=pool.filter(f=>where(f.id)<0);
     const mine=yo?[yo]:[],rest=pl=>pl.filter(f=>f!==yo);
     let h='';
-    if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg></span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
+    if(gen)h+='<button type="button" class="psr psg'+(i>1?' psgr':'')+(cur[i]===gen.id?' on':'')+'" data-id="'+gen.id+'"><span class="psgi" aria-hidden="true">'+ICO_PER+'</span><span class="psn"><b>'+esc(gen.name)+'</b><small>Jugador sin la app</small></span></button>';
     h+=mine.map(f=>row(f,where(f.id)===i)).join('')+rest(placed).map(f=>row(f,where(f.id)===i)).join('')+rest(free).map(f=>row(f,false)).join('');
     const d=document.createElement('div');d.className='ov c';
     d.innerHTML='<div class="mp pkr"><div class="pkr-bar"><button type="button" class="csback">‹ Atrás</button><b>'+(o.tit?esc(o.tit):'Escoger jugador')+'</b></div><div class="mpi"><div class="ps-list">'+h+'</div></div></div>';
