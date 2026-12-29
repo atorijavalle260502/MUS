@@ -580,7 +580,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-164';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-165';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -848,7 +848,7 @@ function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=do
 function home(){
   const user=AUTH==='user',off=AUTH==='guest',sg=user?tSig():null,propio=sg&&S.game&&S.game.tor&&S.game.tor.t===sg[0].id&&S.game.tor.mid===sg[1].i,pend=!!sg&&!propio;
   let saludo='<div class="ini-sal"><p class="ini-hola">Hola</p></div>';
-  if(user){const me=S.friends.find(f=>f.id===meId())||{},v=avOf(me);let elo=S.iniElo||'—';
+  if(user){const me=S.friends.find(f=>f.id===meId())||{},v=avOf(me);let elo=String(S.iniElo||'').includes(',')?'—':S.iniElo||'—';
     if(RK.raw&&S.uid){elo=rkElo(S.uid);if(S.iniElo!==elo){S.iniElo=elo;save()}}
     saludo='<div class="ini-sal"><span class="ini-av">'+avInner(v)+'</span><div class="ini-txt"><p class="ini-hola">Hola'+(me.name?', '+esc(me.name):'')+'</p><span class="ini-elo"><span>ELO</span><b>'+elo+'</b></span></div></div>'}
   if(!INI.st){if(window.__entNo)INI.st=3;else{INI.st=1;document.documentElement.classList.add('ini-in');iniEsperar()}}
@@ -863,7 +863,7 @@ function home(){
    +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'','')+'</div></div></div>';
   {const a=app.querySelector('.ini-av');if(a){a.setAttribute('role','button');a.setAttribute('aria-label','Perfil');a.onclick=()=>{const t=document.querySelector('#tabbar [data-tab="me"]');if(t)t.click()}}}
   app.querySelector('.ini-r').onclick=()=>iniTocar(()=>S.game?continuarPartida():partidaRapida());
-  app.querySelector('.ini-l').onclick=()=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(()=>rkElegir(()=>partidaLiga(SETUP_RK.slice())))};
+  app.querySelector('.ini-l').onclick=()=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(()=>rkElegir(()=>rkAviso10(SETUP_RK,()=>partidaLiga(SETUP_RK.slice()))))};
   app.querySelector('.ini-t').onclick=()=>{if(AUTH==='guest')return iniReg();iniTocar(tElige)};
   if(user)tCargar();
 }
