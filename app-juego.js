@@ -1,6 +1,6 @@
 function half(i){
   const g=S.game,soon=S.cfg.meta-g.pts[i]<=5;
-  const lado=k=>'<div class="k'+k+'"><span>'+nomA(k*2)+'<br>y '+nomA(k*2+1)+'</span><strong>'+g.pts[k]+'</strong><small>J '+g.jg[k]+(g.inf?'':' · V '+g.vc[k])+'</small></div>';
+  const lado=k=>'<div class="k'+k+'"><span><u class="ln1">'+nomA(k*2)+'</u><br>y '+nomA(k*2+1)+'</span><strong>'+g.pts[k]+'</strong><small>J '+g.jg[k]+(g.inf?'':' · V '+g.vc[k])+'</small></div>';
   return '<div class="half nh'+(i?' rot':'')+'" data-t="'+i+'"><div class="nsc'+(soon?' soon':'')+'">'+lado(i)+lado(1-i)+'</div>'+nbot(i,'data-t="'+i+'" ','','data-ord="1"')+'</div>';
 }
 function strip(i){

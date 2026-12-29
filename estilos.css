@@ -4257,3 +4257,6 @@ html body #app .av28 .av .ct{display:block;position:static;width:100%;height:100
 html body #app i.av28:not(#q){margin-top:-6px!important;margin-bottom:-6px!important}
 html body #app#app .av28:not(#q),html body #app#app .av28:not(#q) .av{border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;padding:0!important}
 html body #app#app .av28:not(#q) .av .ct:not(#q){border:0!important;border-radius:50%!important;box-shadow:0 0 0 1.5px #f1e8c9!important}
+
+/* ===== E-163 · Contador: cada avatar en su línea. Solo sube la primera línea (desplazamiento relativo: no cambia la maquetación) */
+html body #app .half .nsc u.ln1{position:relative;top:-10px;text-decoration:none}
