@@ -4,9 +4,13 @@ const help=k=>'<span class="hq" role="button" tabindex="0" data-help="'+k+'" ari
 (function(){let pop=null;const close=()=>{if(pop){pop.remove();pop=null}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hq');
   if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const same=pop&&pop._b===b;close();if(same)return;
-    pop=document.createElement('div');pop.className='hpop';pop.textContent=HELP[b.dataset.help]||'';pop._b=b;document.body.appendChild(pop);
-    const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
-    const x=Math.min(vw-w-10,Math.max(10,r.left+r.width/2-w/2)),dn=r.bottom+12+h<vh-10,y=dn?r.bottom+12:r.top-12-h;
+    pop=document.createElement('div');pop.className='hpop';pop.textContent=HELP[b.dataset.help]||'';pop._b=b;pop.style.left=pop.style.top='0px';document.body.appendChild(pop);
+    /* E-167 · el globo no se sale de la tarjeta (ni de la pantalla) */
+    const vw=document.documentElement.clientWidth,vh=window.innerHeight,c=b.closest('.cr2s,.card,.mp'),k=c&&c.getBoundingClientRect(),
+      a=k&&k.width>=200?Math.max(10,k.left+8):10,z=k&&k.width>=200?Math.min(vw-10,k.right-8):vw-10;
+    pop.style.maxWidth=Math.min(250,z-a)+'px';
+    const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+    const x=Math.min(z-w,Math.max(a,r.left+r.width/2-w/2)),dn=r.bottom+12+h<vh-10,y=dn?r.bottom+12:r.top-12-h;
     pop.style.left=x+'px';pop.style.top=y+'px';pop.style.setProperty('--ax',(r.left+r.width/2-x)+'px');pop.classList.add(dn?'dn':'up');return}
   close()},true);
 document.addEventListener('scroll',close,true);
@@ -580,7 +584,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-166';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-167';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -860,7 +864,7 @@ function home(){
    +'<div class="ini-hoja"><i class="ini-fondo"></i><div class="ini-tit" role="heading" aria-level="2">¿Qué quieres jugar?</div>'
    +'<button type="button" class="ini-b ini-r">'+sin(IC_CARTAS)+'<span><b>'+(S.game?'Continuar partida':'Partida rápida')+'</b><small>'+(S.game?'Tienes una partida a medias':'Solo el marcador'+(off?'':'. Cuenta para tu ELO'))+'</small></span></button>'
    +'<div class="ini-dos">'+modo('ini-l',IC_TROFEO,'Partida de liga','Suma puntos y ELO<br>en tus ligas')
-   +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'','')+'</div></div></div>';
+   +modo('ini-t',IC_CUADRO,'Partida de torneo',pend?'Juega tu cruce pendiente':'Juega tus cruces<br>en tus torneos','')+'</div></div></div>';
   {const a=app.querySelector('.ini-av');if(a){a.setAttribute('role','button');a.setAttribute('aria-label','Perfil');a.onclick=()=>{const t=document.querySelector('#tabbar [data-tab="me"]');if(t)t.click()}}}
   app.querySelector('.ini-r').onclick=()=>iniTocar(()=>S.game?continuarPartida():partidaRapida());
   app.querySelector('.ini-l').onclick=()=>{if(AUTH==='guest')return iniReg();if(S.game)return tAviso('Ya tienes una partida a medias. Acábala primero.');iniTocar(()=>rkElegir(()=>rkAviso10(SETUP_RK,()=>partidaLiga(SETUP_RK.slice()))))};

@@ -785,8 +785,8 @@ box-shadow:inset 0 0 0 1.5px #101010,inset 0 0 0 3px #c9a24e,inset 0 0 0 4.5px #
 button .hq{position:absolute;right:14px;top:50%;margin:-11px 0 0 0}
 #sd{position:relative}
 .hh,.lbh{display:flex;align-items:center}
-.hpop{position:fixed;z-index:9999;max-width:min(250px,calc(100vw - 20px));padding:10px 14px;border-radius:12px;background:#101010;border:2px solid #e0b04a;color:#f6efdc;font:500 14px/1.35 Literata,Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none}
-.hpop::before{content:'';position:absolute;left:var(--ax,50%);width:10px;height:10px;background:#101010;border:2px solid #e0b04a;transform:translateX(-50%) rotate(45deg)}
+.hpop{position:fixed;z-index:9999;box-sizing:border-box;width:max-content;padding:11px 14px;border-radius:16px;background:#FFF6DF;border:2px solid #123C26;color:#123C26;font:600 14px/1.35 'DM Sans',sans-serif;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.25);pointer-events:none}
+.hpop::before{content:'';position:absolute;left:var(--ax,50%);width:10px;height:10px;background:#FFF6DF;border:2px solid #123C26;transform:translateX(-50%) rotate(45deg)}
 .hpop.dn::before{top:-7px;border-right:0;border-bottom:0}
 .hpop.up::before{bottom:-7px;border-left:0;border-top:0}
 /* Senda: tapetes más grandes */
@@ -4267,7 +4267,7 @@ html body .ov.fin h2.fin-tit:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not
 .fin-tit svg{display:block;width:1.2em;height:auto;margin:0 auto 4px}
 /* E-166 · «?» de Clasificación: victoria en verde, derrota en rojo */
 html body .ov .rkex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-html body .ov .rkex h3{grid-column:1/-1;margin:0;font:800 15px 'DM Sans',sans-serif;text-align:center;color:#123C26}
+html body .ov .rkex h3{grid-column:1/-1;margin:0;font:800 15px 'DM Sans',sans-serif;text-align:center;color:#2E7D4F}
 html body .ov .rkex p{display:flex;flex-direction:column;align-items:center;margin:0;padding:8px 4px;border-radius:14px;font:700 14px 'DM Sans',sans-serif}
 html body .ov .rkex p b{font-size:28px;line-height:1.15;color:inherit}
 html body .ov .rkex .g{background:#DCEFDF;color:#1f6b3c}
@@ -4277,3 +4277,5 @@ html body #app#app.pf2 .pf2x.pf2e:not(#zz){position:relative}
 html body #app#app.pf2 .pf2e .eloq{position:absolute;bottom:5px;left:calc(50% + 18px);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#123C26;color:#F6EFDC;font:800 12px/1 'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body #app#app.pf2 .pf2e .eloq::after{content:'';position:absolute;inset:-10px}
 #app .tm[data-v]{cursor:pointer}
+/* E-167 */
+html body .ov .rkex h3:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q),html body .ov .rkfn b.imp:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q){color:#2E7D4F!important;-webkit-text-fill-color:#2E7D4F!important;font-weight:800}
