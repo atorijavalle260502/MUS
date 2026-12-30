@@ -105,7 +105,7 @@ function torform(){
     +(F.mode==='azar'?'<p class="tmute">Las parejas se sortean al crear el torneo.</p>':
       (!lock&&free.length?'<p class="tmute">Toca dos jugadores para emparejarlos</p><div class="tcols">'+free.map(p=>'<button type="button" class="tpj'+(F.sel===p.id?' on':'')+'" data-s="'+p.id+'">'+(p.g?tAv(p,24):rkAv(p.id===me.id?S.uid:p.id,24))+'<b>'+esc(tIco(p))+'</b></button>').join('')+'</div>':'')
       +(F.pr.length?'<div class="tpares">'+F.pr.map((p,i)=>'<div class="tpb">'+tDuo(F,i,24)+'<span>'+p.map(id=>'<b>'+esc(tIco(tP(F,id)))+'</b>').join('')+'</span>'+(lock?'':'<button type="button" data-u="'+i+'" aria-label="Deshacer pareja">✕</button>')+'</div>').join('')+'</div>':''))+'</div>'
-    +'<div class="cr2s">'+tit(RKG.tr,'Torneo entre eliminados')+'<div class="cr2r">'+tChip('Sin él',!F.el,'data-el="0"'+(lock?' disabled':''))+tChip('Generarlo',F.el,'data-el="1"'+(lock?' disabled':''))+'</div></div>'
+    +'<div class="cr2s">'+tit(RKG.tr,'Torneo entre eliminados',help('elim'))+'<div class="cr2r">'+tChip('Sin él',!F.el,'data-el="0"'+(lock?' disabled':''))+tChip('Generarlo',F.el,'data-el="1"'+(lock?' disabled':''))+'</div></div>'
     +'<div class="cr2s">'+tit(RKG.tr,'Puntos')+'<div class="tcfg3">'+[['p','Puntos',5],['j','Juegos',1],['v','Vacas',1]].map(([k,l,st])=>'<div><small>'+l+'</small><button type="button" data-c="'+k+'" data-d="'+-st+'">−</button><b>'+F.cfg[k]+'</b><button type="button" data-c="'+k+'" data-d="'+st+'">+</button></div>').join('')+'</div></div>'
     +(lock?'<p class="tmute">Ya hay partidas jugadas: solo puedes cambiar nombre y símbolo.</p>':'')+'<p class="cr2e" id="terr" role="alert"></p><button type="button" class="cr2ok" id="tok">'+(old?'Guardar':'Crear torneo')+'</button>'+(old?'<button type="button" class="tbtn tdel" id="tdel">Eliminar torneo</button>':'');
     app.scrollTop=sc;
@@ -185,6 +185,7 @@ async function tFinal(t){
   }finally{tCerrando=false}
 }
 /* Un resultado queda validado cuando ya se ha metido el del partido que depende de él */
+const T_VAL='Este resultado ya no se puede cambiar, la siguiente ronda ya se ha jugado.';
 const tLock=(t,x)=>tAll(t).some(y=>y.r&&y.s.some(s=>typeof s==='object'&&s&&(s.w===x.i||s.l===x.i)));
 function torneo(){
   const t=tG();if(!t)return go('torneos');
@@ -205,12 +206,12 @@ function torneo(){
       let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
       const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
       body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
-      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm">'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':(()=>{const o=tOtro(t,x.i)?' off':'';return'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug'+o+'" data-j="'+x.i+'">Jugar partida</button>':'')+(tCuento(t,x.i)?'':'<button type="button" class="tres '+(x.r?'tcor':'tint')+o+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'})())+'</div>'}).join('');
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm"'+(x.r&&tLock(t,x)&&!(t.ro&&!(tOk(t)&&tEn(t,q)))?' data-v tabindex="0"':'')+'>'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':(()=>{const o=tOtro(t,x.i)?' off':'';return'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug'+o+'" data-j="'+x.i+'">Jugar partida</button>':'')+(tCuento(t,x.i)?'':'<button type="button" class="tres '+(x.r?'tcor':'tint')+o+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'})())+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';if(!t.ro&&t.up)setTimeout(()=>tResps(t),0);body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':(j.id===tMe()||t.ro?'':'<small data-rsp="'+j.id+'"></small>')+'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
   else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp'+(t.fin&&r.a===1?' rkwr':'')+(t.pr[r.i].includes(tMe())?' me':'')+'"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
   const old=app.querySelector('.rkscr'),same=old&&old.dataset.k===TTAB,sc=same?old.scrollTop:0;
-  app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b></div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
+  app.innerHTML=h+'<div class="card rkcard"><div class="rkcl"><b>'+head+'</b>'+(TTAB==='e'?help('elim'):'')+'</div><div class="rkscl rkscr" data-k="'+TTAB+'">'+body+'</div></div>';
   {const x=app.querySelector('.rkscr');x.scrollTop=sc;if(!same)miFila(x,x.querySelector('.rkf.me'))}
   $('#b').onclick=()=>go(TBACK);$('#tcfg').onclick=()=>t.fin?quitarDlg('torneo',t.id,t.n,()=>go('torneos')):tForm(t);
   if(t.ro&&!t.fin)$('#tcfg').style.visibility='hidden';
@@ -218,6 +219,7 @@ function torneo(){
   segInit(app.querySelector('.segt'),TTAB,k=>{TTAB=k;torneo()},120);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{TRD[TTAB]+=+b.dataset.r;torneo()});
   app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>tJugar(t,b.dataset.j));
+  app.querySelectorAll('.tm[data-v]').forEach(b=>{b.onclick=()=>toast(T_VAL,3600);b.onkeydown=e=>{if(e.key==='Enter')b.click()}});
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tOtro(t,b.dataset.m)?musToast(null,'Ya hay otro jugador contando',true):tScore(t,b.dataset.m));
 }
 function tScore(t,mid){
@@ -241,7 +243,7 @@ const tEn=(t,q)=>q.some(p=>p!=null&&t.pr[p].some(id=>id===meId()||id===S.uid));
 setInterval(()=>{if(!document.hidden&&(view==='torneo'||view==='torneos'||view==='home')&&!document.querySelector('.ov')&&!document.querySelector('.jsheet')){tAt=0;tCargar()}},15000);
 async function tPon(t,mid,r,q){
   let res;for(let i=0;i<3;i++){res=await rpcSala('torneo_resultado',{p_id:t.id,p_mid:mid,p_r:r,p_q:q});if(res.ok||res.motivo!=='red')break;await new Promise(f=>setTimeout(f,2000))}
-  if(!res.ok)return tAviso(res.motivo==='contando'?'Ya hay otro jugador contando.':res.motivo==='validado'?'Ese cruce ya está validado.':'No se ha podido guardar el resultado. Mételo a mano desde el torneo cuando tengas conexión.');
+  if(!res.ok)return tAviso(res.motivo==='contando'?'Ya hay otro jugador contando.':res.motivo==='validado'?T_VAL:'No se ha podido guardar el resultado. Mételo a mano desde el torneo cuando tengas conexión.');
   const y=tAll(t).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;save();tAt=0;await tCargar();if(view==='torneo')torneo();
 }
 /* E-125 · Partida de torneo: directa al tapete con las parejas fijadas. Un cruce lo cuenta una sola persona. */

@@ -340,7 +340,7 @@ function profile(){
   +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,90)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div>'
-  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
+  +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small><span role="button" tabindex="0" class="eloq" id="eloq" aria-label="Qué es el ELO">?</span></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
   +'</div>'
   +(mine?'':'<div class="pf2rq">'+(V.amigo?'<button class="sgb sta" type="button" data-sta="'+f.id+'">'+AM_IC_ST+'Estadísticas</button>':solBtn(f.id))+'</div>')
   +'<div class="card pf2c pf2par"><div class="fr"><b>Mejor pareja</b>'+(mates.length?'<button class="pf2v" id="ap" type="button">Ver más</button>':'')+'</div><div class="pf2by">'
@@ -366,6 +366,8 @@ function profile(){
     const rb=d.querySelector('#rf');if(rb)rb.onclick=()=>{d.remove();dlg('¿Eliminar a '+f.name+' de tus amigos? Las partidas que habéis jugado juntos se conservan.',{cancel:1,ok:'Eliminar',cr:1},async()=>{if(await borrarAmigo(f.id))volver()})}};
   $('#b').onclick=profAtras;
 $('#pmid').onclick=()=>musCopiar(f);
+  $('#eloq').onclick=()=>{const d=overlay('<h2 style="text-align:center">ELO</h2><p class="rkfn">Refleja tu nivel. Gana partidas para aumentar tu ELO, cuanto más alto sea el ELO del rival más podrás aumentarlo.</p><p class="rkfn">Importante: solo cuentan partidas entre cuatro jugadores con cuenta.</p><button class="cr pri" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
+  $('#eloq').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
   {const fit=()=>app.querySelectorAll('.nd .nm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.setProperty('font-size',fs+'px','important')}});fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='profile')fit()})}
   if(mine){const pn=$('#pn'),er=$('#pnerr');let tm=0;const msg=t=>{er.textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>{er.textContent=''},4500)};
     pn.oninput=()=>msg('');

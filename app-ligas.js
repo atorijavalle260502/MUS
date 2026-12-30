@@ -95,10 +95,13 @@ const rkOut=(r,id,fin)=>RK.sal.some(a=>a.liga===r.id&&a.u===id&&a.s<=fin&&(a.v==
 const rkPts=(r,t0)=>{const s=t0?{e:'hist',t:t0}:rkSeason(r),t=s.t,ps=s.e==='sin'?[]:RK.ps.filter(p=>p.liga===r.id&&(!t||(p.t>=t.inicio&&p.t<t.fin))),h2h=(a,b)=>ps.filter(p=>p.gan.includes(a)&&p.per.includes(b)).length;
   const jug=ps.flatMap(p=>[...p.gan,...p.per]),ids=[...new Set((s.e==='fin'||s.e==='hist')?jug:[...rkAct(r).map(m=>m.user_id),...jug])],v=rkVer(r,t),E=rkEloP(ps,v),el=i=>E[i]??(v>=3?1000:5),
     fin=t?t.fin:(r.finalizado&&r.cerrada)||Infinity;
-  return ids.map(id=>{const w=ps.filter(p=>p.gan.includes(id)).length,l=ps.filter(p=>p.per.includes(id)).length,pj=w+l;
+  const L=ids.map(id=>{const w=ps.filter(p=>p.gan.includes(id)).length,l=ps.filter(p=>p.per.includes(id)).length,pj=w+l;
     const pts=!pj?0:v>=3?5*Math.min(w,10)+3*Math.max(w-10,0)-2*l:v===1?3*w/pj:3*(w+2)/(pj+4)+.4*pj/(pj+15),cl=pj>=rkMin(v);
-     return{id,w,l,pj,pts,pt:v>=3?String(pts):rkF(pts),cl,prov:v>=3&&!cl&&s.e!=='fin'&&s.e!=='hist',out:s.e!=='sin'&&rkOut(r,id,fin)}})
-  .sort((a,b)=>(b.cl-a.cl)||(Math.abs(b.pts-a.pts)>1e-9?b.pts-a.pts:0)||h2h(b.id,a.id)-h2h(a.id,b.id)||(v===1?el(a.id)-el(b.id):el(b.id)-el(a.id)))};
+     return{id,w,l,pj,pts,pt:v>=3?String(pts):rkF(pts),cl,prov:v>=3&&!cl&&s.e!=='fin'&&s.e!=='hist',out:s.e!=='sin'&&rkOut(r,id,fin)}});
+  /* E-166 · empate a puntos: directo (sumado entre todos los empatados) → % de victorias → ELO. Las temporadas antiguas no cambian */
+  const igual=(a,b)=>a.cl===b.cl&&Math.abs(a.pts-b.pts)<1e-9,pv=m=>m.pj?m.w/m.pj:0;
+  L.forEach(m=>m.dir=L.reduce((n,o)=>o!==m&&igual(m,o)?n+h2h(m.id,o.id)-h2h(o.id,m.id):n,0));
+  return L.sort((a,b)=>(b.cl-a.cl)||(igual(a,b)?0:b.pts-a.pts)||(v>=3?b.dir-a.dir||pv(b)-pv(a):h2h(b.id,a.id)-h2h(a.id,b.id))||(v===1?el(a.id)-el(b.id):el(b.id)-el(a.id)))};
 /* E-165: con 10 victorias, recordatorio antes de jugar */
 function rkAviso10(ids,go){const r=RK.rs.find(x=>x.id===(ids||[])[0]);
   if(!r||S.noAv10||rkVer(r,rkSeason(r).t)<3||((rkPts(r).find(x=>x.id===S.uid)||{}).w||0)<10)return go();
@@ -281,7 +284,7 @@ function rkNuevo(){
    +'<div class="cr2b">'
    +'<div class="cr2s">'+tit(PEN,'Nombre de la liga')+'<div class="cr2n1"><button type="button" class="cr2sy" id="rksy" aria-label="Cambiar símbolo de la liga"><span id="rksye"></span><i class="cr2pen">'+rkSv(PEN,11,2.6)+'</i></button><input id="rkn" maxlength="30" placeholder="Ej. Liga de los amigos" autocomplete="off"></div></div>'
    +'<div class="cr2s">'+tit(RKG.pe,'Participantes','<small>(mínimo 4)</small>')+'<div class="cr2pl" id="rkpl"></div><button type="button" class="cr2inv" id="rkinv">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',18,2.5)+'Invitar jugadores</button></div>'
-   +'<div class="cr2s">'+tit('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".9" fill="currentColor"/><circle cx="12" cy="14" r=".9" fill="currentColor"/><circle cx="15.5" cy="14" r=".9" fill="currentColor"/>','Duración')+'<div class="cr2r" id="rkd"></div><div id="rkm"></div></div>'
+   +'<div class="cr2s">'+tit('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".9" fill="currentColor"/><circle cx="12" cy="14" r=".9" fill="currentColor"/><circle cx="15.5" cy="14" r=".9" fill="currentColor"/>','Duración',help('duracion'))+'<div class="cr2r" id="rkd"></div><div id="rkm"></div></div>'
    +'<p id="rke" class="cr2e"></p><button type="button" class="cr2ok" id="ok">Crear liga</button></div>');
   const q=x=>d.querySelector(x),chip=(t,on,a)=>'<button type="button" class="cr2c'+(on?' on':'')+'" '+a+'>'+(on?CK:'')+t+'</button>';
   const pinta=()=>{
@@ -346,10 +349,10 @@ function rkManual(r){
   q('#cx').onclick=()=>d.remove();
   pinta();
   {const w=d;[q('#mns')].forEach(b=>b.onclick=async()=>{
-      if(!T.every(Boolean)||M[0]===M[1])return;if(!T.includes(S.uid))return toast('Solo puede meterla quien haya jugado la partida.',3600);
+      if(!T.every(Boolean)||M[0]===M[1])return;if(!T.includes(S.uid))return toast('No puedes guardar el resultado de una partida en la que no has jugado.',3600);
       b.disabled=true;const W=M[0]>M[1]?0:1,g=[T[2*W],T[2*W+1]],p=[T[2-2*W],T[3-2*W]];
       const x=await rpcSala('liga_manual',{p_pid:'man-'+uid(),p_liga:r.id,p_gan:g,p_per:p,p_g:[M[W],M[1-W]],p_u:U});
-      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'Solo puede meterla quien haya jugado la partida.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
+      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'No puedes guardar el resultado de una partida en la que no has jugado.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
       toast('Partida añadida a la liga.',3000)})};
   pinta()}
@@ -399,7 +402,8 @@ function ranking(){
     rkAviso10([r.id],()=>partidaLiga([r.id]))};
   if($('#rkman'))$('#rkman').onclick=()=>{if(sn.e==='sin'||sn.e==='fin'){(sn.e==='sin'?toast('Sin comenzar.',2000):dlg('La temporada ha terminado. Un organizador debe comenzar la siguiente para poder añadir partidas.',{ok:'Vale'},()=>{}));return}rkManual(r)};
   segInit(app.querySelector('.segt'),RKTAB,k=>{RKPREV=RKTAB;RKTAB=k;ranking()},0,RKPREV);RKPREV=null;
-  if($('#rkq'))$('#rkq').onclick=()=>{const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2>'+(rkVer(r,rkSeason(r).t)===1?'<div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div>':'<p class="rkfn">La media se corrige por partidas jugadas y jugar más suma un pequeño bonus.</p><div class="rkfor rkf2"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>3(v + 2)</span><span>p + 4</span></span><span class="rkfg"><span class="rkfm">+</span><span class="rkfr"><span>0,4p</span><span>p + 15</span></span></span></div>')+'<p class="rkfn">v = victorias · p = partidas</p><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p><button class="cr pri" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
+  if($('#rkq'))$('#rkq').onclick=()=>{const v=rkVer(r,rkSeason(r).t),tramo=(t,n)=>'<div class="rkex"><h3>'+t+'</h3><p class="g">Victoria<b>+'+n+'</b></p><p class="p">Derrota<b>−2</b></p></div>';
+    const d=overlay('<h2 style="text-align:center">¿Cómo se calculan tus puntos?</h2>'+(v>=3?tramo('Primeras 10 victorias',5)+tramo('A partir de la 11ª victoria',3)+'<p class="rkfn">Clasificas a partir de '+rkMin(v)+' partidas. Si hay empate, manda el enfrentamiento directo, después el porcentaje de victorias y después el ELO.</p>':(v===1?'<div class="rkfor"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>Victorias × 3</span><span>Partidas jugadas</span></span></div>':'<p class="rkfn">La media se corrige por partidas jugadas y jugar más suma un pequeño bonus.</p><div class="rkfor rkf2"><span class="rkfl">Puntos</span><span class="rkeq">=</span><span class="rkfr"><span>3(v + 2)</span><span>p + 4</span></span><span class="rkfg"><span class="rkfm">+</span><span class="rkfr"><span>0,4p</span><span>p + 15</span></span></span></div>')+'<p class="rkfn">v = victorias · p = partidas</p><p class="rkfn">Hacen falta al menos <b>'+RK_MIN+' partidas jugadas</b> para entrar en la clasificación.</p>')+'<button class="cr pri" id="cx" type="button">Entendido</button>');d.querySelector('#cx').onclick=()=>d.remove()};
   {const sc=app.querySelector('.rkscr');if(sc){if(sc.dataset.k===pk)sc.scrollTop=pst;else if(RKTAB==='c')miFila(sc,sc.querySelector('.rkf.me'))}}
   if($('#rkt'))$('#rkt').onclick=()=>{const nx=sn.e==='sin'?1:sn.t.n+1;dlg('¿Comenzar la temporada '+nx+'? Durará '+rkDurTxt(r)+'.',{cancel:1,ok:'Comenzar'},async()=>{
     const x=await rpcSala('liga_comenzar_temporada',{p_liga:r.id}),MT={permiso:'Solo los organizadores pueden comenzar la temporada.',pocos:'Hacen falta 4 participantes aceptados.',en_curso:'Ya hay una temporada en curso.',finalizado:'La liga está finalizada.'};

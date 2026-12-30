@@ -12,9 +12,10 @@ const MENU='Dentro del menú puedes ajustar a cuánto se juega y también cambia
 const PASOS={
   h:[{t:'¡Bienvenido a MUS! ¿Te explico en un momento cómo funciona?',b:'Claro'},
      {t:'Partida rápida: un toque y ya estás contando.',h:()=>q('.ini-r')},
-     {t:'Crea una liga con tus amigos: cada partida suma y se ve quién es realmente el mejor.',h:()=>q('.ini-l,'+tab('rankings'))},
-     {t:'Montad un torneo por parejas hasta que solo quede una. ¡Que gane la mejor!',h:()=>q(tab('torneos'))},
-     {t:'En liga y torneo, contad con la app o apuntad el resultado de vuestras partidas… ¡Todo vale!',h:()=>q('.ini-l,.ini-t')}],
+     {t:'¡Crea una liga con tus amigos! Suma puntos ganándoles partidas y demuestra quién es el mejor jugador.',h:()=>q('.ini-l,'+tab('rankings'))},
+     {t:'O si lo preferís… montad un torneo por parejas hasta que solo quede una. ¡Que gane la mejor!',h:()=>q(tab('torneos'))},
+     {t:'En liga y torneo, podéis contar con la app o apuntar el resultado a mano al final. ¡Todo vale!',h:()=>q('.ini-l,.ini-t')},
+     {t:'Y por último… ¡el ELO! Tu ELO refleja tu nivel como jugador. Gana partidas y hazlo subir. Cuanto más fuerte el rival, más ELO ganas.',h:()=>q('.ini-elo')}],
   c:[{t:MAS.t,h:()=>{if(S.game.tor)return[];const a=q('.clz .cadd');return a.length?a:q('.clz .cm:not(.s0) .cnm')}},
      {t:MENU,h:()=>q('#cmenu')}],
   k:[{t:'Toca un lance para apuntar el envite. Al acabar, arrastra los puntos al equipo que los haya ganado.',h:()=>q('.table.nt .slot'),u:1},
