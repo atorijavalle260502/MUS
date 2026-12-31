@@ -215,7 +215,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  }
  function vacios(app){
   app.querySelectorAll('#list .card>span').forEach(function(s){if(s.textContent==='Aún no hay amigos.'){var c=s.parentNode;c.innerHTML='<div class="uxe"><b>Aún no tienes amigos</b><button type="button">Buscar jugadores</button></div>';c.querySelector('button').onclick=function(){SOC_TAB='bq';friends()}}});
-  if(view==='rankings'){var h=[].find.call(app.querySelectorAll('p,span,div'),function(e){return !e.children.length&&e.textContent.trim()==='Todavía no estás en ninguna liga.'});if(h&&!app.querySelector('.uxe')){var c=document.createElement('div');c.className='card';c.innerHTML='<div class="uxe"><b>Aún no estás en ninguna liga</b><span>Crea una con tus amigos (mínimo 4 jugadores) y llevad la clasificación de cada temporada y vuestro ELO.</span><button type="button">Crear mi primera liga</button></div>';c.querySelector('button').onclick=function(){var b=document.getElementById('rn');if(b)b.click()};h.replaceWith(c)}}
+  if(view==='rankings'){var h=[].find.call(app.querySelectorAll('p,span,div'),function(e){return !e.children.length&&e.textContent.trim()==='Todavía no estás en ninguna liga.'});if(h&&!app.querySelector('.uxe')){var c=document.createElement('div');c.className='card';c.innerHTML='<div class="uxe mid"><b>Aún no estás en ninguna liga</b><span>Crea una con tus amigos (mínimo 4 jugadores) y llevad la clasificación de cada temporada.</span><button type="button">Crear mi primera liga</button></div>';c.querySelector('button').onclick=function(){var b=document.getElementById('rn');if(b)b.click()};h.replaceWith(c)}}
  }
  /* Redibujar la barra tras cualquier cambio de pantalla */
  var _draw=draw;draw=function(){var r=_draw.apply(this,arguments);pintar();return r};
@@ -251,7 +251,9 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  },{passive:true});
 
  /* Botón / gesto «atrás» del móvil */
- try{history.replaceState({mus:'base'},'');history.pushState({mus:'app'},'')}catch(e){}
+ /* E-170: en iPhone no se crea historial: su gesto de borde dejaba la pantalla en blanco y volvía a Inicio */
+ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!IOS)try{history.replaceState({mus:'base'},'');history.pushState({mus:'app'},'')}catch(e){}
  window.addEventListener('popstate',function(){
   var volver=function(){try{history.pushState({mus:'app'},'')}catch(e){}};
   var ovs=document.querySelectorAll('.ov:not(.tpage),.ini-reg'); /* .tpage es una pantalla, no un diálogo: no se borra */
@@ -268,3 +270,25 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  }catch(e){console.warn('ux-mejoras',e)}
 })();
 ;
+;
+/* E-170 · Los nombres largos se encogen hasta caber, y los botones pequeños ganan zona de toque sin cambiar de aspecto */
+(function(){
+ var TZ='.rkq,.rked,.rkdt,.cr2x,.mstb,.mstu,.hq,.tnav>button,.tres,#pmid,.eloq,a.plink,#tver';
+ function partido(e){for(var i=0;i<e.childNodes.length;i++){var n=e.childNodes[i];if(n.nodeType!==3)continue;var re=/\S+/g,m;while((m=re.exec(n.textContent))){var g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);var r=g.getClientRects();if(r.length>1&&r[0].top!==r[r.length-1].top)return true}}return false}
+ function mal(e){return (e.clientWidth&&e.scrollWidth>e.clientWidth&&getComputedStyle(e).textOverflow==='ellipsis')||partido(e)||(e.scrollHeight>e.clientHeight+2&&getComputedStyle(e).webkitLineClamp>0)}
+ function pasar(){
+  var els=document.body.querySelectorAll('*');
+  for(var i=0;i<els.length;i++){var e=els[i];if(!e.style||/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT)$/.test(e.tagName))continue;
+   var txt=false;for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.textContent.trim()){txt=true;break}
+   if(!txt)continue;
+   if(e.dataset.enc!==undefined){e.style.fontSize=e.dataset.enc;delete e.dataset.enc}
+   if(!mal(e))continue;
+   e.dataset.enc=e.style.fontSize;var f=parseFloat(getComputedStyle(e).fontSize);
+   while(f>9&&mal(e))e.style.setProperty('font-size',(--f)+'px','important')}
+  document.querySelectorAll(TZ).forEach(function(e){if(e.classList.contains('tz'))return;if(getComputedStyle(e).position==='static')e.style.position='relative';e.classList.add('tz')})
+ }
+ var t=0,t2=0;function ya(){try{pasar()}catch(e){console.warn('encoger',e)}}
+ function pide(){if(!t)t=setTimeout(function(){t=0;ya()},60);clearTimeout(t2);t2=setTimeout(ya,450)} /* segunda pasada: tras las animaciones de entrada */
+ new MutationObserver(pide).observe(document.body,{childList:true,subtree:true,characterData:true});
+ addEventListener('resize',pide);if(document.fonts)document.fonts.ready.then(pide);pide();
+})();

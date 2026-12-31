@@ -267,9 +267,10 @@ const rkSecs=(l,inv)=>{const fin=l.filter(r=>r.finalizado).sort((a,b)=>(b.cerrad
 function rankings(){
   const mine=RK.rs.filter(r=>rkAct(r).some(m=>m.user_id===S.uid)&&!(r.finalizado&&estaOculto('liga',r.id))),inv=rkInv();
   app.innerHTML=lstTop('Mis ligas')+'<button id="rn" class="rkcr" type="button"><span class="rkpl">'+rkSv('<path d="M12 5.5v13M5.5 12h13"/>',14,2.6)+'</span>Crear nueva liga</button>'
-  +(RKERR?'<div class="card"><p style="margin:0;color:#eeb0a8">No se han podido cargar las ligas. Revisa tu conexión o que el SQL esté ejecutado en Supabase.</p></div>':'')
-  +rkSecs(mine,inv.map(m=>{const r=RK.rs.find(x=>x.id===m.liga)||{id:m.liga},M=RK.ms.filter(x=>x.liga===m.liga&&x.estado!=='invitado');return invCard(rkIc(r.id),r.nombre||'Liga',rkTemp(r),M.slice(0,3).map(x=>rkAv(x.user_id,28)),M.length,m.liga)}).join(''));
-  $('#rn').onclick=rkNuevo;lstInit('l');
+  +(RKERR?'<div class="card"><div class="uxe mid"><b>No se han podido cargar tus ligas</b><span>Revisa tu conexión.</span><button type="button" id="rkre">Reintentar</button></div></div>':'')
+  +(RKERR&&!mine.length&&!inv.length?'':rkSecs(mine,inv.map(m=>{const r=RK.rs.find(x=>x.id===m.liga)||{id:m.liga},M=RK.ms.filter(x=>x.liga===m.liga&&x.estado!=='invitado');return invCard(rkIc(r.id),r.nombre||'Liga',rkTemp(r),M.slice(0,3).map(x=>rkAv(x.user_id,28)),M.length,m.liga)}).join('')));
+  $('#rn').onclick=rkNuevo;if(!(RKERR&&!mine.length&&!inv.length))lstInit('l');
+  const re=$('#rkre');if(re)re.onclick=async()=>{re.disabled=true;await cargarRankings();if(view==='rankings')rankings()};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RKSEL=b.dataset.r;RKTAB='c';RKBACK='rankings';go('ranking')});
   const resp=(id,ok)=>async()=>{app.querySelectorAll('button').forEach(x=>x.disabled=true);const x=await rpcSala('liga_responder',{p_liga:id,p_acepta:ok});if(x&&x.ok===false)toast('No se ha podido responder. Inténtalo otra vez.');await cargarRankings();if(view==='rankings')rankings()};
   app.querySelectorAll('[data-si]').forEach(b=>b.onclick=resp(b.dataset.si,true));app.querySelectorAll('[data-no]').forEach(b=>b.onclick=resp(b.dataset.no,false));
