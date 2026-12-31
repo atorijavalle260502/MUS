@@ -76,7 +76,7 @@ function friends(){
   const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div></div>`};
   const body=()=>{
     const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen);
-    $('#socf').innerHTML=bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':'';
+    $('#socf').innerHTML=bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" maxlength="30" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':'';
     box.innerHTML=(bq?'':reqBtnHTML())+'<div id="list"></div>';
     const l=$('#list');
   const rd=q=>{

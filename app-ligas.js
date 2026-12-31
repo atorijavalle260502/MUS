@@ -201,7 +201,7 @@ const rkCard=(r,u=S.uid)=>{const fin=r.finalizado,x=fin?rkFinL(r):rkFinC(r,u),yo
   return '<div class="card rkk lk'+(yo?' rkgold':'')+'" data-r="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+rkEstC(r)+'">'+rkEst(r)+'</i><span class="rkav">'+rkAct(r).slice(0,n>5?4:5).map(m=>rkAv(m.user_id,28)).join('')+(n>5?'<em>+'+(n-4)+'</em>':'')+'</span></span>'+(fin&&yo?'<span class="rkp"><b>'+x.g.pt+' pts</b><small>GANADOR</small></span>':rkMio(r,u))+'<span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>'};
 /* E-106 · Buscador, listas recogidas y apertura en mi fila */
 const LST={},norm2=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const lstTop=t=>'<div class="lstop"><h2>'+t+'</h2><label class="lsb">'+rkSv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',18,2.4)+'<input id="lsq" type="search" placeholder="Buscar" aria-label="Buscar"></label></div>';
+const lstTop=t=>'<div class="lstop"><h2>'+t+'</h2><label class="lsb">'+rkSv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',18,2.4)+'<input id="lsq" type="search" maxlength="30" placeholder="Buscar" aria-label="Buscar"></label></div>';
 /* E-111 · Deslizable: la pastilla se desliza hasta la opción tocada; el último toque gana y no se duplica nada */
 const SEG_MS=340;
 const segHTML=(cls,items,on)=>'<div class="seg '+cls+'" role="tablist"><i class="segp"></i>'+items.map(([k,h])=>'<button type="button" role="tab" data-sg="'+k+'" aria-selected="'+(k===on)+'" class="'+(k===on?'on':'')+'">'+h+'</button>').join('')+'</div>';

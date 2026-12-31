@@ -584,7 +584,7 @@ const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if
 const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-167';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-168';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -686,6 +686,7 @@ async function subirPartida(h){
   try{const c=JSON.parse(JSON.stringify(h));delete c._cl;delete c._by;delete c._err;
     const ids=idsJug(h),nn={};ids.filter(x=>!isUuid(x)).forEach(x=>nn[x]=fname(x));c.nn=nn;
     const row={local_id:String(h.id),creador:S.uid,jugadores:ids.filter(isUuid),datos:c,fecha:new Date(h.fecha).toISOString()};
+    if(!row.jugadores.includes(S.uid)){h._cl=1;return false} // solo se suben las partidas en las que juegas
     const{error}=await sb.from('partidas').upsert(row,{onConflict:'creador,local_id',ignoreDuplicates:true});
     if(!error){h._cl=1;delete h._err;DBG.sub=null;return true}
     DBG.sub=(error.code?error.code+': ':'')+(error.message||'error');if(error.code)h._err=Date.now(); // con código = la base de datos la ha rechazado; sin código = fallo de conexión
