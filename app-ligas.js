@@ -180,9 +180,10 @@ function cuatroCuentas(rec){if(!rec||!Array.isArray(rec.t)||rec.t.length!==2)ret
 function rkPend(rec){if(!rec||rec.inc||(!rec.am&&(!rec.rk||!rec.rk.length)))return;
   const m=x=>x===meId()?S.uid:x,t=rec.t.map(e=>e.map(m)),g=t[rec.w],q=t[1-rec.w];
   if(![...g,...q].every(isUuid))return;
-  S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.am?[]:rec.rk,g,p:q,m:rec.am?null:rkMarcRec(rec)});save();rkSubir()}
+  S.rkp=S.rkp||[];if(!S.rkp.some(x=>x.pid===String(rec.id)))S.rkp.push({pid:String(rec.id),rk:rec.am?[]:rec.rk,g,p:q,m:rec.am?null:rkMarcRec(rec),i:rec.ini||0,f:rec.fecha||0});save();rkSubir()}
 async function rkSubir(){if(AUTH!=='user'||!S.rkp||!S.rkp.length||rkSubiendo)return;rkSubiendo=true;
-  try{let hubo=0;for(const x of [...S.rkp]){const r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p});if(r&&r.motivo==='red')break;if(r&&r.motivo==='error'){x.n=(x.n||0)+1;save();if(x.n<5)continue;dlg('Una partida no se ha podido sumar a la liga. Un organizador puede meterla a mano.',{})}if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
+  try{let hubo=0;for(const x of [...S.rkp]){const o=RK.off||0,r=await rpcSala('liga_registrar',{p_pid:x.pid,p_ligas:x.rk,p_gan:x.g,p_per:x.p,p_ini:x.i?Math.round(x.i+o):null,p_fin:x.f?Math.round(x.f+o):null});if(r&&r.motivo==='red')break;if(r&&r.motivo==='error'){x.n=(x.n||0)+1;save();if(x.n<5)continue;dlg('Una partida no se ha podido sumar a la liga. Un organizador puede meterla a mano.',{})}if(x.m&&r&&r.ok!==false)await rpcSala('liga_marcador',{p_pid:x.pid,p_g:x.m.g,p_u:x.m.u});if(r&&r.motivo==='otra'){S.hist=S.hist.filter(h=>String(h.id)!==x.pid);sb.from('partidas').delete().eq('creador',S.uid).eq('local_id',x.pid).then(()=>{});pAviso(r,'esta no suma',1)} // E-169: ya se contó en otro móvil
+      S.rkp=S.rkp.filter(y=>y!==x);hubo=1}
     if(hubo){save();await cargarRankings();if(view==='rankings'||view==='ranking')go(view)}}finally{rkSubiendo=false}}
 async function rkElegir(cb){
   if(!RK.raw)await cargarRankings();
@@ -351,10 +352,16 @@ function rkManual(r){
   {const w=d;[q('#mns')].forEach(b=>b.onclick=async()=>{
       if(!T.every(Boolean)||M[0]===M[1])return;if(!T.includes(S.uid))return toast('No puedes guardar el resultado de una partida en la que no has jugado.',3600);
       b.disabled=true;const W=M[0]>M[1]?0:1,g=[T[2*W],T[2*W+1]],p=[T[2-2*W],T[3-2*W]];
-      const x=await rpcSala('liga_manual',{p_pid:'man-'+uid(),p_liga:r.id,p_gan:g,p_per:p,p_g:[M[W],M[1-W]],p_u:U});
-      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);toast(x.motivo==='no_jugaste'?'No puedes guardar el resultado de una partida en la que no has jugado.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
+      const arg={p_pid:'man-'+uid(),p_liga:r.id,p_gan:g,p_per:p,p_g:[M[W],M[1-W]],p_u:U};
+      const guardar=async forzar=>{b.disabled=true;
+      const x=await rpcSala('liga_manual',forzar?{...arg,p_forzar:true}:arg);
+      if(x&&x.ok===false){w.querySelectorAll('button').forEach(y=>y.disabled=false);
+        if(x.motivo==='otra'){pAviso(x);return}
+        if(x.motivo==='repetida'){dlg('Ya apuntada hace '+Math.max(1,x.min)+' min',{cancel:1,cr:1,ok:'Apuntar igualmente'},()=>guardar(1));document.body.lastElementChild.style.zIndex=70;return} // por delante de la partida manual
+        toast(x.motivo==='no_jugaste'?'No puedes guardar el resultado de una partida en la que no has jugado.':x.motivo==='sin_temporada'?'No hay temporada en curso en esta liga.':'No se ha podido guardar la partida. Revisa tu conexión.',3600);return}
       w.remove();d.remove();await cargarRankings();RKTAB='g';if(view==='ranking'&&RKSEL===r.id)ranking();
-      toast('Partida añadida a la liga.',3000)})};
+      toast('Partida añadida a la liga.',3000)};
+      guardar()})};
   pinta()}
 
 function ranking(){

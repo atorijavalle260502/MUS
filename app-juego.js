@@ -164,11 +164,11 @@ async function asignar(i){
     if(S.game!==g)return;const j=g.p.indexOf(id);if(j===i){g.el=[...new Set([...(g.el||[]),id])];save();game();return}
     if(liga&&j<0&&g.p[i]===me){dlg('En una partida de liga tienes que jugar tú.',{});return}
     const old=g.p,p=old.slice();if(j>=0)p[j]=p[i];p[i]=id;
-    if(g.lk){const a=await pAbrirP(g,p);if(S.game!==g)return;if(pRechazo(a)){musToast(null,pTexto(a),true);return}} /* si esa persona ya está en otra partida, el hueco se queda como estaba */
+    if(g.lk){const a=await pAbrirP(g,p);if(S.game!==g)return;if(pRechazo(a)){pAviso(a);return}} /* si esa persona ya está en otra partida, el hueco se queda como estaba */
     const m=x=>old.indexOf(x)<0?x:p[old.indexOf(x)];
     g.ord=(g.ord||[]).map(o=>({w:o.w.map(m),l:o.l.map(m)}));
     g.tn=['',''];
-    g.p=p;g.el=[...new Set([...(g.el||[]),id])].filter(x=>p.includes(x));
+    g.p=p;g.ini=Date.now();g.el=[...new Set([...(g.el||[]),id])].filter(x=>p.includes(x));
     if(g.fin!=null&&completa(g)){finish(g.fin,0);return}save();game()});
 }
 
@@ -180,10 +180,10 @@ function anularPartida(){const g=S.game;if(!g)return;if(g.lk)rpcSala('partida_ce
 async function nuevaPartida(o){
   if(S.game){tAviso('Ya tienes una partida a medias. Acábala primero.');return false}
   const gen=n=>(S.friends.find(f=>!f.deleted&&f.gen===n)||{}).id;
-  const g={id:uid(),p:o.p||[meId(),gen(2),gen(3),gen(4)],pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:o.am?1:0,rk:o.rk||[],inf:0};
+  const g={id:uid(),ini:Date.now(),p:o.p||[meId(),gen(2),gen(3),gen(4)],pts:[0,0],jg:[0,0],vc:[0,0],jt:[0,0],hist:[],pal:[0,0],rs:[0,0],pz:[0,0],rsf:[false,false],tn:['',''],am:o.am?1:0,rk:o.rk||[],inf:0};
   g.lk=g.id;g.el=o.el||[];if(o.tor){g.tor=o.tor;g.nm=o.nm}
   const a=await pAbrirP(g,g.p);
-  if(pRechazo(a)){musToast(null,pTexto(a),true);return false}
+  if(pRechazo(a)){pAviso(a);return false}
   if(S.game)return false;
   if(o.cfg)S.cfg=o.cfg;
   S.game=g;save();go('game');return true
@@ -228,9 +228,9 @@ function finish(i,inc,pre){
   /* liga sin los 4 asignados: no se cierra; se avisa (asignar / seguir contando / salir sin contar) */
   if(!inc&&g.rk&&g.rk.length&&!completa(g)){g.fin=i;if(pre)g.pre=pre;save();game();return}
   if(g.lk&&!g.okk){pAbrirP(g,g.p).then(a=>{if(S.game!==g)return;
-    if(pRechazo(a)){anularPartida();go('home');tAviso(a.motivo==='contando'?'Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.':pTexto(a)+': la tuya no cuenta.');return}
+    if(pRechazo(a)){anularPartida();go('home');if(a.motivo==='contando')tAviso('Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.');else pAviso(a,'la tuya no cuenta');return}
     CIERRE=rpcSala('partida_cerrar',{p_j:g.lk});g.okk=1;finish(i,inc)});return}
-  const rec={id:g.id||uid(),t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:0,rk:g.rk||[]};
+  const rec={id:g.id||uid(),ini:g.ini||0,t:[[g.p[0],g.p[1]],[g.p[2],g.p[3]]],w:i,cfg:c,fecha:Date.now(),o:g.ord||[],pl:g.pal||[0,0],rs:g.rs||[0,0],pz:g.pz||[0,0],jt:g.jt,vc:[...g.vc],am:g.am?1:0,tn:g.tn||['',''],inv:0,rk:g.rk||[]};
   if(g.inf){rec.inf=1;rec.jg=[...g.jg]}
   if(inc)rec.inc=1;
   if(g.tor){const t=tL().find(t=>t.id===g.tor.t),m=rkMarcRec(rec);S.game=null;save();go('home');victory(rec,i,g.fp||g.pts,true);if(!inc&&t&&m)tPon(t,g.tor.mid,i?[m.g[1],m.g[0],m.u]:[...m.g,m.u],g.tor.q);return}

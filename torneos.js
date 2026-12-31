@@ -145,7 +145,7 @@ function torform(){
 /* Partidas con 4 cuentas: cuentan al validar como partida sin liga (ELO y estadísticas) */
 const tHash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
 const tRec=(t,x)=>{const e=x.s.map(s=>[...t.pr[tRes(t,s)]]);return{id:'T'+t.id+'_'+x.i+'_'+tHash(String(e)),t:e,w:x.r[0]>x.r[1]?0:1,cfg:{meta:(t.cfg||{}).p||30,juegos:(t.cfg||{}).j||3,vacas:(t.cfg||{}).v||1},fecha:x.f||Date.now(),o:[],pl:[0,0],rs:[0,0],pz:[0,0],vc:[x.r[0],x.r[1]],u:x.r[2],am:1,tn:['',''],inv:0,rk:[]}};
-const tValen=t=>tAll(t).filter(x=>x.r).map(x=>tRec(t,x)).filter(cuatroCuentas);
+const tValen=t=>tAll(t).filter(x=>x.r&&x.r[2]!=='np').map(x=>tRec(t,x)).filter(cuatroCuentas);
 /* Supabase: el creador guarda; los jugadores con cuenta lo ven */
 const tNube=()=>AUTH==='user'&&isUuid(S.uid),tMio=x=>x===meId()?S.uid:x;
 const tAviso=m=>dlg(m,{ok:'Vale',cr:1},()=>{});
@@ -157,6 +157,18 @@ async function tPush(t){
   if(r.ok){delete t.dirty;t.up=1;save()}return !!r.ok;
 }
 let tAt=0;
+/* E-169 · Resultado de torneo sin red: se guarda en el móvil y se reintenta, como en ligas */
+const trPoner=L=>(S.trp||[]).forEach(p=>{const t=L.find(t=>t.id===p.t),y=t&&tAll(t).find(z=>z.i===p.m);if(y&&!(y.f>p.f)){y.r=p.r;y.q=p.q;y.f=p.f}});
+let trSubiendo=false;
+async function trSubir(){
+  if(!tNube()||!S.trp||!S.trp.length||trSubiendo)return;trSubiendo=true;
+  try{let hubo=0;for(const x of [...S.trp]){
+    const r=await rpcSala('torneo_resultado',{p_id:x.t,p_mid:x.m,p_r:x.r,p_q:x.q,p_hora:x.f});
+    if(r.motivo==='red')break;if(r.motivo==='contando')continue;
+    if(r.motivo==='error'){x.n=(x.n||0)+1;save();if(x.n<5)continue;tAviso('Un resultado de torneo no se ha podido guardar. Mételo a mano desde el torneo.')}
+    S.trp=S.trp.filter(y=>y!==x);hubo=1}
+    if(hubo){save();tAt=0;await tCargar();if(view==='torneo'&&!document.querySelector('.ov'))torneo()}}finally{trSubiendo=false}
+}
 async function tCargar(){
   if(!tNube()||Date.now()-tAt<5000)return;tAt=Date.now();
   for(const t of tL())if(!t.ro&&(t.dirty||!t.up))await tPush(t);
@@ -168,13 +180,14 @@ async function tCargar(){
   const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
   data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
   const aj=L.flatMap(t=>t.pl).filter(p=>!p.g&&!PUB[p.id]&&!S.friends.some(f=>f.id===p.id)).map(p=>p.id),np=Object.keys(PUB).length;if(aj.length)await cargarPub(aj); // E-142: avatar de quien no es tu amigo
-  S.tor=L;if(oc||Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
+  trPoner(L);S.tor=L;if(oc||Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
 }
 let tCerrando=false;
 async function tFinal(t){
   if(tCerrando)return;tCerrando=true;
   try{
     let L;const mal='No se ha podido finalizar. Revisa la conexión y vuelve a intentarlo.';
+    await trSubir();if((S.trp||[]).some(p=>p.t===t.id))return tAviso(mal);t=tG()||t; // E-169: antes, los resultados pendientes
     if(t.dirty||!t.up){if(!await tPush(t))return tAviso(mal)}else{tAt=0;await tCargar();t=tG()}
     L=tValen(t);
     const r=await rpcSala('torneo_finalizar2',{p_id:t.id,p_partidas:L.map(x=>({...x,t:x.t.map(e=>e.map(tMio))}))});
@@ -206,7 +219,7 @@ function torneo(){
       let k=TRD[TTAB];if(k==null){k=L.findIndex(r=>r.some(x=>!x.r));if(k<0)k=L.length-1}k=TRD[TTAB]=Math.min(k,L.length-1);
       const pass=TTAB==='p'&&k===0?(1<<t.m.length)-t.pr.length:0;
       body='<div class="tnav"><button type="button" data-r="-1" aria-label="Ronda anterior"'+(k?'':' disabled')+'>‹</button><span><b>'+(TTAB==='p'?tRName(t,k):tCName(t,k))+'</b><small>'+L[k].filter(x=>x.r).length+' de '+L[k].length+' jugados · Ronda '+(k+1)+' de '+L.length+(pass?' · '+pass+' con pase directo':'')+'</small></span><button type="button" data-r="1" aria-label="Ronda siguiente"'+(k<L.length-1?'':' disabled')+'>›</button></div>'
-      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm"'+(x.r&&tLock(t,x)&&!(t.ro&&!(tOk(t)&&tEn(t,q)))?' data-v tabindex="0"':'')+'>'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?'<strong>'+x.r[i]+'</strong>':'')+'</div>').join('')+(q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':(()=>{const o=tOtro(t,x.i)?' off':'';return'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug'+o+'" data-j="'+x.i+'">Jugar partida</button>':'')+(tCuento(t,x.i)?'':'<button type="button" class="tres '+(x.r?'tcor':'tint')+o+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'})())+'</div>'}).join('');
+      +L[k].map(x=>{const q=x.s.map(s=>tRes(t,s));return'<div class="tm"'+(x.r&&tLock(t,x)&&!(t.ro&&!(tOk(t)&&tEn(t,q)))?' data-v tabindex="0"':'')+'>'+q.map((p,i)=>'<div class="tl'+(x.r?(x.r[i]>x.r[1-i]?' win':' out'):'')+(p!=null&&t.pr[p]&&t.pr[p].some(id=>id===meId()||id===S.uid)?' mio':'')+'">'+(p==null?'<span class="tmute">Por decidir</span>':tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span>')+(x.r?(x.r[2]!=='np'?'<strong>'+x.r[i]+'</strong>':x.r[i]>x.r[1-i]?'<strong>✓</strong>':'<small style="margin-left:auto;font-weight:800;font-size:11px;line-height:1.15;text-align:right">No<br>presentado</small>'):'')+'</div>').join('')+(q.includes(null)||t.fin||(t.ro&&!(tOk(t)&&tEn(t,q)))?(x.r&&t.fin?'<small class="tval">✓ Validado</small>':''):x.r&&tLock(t,x)?'<small class="tval">✓ Validado</small>':(()=>{const o=tOtro(t,x.i)?' off':'';return'<div class="tbr">'+(!x.r&&tEn(t,q)?'<button type="button" class="tres tjug'+o+'" data-j="'+x.i+'">Jugar partida</button>':'')+(tCuento(t,x.i)?'':'<button type="button" class="tres '+(x.r?'tcor':'tint')+o+'" data-m="'+x.i+'">'+(x.r?'Corregir resultado':'Introducir resultado')+'</button>')+'</div>'})())+'</div>'}).join('');
     }
   }else if(TTAB==='j'){head='Parejas';if(!t.ro&&t.up)setTimeout(()=>tResps(t),0);body=t.pr.map(p=>{const J=p.map(id=>tP(t,id));return'<div class="tpe"><div class="tstk">'+J.map(j=>'<i>'+(j.g?tAv(j,32):rkAv(j.id===tMe()?S.uid:j.id,32))+'</i>').join('')+'</div><div class="tnoms">'+J.map(j=>'<div><b>'+esc(tIco(j))+'</b>'+(j.g?'<small>Sin cuenta</small>':(j.id===tMe()||t.ro?'':'<small data-rsp="'+j.id+'"></small>')+'<span class="rkel"><small>ELO</small><b>'+rkElo(j.id===tMe()?S.uid:j.id)+'</b></span>')+'</div>').join('<em>y</em>')+'</div></div>'}).join('')}
   else{head=t.fin?'Clasificación':'Clasificación (provisional)';body=tRank(t).map(r=>'<div class="rkf rkfp'+(t.fin&&r.a===1?' rkwr':'')+(t.pr[r.i].includes(tMe())?' me':'')+'"><strong class="tpos p'+r.a+'"><i>'+(r.a?r.a+'º'+(r.b>r.a?'-'+r.b+'º':''):'–')+'</i></strong>'+tDuo(t,r.i,36)+'<span class="rkn2"><span class="rknm">'+tPN(t,r.i)+'</span></span></div>').join('')}
@@ -223,9 +236,9 @@ function torneo(){
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>tOtro(t,b.dataset.m)?musToast(null,'Ya hay otro jugador contando',true):tScore(t,b.dataset.m));
 }
 function tScore(t,mid){
-  const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),v=x.r?[x.r[0],x.r[1]]:[0,0];let u=x.r&&x.r[2]||'juegos';
-  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>'+mstHTML(v[i],i,u,'claro')).join('')+'<p class="tmute" id="tvemp" style="text-align:center;margin:0" hidden>Un empate no vale.</p><button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
-  const ok=d.querySelector('#tvok'),chk=tocado=>{ok.disabled=v[0]===v[1];d.querySelector('#tvemp').hidden=!(ok.disabled&&(tocado||x.r))};chk();
+  const x=tAll(t).find(y=>y.i===mid),q=x.s.map(s=>tRes(t,s)),np=x.r&&x.r[2]==='np',v=x.r&&!np?[x.r[0],x.r[1]]:[0,0];let u=!np&&x.r&&x.r[2]||'juegos';
+  const d=rkOv(tCab('Resultado','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<div class="tpar">'+tDuo(t,p,30)+'<span>'+tPN(t,p)+'</span></div>'+mstHTML(v[i],i,u,'claro')).join('')+'<p class="tmute" id="tvemp" style="text-align:center;margin:0" hidden>Un empate no vale.</p><button type="button" class="cr2ok" id="tvok">Validar resultado</button>'+(t.ro?'':'<button type="button" id="tvnp" style="background:none;border:0;min-height:44px;font:800 15px \'DM Sans\',sans-serif;color:#123C26;text-decoration:underline">No se presenta una pareja</button>')+(x.r?'<button type="button" class="tbtn tdel" id="tvdel">Quitar resultado</button>':'')+'</div>');
+  const ok=d.querySelector('#tvok'),chk=tocado=>{ok.disabled=v[0]===v[1];d.querySelector('#tvemp').hidden=!(ok.disabled&&(tocado||x.r&&!np))};chk();
   d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,v[i]+ +b.dataset.d);d.querySelector('[data-v="'+i+'"]').textContent=v[i];chk(true)});
   d.querySelectorAll('.mstu').forEach(b=>b.onclick=()=>{u=u==='juegos'?'vacas':'juegos';d.querySelectorAll('.mstu').forEach(y=>y.textContent=uNom(u)+' ⇄')});
   const apply=r=>{ /* prueba en una copia y avisa si se borran resultados posteriores */
@@ -236,13 +249,21 @@ function tScore(t,mid){
     else if(lost>0)dlg('Este cambio borrará '+lost+(lost>1?' resultados posteriores':' resultado posterior')+'.',{cancel:1,ok:'Continuar'},done);else done()};
   ok.onclick=()=>apply([...v,u]);
   d.querySelector('#tvno').onclick=()=>d.remove();
+  const bnp=d.querySelector('#tvnp'); /* E-169: la otra pareja pasa de ronda; no cuenta para el ELO */
+  if(bnp)bnp.onclick=()=>{d.querySelector('.mpi').innerHTML=tCab('¿Quién no se presenta?','tvno')+'<div class="cr2b">'+q.map((p,i)=>'<button type="button" data-np="'+i+'" style="width:100%;border:0;background:#fff;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;font:800 16px \'DM Sans\',sans-serif;color:#123C26;box-shadow:0 4px 0 rgba(0,0,0,.14);text-align:left">'+tDuo(t,p,34)+'<span>'+tPN(t,p)+'</span></button>').join('')+'</div>';
+    d.querySelector('.cr2h h2').style.fontSize='19px';
+    d.querySelector('#tvno').onclick=()=>d.remove();
+    d.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>apply(b.dataset.np==='0'?[0,1,'np']:[1,0,'np']))};
   if(x.r)d.querySelector('#tvdel').onclick=()=>apply(null);
 }
 /* E-85 · Partida de torneo (local) */
 const tEn=(t,q)=>q.some(p=>p!=null&&t.pr[p].some(id=>id===meId()||id===S.uid));
 setInterval(()=>{if(!document.hidden&&(view==='torneo'||view==='torneos'||view==='home')&&!document.querySelector('.ov')&&!document.querySelector('.jsheet')){tAt=0;tCargar()}},15000);
 async function tPon(t,mid,r,q){
-  let res;for(let i=0;i<3;i++){res=await rpcSala('torneo_resultado',{p_id:t.id,p_mid:mid,p_r:r,p_q:q});if(res.ok||res.motivo!=='red')break;await new Promise(f=>setTimeout(f,2000))}
+  const res=await rpcSala('torneo_resultado',{p_id:t.id,p_mid:mid,p_r:r,p_q:q});
+  const otros=(S.trp||[]).filter(p=>!(p.t===t.id&&p.m===mid));
+  if(!res.ok&&res.motivo==='red'&&r){S.trp=otros.concat({t:t.id,m:mid,r,q,f:Date.now()+(RK.off||0)});trPoner(tL());save();if(view==='torneo')torneo();return}
+  if(res.ok)S.trp=otros;
   if(!res.ok)return tAviso(res.motivo==='contando'?'Ya hay otro jugador contando.':res.motivo==='validado'?T_VAL:'No se ha podido guardar el resultado. Mételo a mano desde el torneo cuando tengas conexión.');
   const y=tAll(t).find(z=>z.i===mid);if(r){y.r=r;y.q=q;y.f=Date.now()}else delete y.r;save();tAt=0;await tCargar();if(view==='torneo')torneo();
 }
@@ -278,6 +299,16 @@ const pRechazo=a=>!!a&&(a.motivo==='contando'||a.motivo==='otra');
 const pTexto=a=>{if(a.motivo==='contando')return'Ya hay otro jugador contando';
   if(a.uid&&a.uid===S.uid)return'Ya estás en otra partida';
   const f=S.friends.find(x=>x.id===a.uid)||PUB[a.uid]||{};return(f.name||a.nombre||'Alguien')+' ya está en otra partida'};
+/* E-169 · Aviso en banda, arriba, con el avatar de quien está ocupado */
+function pAviso(a,extra,antes){
+  if(a.motivo==='contando'){musToast(null,pTexto(a),true);return}
+  const yo=a.uid&&a.uid===S.uid,f=S.friends.find(x=>x.id===a.uid)||PUB[a.uid]||{};
+  document.querySelectorAll('.pban').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='pban';d.setAttribute('role','alert');
+  d.style.cssText='position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:999;display:flex;align-items:center;gap:12px;background:#FDF8E8;color:#123C26;border-radius:22px;padding:12px 16px;box-shadow:0 6px 0 rgba(0,0,0,.22);font-family:\'DM Sans\',sans-serif';
+  d.innerHTML=rkAv(a.uid,56)+'<div style="min-width:0;line-height:1.2;text-align:left"><b style="display:block;font-size:19px;font-weight:900">'+(yo?(antes?'Ya estabas en otra partida':'Ya estás en otra partida'):esc(f.name||a.nombre||'Alguien'))+'</b><span style="font-size:15px;font-weight:700">'+[yo?'':(antes?'ya estaba en otra partida':'ya está en otra partida'),extra].filter(Boolean).join(' · ')+'</span></div>';
+  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),extra?6000:3500);
+}
 /* Señal cada minuto (con la app a la vista): mantiene el bloqueo. Si caducó, se recupera si nadie lo cogió; si no, la partida no cuenta */
 async function pLatido(){
   const g=S.game;if(!g||!g.lk||AUTH!=='user'||document.hidden)return;
@@ -289,7 +320,7 @@ async function pLatido(){
   const a=await pAbrir(g.lk,g.p,cruceDe(g));
   if(S.game!==g||!pRechazo(a))return;
   if(a.motivo==='contando'){anularPartida();go('home');tAviso('Otra persona ha empezado esta partida en su móvil: la tuya no cuenta.')}
-  else if(view==='game'){go('home');tAviso(pTexto(a)+'. No puedes seguir contando hasta que quede libre.')}
+  else if(view==='game'){go('home');pAviso(a,'espera a que quede libre')}
 }
 setInterval(pLatido,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pLatido()});
