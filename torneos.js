@@ -284,7 +284,6 @@ function tSig(){
   const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x])});
   L.sort((a,b)=>tAct(b[0])-tAct(a[0]));return L[0]||null;
 }
-const tRonda=(t,x)=>{const k=t.m.findIndex(r=>r.some(y=>y.i===x.i));if(k>=0)return tRName(t,k);const c=(t.c||[]).findIndex(r=>r.some(y=>y.i===x.i));return c>=0?tCName(t,c):''};
 function tElige(){
   const L=[];tL().filter(t=>!t.fin&&!tPend(t)&&tVis(t)).forEach(t=>{const x=tAll(t).find(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tOk(t)&&tEn(t,q)});if(x)L.push([t,x.i])});
   if(!L.length)return tAviso('No tienes ningún partido de torneo pendiente con rival.');

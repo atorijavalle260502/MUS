@@ -3,28 +3,15 @@ function half(i){
   const lado=k=>'<div class="k'+k+'"><span><u class="ln1">'+nomA(k*2)+'</u><br>y '+nomA(k*2+1)+'</span><strong>'+g.pts[k]+'</strong><small>J '+g.jg[k]+(g.inf?'':' · V '+g.vc[k])+'</small></div>';
   return '<div class="half nh'+(i?' rot':'')+'" data-t="'+i+'"><div class="nsc'+(soon?' soon':'')+'">'+lado(i)+lado(1-i)+'</div>'+nbot(i,'data-t="'+i+'" ','','data-ord="1"')+'</div>';
 }
-function strip(i){
-  const g=S.game,c=S.cfg,soon=c.meta-g.pts[i]<=5,n=Math.ceil(c.meta/5);let d='';
-  for(let k=0;k<n;k++){const f=Math.max(0,Math.min(5,g.pts[i]-k*5));
-    d+='<div class="grp'+(k===n-1?' last'+(soon?' soon':''):'')+'">'+[0,1,2,3,4].map(j=>'<i class="dot'+(j<f?' on':'')+'"></i>').join('')+'</div>'}
-  return '<div class="strip'+(i?' rot':'')+'" style="--c:'+colF(i)+'"><div class="dots">'+d+'</div></div>';
-}
 const LAN=[['G','Grande'],['C','Chica'],['P','Pares'],['J','Juego']];
 let pick=null,sel=null,betTmp=null;
 const snap=g=>JSON.stringify({pts:g.pts,jg:g.jg,vc:g.vc,mesa:g.mesa||{}});
 const LI={G:'<path d="M7 13l10 9 7-13 7 13 10-9-4 21H11z" fill="currentColor"/><rect x="11" y="37" width="26" height="4" fill="currentColor"/>',C:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M21 14h6l7 20h-5l-1.3-4h-7.4L19 34h-5zm3 6-2.300 6h4.600z" fill="currentColor" fill-rule="evenodd"/>',P:'<rect x="9" y="15" width="19" height="28" rx="3.500" fill="currentColor" transform="rotate(-22 18 29)"/><rect x="21" y="6" width="20" height="29" rx="3.500" fill="currentColor" stroke-width="2.600" style="stroke:var(--g,#1f6f46)" transform="rotate(13 31 20)"/>',J:'<rect x="11" y="4" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="24" y="33" text-anchor="middle" font-size="25" font-weight="900" font-family="DM Sans,sans-serif" fill="currentColor">J</text>'};
 const lanceIcon=(l,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true">'+LI[l]+'</svg>';
-const EXIT='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>';
-const NGL={G:'♛',C:'A',P:'♠',J:'J'};
 const chipHTML=(l,n)=>'<div class="chip" data-chip="'+l+'"><b style="color:#1d4f7a">'+ul(n)+'</b><b class="rot" style="color:#b3392f">'+ul(n)+'</b>'+lanceIcon(l,20)+(sel===l?'<button class="del" data-del="'+l+'" aria-label="Quitar puntos">✕</button>':'')+'</div>';
 let ordOpen=false;
 function ordPanel(rot){
   return '<div class="mp'+(rot?' rot':'')+'"><b>¿Quién ha ganado el órdago?</b><div class="opts g1 odo">'+[0,1].map(i=>'<button data-od="'+i+'">'+pair(i)+'</button>').join('')+'<button class="ghost odb" data-od="x">‹ Atrás</button></div></div>';
-}
-function pickPanel(rot){
-  const l=pick,nm=LAN.find(x=>x[0]===l)[1],g=S.game;
-  const b=Array.from({length:19},(_,i)=>i+2).map(n=>'<button data-amt="'+n+'">'+ul(n)+'</button>').join('')+'<button class="ghost" data-amt="x" aria-label="Cancelar">✕</button>'+(g.mesa[l]?'<button class="ghost" style="grid-column:span 5" data-amt="0">Quitar</button>':'');
-  return '<div class="mp'+(rot?' rot':'')+'"><b>'+nm+': ¿cuántos puntos?</b><div class="opts g5">'+b+'</div></div>';
 }
 function betPanel(rot){
   const l=pick,nm=LAN.find(x=>x[0]===l)[1],n=betTmp==null?2:betTmp;
@@ -285,16 +272,6 @@ function objetivoBajado(antes){
 }
 
 /* Ajusta el contenido a la altura disponible: si no cabe, lo reduce (nunca se corta) */
-function fitBox(root,boxSel,fitSel,center){
-  root.querySelectorAll(boxSel).forEach(box=>{
-    const f=box.querySelector(fitSel);if(!f)return;
-    f.style.transform='';f.style.marginTop='';f.style.marginBottom='';
-    const cs=getComputedStyle(box),av=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),need=f.offsetHeight;
-    if(av>0&&need>av){const k=Math.max(.5,av/need);f.style.transform='scale('+k+')';
-      if(center)f.style.marginTop=((av-need*k)/2)+'px';
-      f.style.marginBottom=(-(need*(1-k)))+'px'}
-  });
-}
 /* E-166 · pantalla final: corona y «¡GANADORES!», solo la pareja ganadora, color de su equipo */
 const IC_REV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
 IC_CASA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>';

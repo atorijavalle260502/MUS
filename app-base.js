@@ -74,24 +74,14 @@ async function rejectReq(id){
   if(isUuid(id)){const{error}=await sb.from('amistades').delete().eq('de',id).eq('a',S.uid);if(error){cloudErr();return}await sincAmistades();return}
   S.reqIn=(S.reqIn||[]).filter(x=>x!==id);save()}
 const SV={"o": "<circle cx=\"24\" cy=\"24\" r=\"21.5\" fill=\"#e8b83a\" stroke=\"#1d2a44\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"24\" r=\"17.4\" fill=\"#f6d869\" stroke=\"#1d2a44\" stroke-width=\"1.3\"/><circle cx=\"24\" cy=\"24\" r=\"11.6\" fill=\"none\" stroke=\"#b5801a\" stroke-width=\"2.4\" stroke-dasharray=\"2.3 2.7\"/><circle cx=\"24\" cy=\"24\" r=\"6.2\" fill=\"#e8b83a\" stroke=\"#1d2a44\" stroke-width=\"1.6\"/>", "c": "<path d=\"M9.6 7.6H38.4C38.4 19.4 32.8 25.4 24 25.4S9.6 19.4 9.6 7.6Z\" fill=\"#c1403a\" stroke=\"#1d2a44\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n<path d=\"M11.2 13.6C18 17.4 30 17.4 36.8 13.6\" fill=\"none\" stroke=\"#f1c24a\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n<ellipse cx=\"24\" cy=\"7.6\" rx=\"14.4\" ry=\"3.3\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"2\"/>\n<path d=\"M21.2 25 H26.8 L26.2 36.6 H21.8Z\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"24\" cy=\"30.4\" rx=\"5.8\" ry=\"2.4\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"1.9\"/>\n<path d=\"M12.4 44C12.4 39.4 17.4 36.4 24 36.4S35.6 39.4 35.6 44Z\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>", "e": "<path d=\"M24 1.8C25.6 6.6 27.2 11 27.2 16.6V32H20.8V16.6C20.8 11 22.4 6.6 24 1.8Z\" fill=\"#d9e0ea\" stroke=\"#1d2a44\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n<path d=\"M24 9V29\" stroke=\"#8c97a8\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>\n<path d=\"M11 30.6C13.6 35.8 20 35.4 24 33.6 28 35.4 34.4 35.8 37 30.6\" fill=\"none\" stroke=\"#1d2a44\" stroke-width=\"6.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path d=\"M11 30.6C13.6 35.8 20 35.4 24 33.6 28 35.4 34.4 35.8 37 30.6\" fill=\"none\" stroke=\"#f1c24a\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<rect x=\"21.9\" y=\"34.4\" width=\"4.2\" height=\"8\" rx=\"1.2\" fill=\"#9a6428\" stroke=\"#1d2a44\" stroke-width=\"2\"/>\n<circle cx=\"24\" cy=\"44.6\" r=\"2.6\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"2\"/>", "b": "<g transform=\"translate(24 0) scale(1.12 1) translate(-24 0)\"><clipPath id=\"CPID\"><path d=\"M24 2.2C26.2 10 29.6 20 31.2 29.6 32.4 38 29.2 46 24 46 18.8 46 15.6 38 16.8 29.6 18.4 20 21.8 10 24 2.2Z\"/></clipPath>\n<path d=\"M24 2.2C26.2 10 29.6 20 31.2 29.6 32.4 38 29.2 46 24 46 18.8 46 15.6 38 16.8 29.6 18.4 20 21.8 10 24 2.2Z\" fill=\"#b07a40\"/>\n<g clip-path=\"url(#CPID)\"><path d=\"M12 21L36 14V21L12 28Z\" fill=\"#f1c24a\" stroke=\"#1d2a44\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M12 34.4L36 27.4V34.4L12 41.4Z\" fill=\"#c1403a\" stroke=\"#1d2a44\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></g>\n<path d=\"M24 2.2C26.2 10 29.6 20 31.2 29.6 32.4 38 29.2 46 24 46 18.8 46 15.6 38 16.8 29.6 18.4 20 21.8 10 24 2.2Z\" fill=\"none\" stroke=\"#1d2a44\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n<path d=\"M22 12C21 19 19.6 25 19.4 31\" fill=\"none\" stroke=\"#d9a468\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>\n<path d=\"M26.8 14.6C29.4 12 33 12 34.8 13.8 32.8 16.2 29.4 16.6 27 15.8Z\" fill=\"#6aa23c\" stroke=\"#1d2a44\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\n<path d=\"M20.6 24.6C18 22.4 14.6 22.6 12.8 24.4 14.8 26.8 18.2 27.2 20.6 26.4Z\" fill=\"#6aa23c\" stroke=\"#1d2a44\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g>"};
-const SUITSVG={o:'<use href="#su-o"/>',c:'<use href="#su-c"/>',e:'<use href="#su-e"/>',b:'<use href="#su-b"/>'};
-const art=k=>SUITSVG[k];
 
 
-const corners=(h,a)=>[['tl','o',0],['tr','c',0],['bl','e',0],['br','b',0]].map(([p,k,r])=>'<svg class="cn4 '+p+'" style="width:'+h+'px;height:'+h+'px" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(24 24)'+(r?' rotate('+r+') scale(.9)':'')+' translate(-24 -24)">'+art(k)+'</g></svg>').join('');
 const fan=()=>'<div class="fan">'+['oros','copas','espadas','bastos'].map((n,i)=>'<div class="ac"><img alt="As de '+n+'" draggable="false" src="'+ASES[i]+'"></div>').join('')+'</div>';
-const suit=(k,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true">'+art(k)+'</svg>';
-const suits=s=>'<span style="display:inline-flex;gap:12px">'+['o','c','e','b'].map(k=>suit(k,s)).join('')+'</span>';
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const LEAGUES=[['Marco I',0],['Marco II',5],['Marco III',10],['Marco IV',20],['Marco V',35],['Marco VI',50],['Marco VII',75],['Marco VIII',100],['Marco IX',150],['Marco X',250]]; /* ya no son ligas: marcos de avatar; el 2º número = victorias para desbloquear */
-const LCOL=['#9a7b5a','#6f9a68','#4a9ccf','#3f6fd0','#8a5cd0','#d0703a','#c0392b','#c89a2b','#2cb0a4','#e8b81c'];
 const lgOf=t=>{let k=0;LEAGUES.forEach((l,i)=>{if(t>=l[1])k=i});return k};
 const IND=[0,0,3,5,7,10,12],PAR=[0,0,2,4,6,8,10],bon=(T,n)=>T[Math.min(n,6)]||0;
 const TICON='<path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#e0b04a" stroke="#7a5a10" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6" fill="none" stroke="#7a5a10" stroke-width="1.5"/><path d="M12 14v4M8 21h8M9 18h6" stroke="#7a5a10" stroke-width="2" stroke-linecap="round"/>';
-const AMARRACO_IMG='img/amarraco.webp';
-const trIcon=s=>'<img class="amr" src="'+AMARRACO_IMG+'" width="'+s+'" height="'+s+'" alt="" aria-hidden="true" draggable="false" style="flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)) drop-shadow(0 0 3px rgba(255,214,110,.55))">';
-const lgBadge=(i,s)=>lgEmblem(i,Math.round(s*1.7));
-const rankHTML=(p,s)=>'<span class="rk">'+lgBadge(p.lg,s)+'<span>'+LEAGUES[p.lg][0]+'</span><span class="tr">'+trIcon(s-4)+fmt(p.tr)+'</span></span>';
 const LV=['Bronce','Plata','Oro','Rubí','Diamante','Leyenda'],SPEC=7;
 const FAM=[
 {id:'rc',name:'Rachas',desc:'Qué alguien me pare',goals:[2,3,5,6,8,10],val:s=>s.best,req:g=>'Gana '+g+' partidas seguidas'},
@@ -102,7 +92,6 @@ const FAM=[
 {id:'paz',name:'Palizón',desc:'Nunca hubo opción',goals:[1,3,6,12,20,35],val:s=>s.paz,req:g=>'Gana '+g+(g>1?' vacas':' vaca')+' dejando al rival en 0 juegos*',nota:'Mínimo 3 juegos en la vaca'},
 {id:'rev',name:'Revancha',desc:'Lo que sube, baja',goals:[2,5,10,20,40,60],val:s=>s.rev,req:g=>'Gana '+g+(g>1?' veces':' vez')+' a la pareja que te ganó la partida anterior'},
 {id:'soc',name:'Social',desc:'Cuantos más, mejor',goals:[1,3,5,8,12,15],val:s=>s.soc,req:g=>'Ten '+g+(g>1?' amigos':' amigo')+' en la biblioteca'}];
-const VER_PISTAS=false; // true = modo recordatorio (se ve cómo se consigue cada medalla especial); false = versión final (solo huecos vacíos)
 const SEC=[
 {id:'prim',name:'Primera partida',desc:'El comienzo de todo gran jugador',req:'Gana tu primera partida'},
 {id:'noct',name:'Noctámbulo',desc:'Las mejores partidas son de madrugada.',req:'Gana una partida entre las 00:00 y las 08:00'},
@@ -112,22 +101,12 @@ const SEC=[
 const lvl=(p,k)=>(p.md[k]||{lvl:0}).lvl;
 /* Especial conseguida (en mi perfil, además reclamada) */
 const secOk=(f,p,id)=>{if(!p.sec[id])return false;if(f&&f.id===meId())return !!(((S.claim||{})[f.id]||{})[id]);return true};
-const featured=(f,p)=>[...new Set((f.medals||[]).map(id=>String(id).replace(/\d+$/,'')))].map(id=>FAM.find(m=>m.id===id)||SEC.find(m=>m.id===id)).filter(m=>m&&(SEC.includes(m)?secOk(f,p,m.id):effLvl(f,p,m.id)>0)).slice(0,4);
-const fmedal=(f,p,m,s)=>SEC.includes(m)?medal(m,SPEC,s):medal(m,effLvl(f,p,m.id),s);
 /* E-71 · Medalla del perfil: la que el jugador destaca (f.medals[0]) o, si no ha elegido, la más alta que tenga (entre las normales; si no tiene ninguna, una especial) */
 const medAuto=(f,p)=>{let b=null,bl=0;FAM.forEach(m=>{if(m.soon)return;const l=effLvl(f,p,m.id);if(l>bl){bl=l;b=m}});return b||SEC.find(m=>secOk(f,p,m.id))||null};
 const medDest=(f,p)=>{const id=String((f.medals||[])[0]||'').replace(/\d+$/,''),m=id?(FAM.find(x=>x.id===id)||SEC.find(x=>x.id===id)):null;
   if(m&&!m.soon&&(SEC.includes(m)?secOk(f,p,m.id):effLvl(f,p,m.id)>0))return m;return medAuto(f,p)};
 const medEsDest=(id,p)=>{const yo=S.friends.find(x=>x.id===meId()),d=yo&&medDest(yo,p);return !!d&&d.id===id};
 const medMarcar=id=>{const yo=S.friends.find(x=>x.id===meId());if(!yo)return;yo.medals=[id];save();subirResumen()};
-function medPerfil(f,p,mine){
-  const dm=medDest(f,p),pend=mine&&pendCount(f.id)>0,
-    bd=pend?'<span class="mbadge" style="top:-7px;right:-7px" aria-label="Medallas pendientes"></span>':'',
-    ch='<span class="rkg" style="position:relative">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+bd+'</span>';
-  if(dm){const sp=SEC.includes(dm),l=sp?SPEC:effLvl(f,p,dm.id),how=String(sp?dm.req:dm.req(dm.goals[l-1])).replace(/\*+$/,'');
-    return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rki">'+medal(dm,l,52)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(dm.name)+'</b></span><small class="rkts">'+esc(how)+'</small></span>'+ch+'</div>'}
-  if(mine)return '<div class="rkp2 mdp" id="mdrow" role="button" tabindex="0" style="position:relative"><span class="rkb2"><span class="rkt"><b>Todavía no tienes medallas</b></span><small class="rkts">Toca para ver cómo conseguirlas</small></span>'+ch+'</div>';
-  return '<span style="color:var(--mute)">Todavía no tiene medallas.</span>'}
 const blank=()=>({tr:0,floor:0,lg:0,peak:0,streak:0,best:0,bestPair:0,w:0,l:0,g:0,pt:{},op:{},people:new Set(),days:{},ord:0,md:{},sec:{},paz:0,rev:0,soc:0,prev:null,last:null});
 const mx=(o,k)=>Math.max(0,...Object.values(o).map(r=>r[k]));
 const stat=p=>p._st||({w:p.w,best:p.best,pair:p.bestPair,peak:p.peak,people:p.people.size,partners:Object.keys(p.pt).length,oppG:mx(p.op,'g'),oppW:mx(p.op,'w'),pairW:mx(p.pt,'w'),paz:p.paz,rev:p.rev,soc:p.soc,day:Math.max(0,...Object.values(p.days)),ord:p.ord});
@@ -207,28 +186,15 @@ const RCLC=[['#cf8a4a','#94582a','#6b3c15','#fff3df','0 1px 1px rgba(0,0,0,.6)',
 ['#46d6a6','#22a077','#156548','#04281d','0 1px 0 rgba(255,255,255,.4)','#e8bd55']];
 const rclStyle=i=>{const c=RCLC[Math.min(6,Math.max(0,i))];return ' style="--b1:'+c[0]+';--b2:'+c[1]+';--b3:'+c[2]+';--tx:'+c[3]+';--ts:'+c[4]+';--bd:'+c[5]+'"'};
 const medalLbl=(m,l)=>l>=SPEC?'Especial':l?LV[l-1]:(m.soon?'Próximamente':'Sin conseguir');
-const dFmt=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
 let view='welcome',AUTH=null,PEND=null; // AUTH: null (sin sesión) | 'user' (con sesión)
 function go(v){if(typeof LST!=='undefined')Object.values(LST).forEach(t=>{t.q=''}); /* E-114: los buscadores de ligas y torneos se vacían al cambiar de pantalla */
   const tb=document.getElementById('tabbar');if(tb&&getComputedStyle(tb).display!=='none')document.querySelectorAll('.ov.c:not(.vic):not(.uxt):not(.tpage)').forEach(e=>e.remove()); /* E-112: con la barra visible, los menús pequeños se cierran al cambiar de pantalla */
   view=v;draw();
   if(v==='friends'&&AUTH==='user')sincAmistades().then(c=>{if(c&&view==='friends'&&!document.querySelector('.ov'))draw()}).catch(()=>{})}
 
-const LINK='https://claude.ai/artifact/FoGPeowTnPteSYA5siL7xE';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
 const cfgOf=c=>({meta:Math.min(META_MAX,+(c||{}).meta||40),juegos:+(c||{}).juegos||3,vacas:+(c||{}).vacas||3});
-function showLink(url){
-  const d=document.createElement('div');d.className='ov c';
-  d.innerHTML='<div class="mp"><textarea id="dl" rows="5"></textarea><div class="row"><button class="ghost" id="dc">Cerrar</button><button id="dk">Copiar texto</button></div></div>';
-  const t=d.querySelector('#dl');t.value=url;t.onfocus=()=>t.select();document.body.appendChild(d);
-  d.querySelector('#dc').onclick=()=>d.remove();
-  d.querySelector('#dk').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(url)}catch(x){t.focus();t.select();try{document.execCommand('copy')}catch(y){}}b.textContent='¡Copiado!'};
-}
-function sendMsg(o){showLink(LINK+'#'+enc(o))}
-const oe=e=>[...e.w,...e.l].map(fname);
-function shareResult(r){sendMsg({k:'r',i:r.id,n:[...r.t[0],...r.t[1]].map(fname),w:r.w,c:r.cfg,f:r.fecha,x:(r.o||[]).map(oe)},'Resultado de la partida de mus:')}
 function importBackup(o){
   const names=(o.a||[]).map(x=>String(x).slice(0,16)),del=new Set(o.d||[]);
   const rows=(o.h||[]).filter(r=>Array.isArray(r)&&r.length>=10&&r.slice(0,4).every(i=>names[i]!==undefined));
@@ -272,12 +238,10 @@ function dlg(text,o,cb){
   const c=d.querySelector('#dc');if(c)c.onclick=()=>close(false);
 }
 /* ===== Acceso: sesión o invitado ===== */
-const PLK='<svg class="plk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.2" fill="currentColor" fill-opacity=".25"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* ===== Cuentas (diseño listo para la base de datos) =====
    Todo el acceso pasa por el objeto API. Hoy SIMULA el servidor en este dispositivo (SIMULAR=true) para poder ver y probar el diseño;
    cuando llegue la base de datos solo hay que sustituir los cuatro métodos de API (registrar, entrar, recuperar, salir) y poner SIMULAR=false */
 const SIMULAR=false; // SOLO PRUEBAS: cuentas simuladas en este dispositivo y botón de «confirmar correo» sin correo real. Poner false al conectar la base de datos
-const KEY_SES='mus-sesion'; // solo una marca de «sesión iniciada» en este dispositivo (sin correo ni contraseña)
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,PASS_MIN=6;
 const SB_URL='https://ksxrjrnecjilntkefltm.supabase.co',SB_KEY='sb_publishable_J121b3gCkI5P1UI5my-k-Q_R5dwTOea'; // claves públicas: la seguridad la ponen las reglas (RLS) de la base de datos
 const HASH0=location.hash,SEARCH0=location.search; // se guardan antes de que la librería lea (y borre) los datos del enlace del correo
@@ -292,7 +256,6 @@ function haptico(ev){
     if(H){if(ev==='v')H.notification({type:'SUCCESS'});else H.impact({style:'HEAVY'});return}}catch(e){}
   try{if(navigator.vibrate)navigator.vibrate(ev==='v'?[120,60,120,60,200]:200)}catch(e){}}
 /* Compartir con la hoja nativa (solo en la app). Devuelve true si la ha lanzado */
-function compartirNat(texto){const Sh=NAT.plug('Share');if(!Sh)return false;try{const r=Sh.share({text:texto});if(r&&r.catch)r.catch(()=>{});return true}catch(e){return false}}
 /* Pantalla siempre encendida mientras hay una partida en pantalla (solo en la app) */
 let WAKE_ON=false;
 function wakeSync(){const K=NAT.plug('KeepAwake');if(!K)return;const want=view==='game'&&document.visibilityState!=='hidden';if(want===WAKE_ON)return;WAKE_ON=want;
@@ -340,8 +303,6 @@ const API={
   async confirmarSim(email){}
 };
 /* Sesión recordada en este dispositivo: al abrir la app entra sola. Solo se guarda que hay sesión, ningún dato escrito. Con la base de datos se guardará el token de sesión */
-const sesionGuardada=()=>false; // la sesión la guarda la librería de Supabase
-const recordarSesion=()=>{};
 const olvidarSesion=()=>{API.salir()};
 
 /* Ventana de acceso: modo 'in' (Iniciar sesión) o 'up' (Crear perfil); mismo menú con correo, contraseña y Aceptar */
@@ -581,10 +542,9 @@ const idsJug=h=>[...new Set([...h.t[0],...h.t[1]])];
 /* Jugador de una cuenta eliminada: sus partidas siguen contando, pero no aparece en las tablas de parejas */
 /* Hueco de la mesa («Jugador 1-4»: hoy Carlos, mañana Pepe…): no es una pareja real y no sale en las tablas de parejas */
 const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if(!f&&/^(.*_)?inv[1-4]$/.test(String(id)))return true;return !f&&!isUuid(id)&&/^Jugador [1-4]$/.test(fname(id))};
-const sinCuenta=id=>hueco(id)||/^sg[1-4]$/.test(String(id));
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-170';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-171';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -713,28 +673,9 @@ async function sincPartidas(){
 /* ===== Medallas reclamadas en la nube (fase D) ===== */
 const errTxt=e=>(e&&e.code?e.code+': ':'')+((e&&e.message)||'error');
 /* Guarda en la nube lo que he reclamado (S.claim de mi perfil). Sin upsert: la tabla solo deja modificar «datos» y «actualizado» */
-async function subirReclamosYa(){
-  if(AUTH!=='user'||!S.uid)return false;
-  try{const datos=Object.assign({},((S.claim||{})[S.me])||{}),ahora=new Date().toISOString();
-    let r=await sb.from('reclamos').update({datos,actualizado:ahora}).eq('user_id',S.uid).select('user_id');
-    if(!r.error&&(!r.data||!r.data.length))r=await sb.from('reclamos').insert({user_id:S.uid,datos});
-    DBG.rcl=r.error?errTxt(r.error):null;return !r.error}
-  catch(e){DBG.rcl='Excepción: '+(e&&e.message||e);return false}}
-let rclT=null;
-function subirReclamos(){clearTimeout(rclT);rclT=setTimeout(subirReclamosYa,500);subirResumen()}
+function subirReclamos(){subirResumen()}
 /* Une lo reclamado aquí y en la nube (se queda el nivel más alto de cada medalla: reclamar no se deshace). true si cambia algo en este móvil */
-async function sincReclamos(){return;
-  if(AUTH!=='user'||!S.uid)return false;
-  try{const{data,error}=await sb.from('reclamos').select('datos').eq('user_id',S.uid).maybeSingle();
-    if(error){DBG.rcl=errTxt(error);return false}
-    const nube=(data&&data.datos)||{};S.claim=S.claim||{};const loc=S.claim[S.me]=S.claim[S.me]||{};
-    let local=false,subir=!data;
-    Object.keys(nube).forEach(k=>{const v=+nube[k]||0;if(v>(+loc[k]||0)){loc[k]=v;local=true}});
-    Object.keys(loc).forEach(k=>{if((+loc[k]||0)>(+nube[k]||0))subir=true});
-    if(local)save();
-    if(subir)await subirReclamosYa();else DBG.rcl=null;
-    return local
-  }catch(e){DBG.rcl='Excepción: '+(e&&e.message||e);return false}}
+async function sincReclamos(){}
 /* Sincroniza amistades y partidas; repinta la pantalla si cambia algo y se está viendo Inicio, Amigos, Perfil o Senda */
 let BORRANDO=false; // true mientras se elimina la cuenta: nada se sincroniza ni se guarda
 async function refrescarAmigos(){if(AUTH!=='user'||BORRANDO)return;const a=await sincAmistades(),b=await sincPartidas(),c=await sincReclamos(),rk=await cargarRankings();rkSubir();trSubir();subirResumen();
@@ -782,25 +723,11 @@ function welcome(){
 }
 function draw(){if(!AUTH)view='welcome';document.documentElement.classList.toggle('vini',view==='home');if(view!=='home'&&(INI.st===1||INI.st===2))iniFin();app.className=view==='welcome'?'home':view==='plist'?'friends rks plist'+(PL&&PL.tipo==='t'?' torneos':''):view==='torneo'?'friends rks rkfix torneo':view==='torneos'?'friends rks torneos':view==='torform'?'friends rks torform':view==='torform'?'friends rks torform':view==='ranking'?'friends rks rkfix':view==='rankings'||view==='rkajustes'?'friends rks':view==='medallas'?'profile':view;({plist,torneos,torneo,torform,welcome,home,friends,game,profile,rankings,ranking,rkajustes,medallas})[view]()}
 
-const RANKS=[1,2,3,4,5,6,7,10,11,12],SN={o:'oros',c:'copas',e:'espadas',b:'bastos'};
 const ensureMe=cb=>{if(!live().some(f=>f.id===S.me)){S.me=(live()[0]||{}).id;save()}cb()};
-const PRUEBA_RECLAMO=false; // SOLO PRUEBAS: al abrir la app deja medallas del Jugador 1 pendientes de reclamar (se repite en cada recarga). Poner false para quitarlo
 /* ===== Medallas: lo reclamado se guarda por jugador (S.claim[id][medalla] = nivel reclamado; especiales: 1) ===== */
 const meId=()=>live().some(f=>f.id===S.me)?S.me:(live()[0]||{}).id;
-function ensureClaims(P){return;
-  S.claim=S.claim||{};let ch=0;P=P||progress();
-  if(!S.mig3){S.claim={};S.mig3=1;ch=1}
-  if(!S.mig2){Object.values(S.claim).forEach(c=>{delete c.fi;delete c.xrem;delete c.paz});S.mig2=1;ch=1}
-  live().forEach(f=>{if(S.claim[f.id])return;const p=P[f.id]||blank(),c={};
-    FAM.forEach(m=>{if(m.soon)return;const n=lvl(p,m.id);if(n)c[m.id]=n});
-    SEC.forEach(m=>{if(p.sec[m.id])c[m.id]=1});
-    S.claim[f.id]=c;ch=1});
-  if(ch)save();
-}
-function pruebaReclamo(){
-  if(!PRUEBA_RECLAMO)return;const t=live().find(f=>f.id===meId())||live()[0];
-  if(t){S.claim=S.claim||{};const c={};FAM.forEach(m=>{c[m.id]=m.goals.length});SEC.forEach(m=>{c[m.id]=1});S.claim[t.id]=c;save()}
-}
+function ensureClaims(P){}
+function pruebaReclamo(){}
 /* Nivel que se muestra: en mi perfil, el reclamado; en el de los demás, el conseguido */
 function effLvl(f,p,id){const n=lvl(p,id);if(!f||f.id!==meId())return n;return Math.min(n,((S.claim||{})[f.id]||{})[id]||0)}
 function pendCount(id,P){
@@ -809,41 +736,16 @@ function pendCount(id,P){
   SEC.forEach(m=>{if(p.sec[m.id]&&!c[m.id])n++});
   return n;
 }
-function mpBadge(){
-  const P=progress();ensureClaims(P);const n=pendCount(meId(),P);
-  return n?'<span class="mbadge" aria-label="'+n+(n===1?' medalla pendiente':' medallas pendientes')+'"></span>':'';
-}
 let profBack='home';
 const ICO_ME='<svg class="hico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="3.9" fill="currentColor"/><path d="M4.5 20c0-4.1 3.2-6.6 7.5-6.6s7.5 2.5 7.5 6.6z" fill="currentColor"/></svg>';
 const ICO_FR='<svg class="hico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor"/><path d="M2.5 19.5c0-3.7 2.9-6 6.5-6s6.5 2.3 6.5 6z" fill="currentColor"/><path d="M16.2 13.3c3.1-.2 5.3 1.6 5.3 4.7v1.5h-3.9c0-2.4-.6-4.4-1.4-6.2z" fill="currentColor"/></svg>';
-const ICO_AMR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-width="1.7"/><circle cx="12" cy="12" r="7.3" stroke-width=".9" opacity=".7"/><path d="M7.8 16.4V8l4.2 5.6L16.2 8v8.4M6.4 16.4h2.9M14.7 16.4h2.9" stroke-width="1.6"/></svg>';
 /* ===== Subida de liga: el botón de la Senda late con un punto y, al entrar, salen «¡Liga alcanzada!» y «¡Marco desbloqueado!» ===== */
-function ligaAct(){const id=meId(),q=id&&progress()[id];return q?q.lg:null}
 let LG_LISTO=false; /* true cuando ya se ha sincronizado con la nube en esta sesión: antes, la liga calculada puede ser menor que la real */
 function ligaPend(){return false} /* sin ligas: ya no hay aviso de subida */
-function ligaAlcanzada(){
-  const lg=ligaAct();if(lg==null||!ligaPend())return;
-  const f=S.friends.find(x=>x.id===meId())||{},ace=avOf(f,progress()[f.id]||blank()).a;
-  const mk=(titulo,cuerpo,botones)=>{const d=document.createElement('div');d.className='ov c lgn';d.innerHTML='<div class="mp"><div class="mpi"><h2 class="lgn-t">'+titulo+'</h2>'+cuerpo+'<div class="row">'+botones+'</div></div></div>';document.body.appendChild(d);return d};
-  /* detrás: el marco desbloqueado; delante: la liga alcanzada */
-  const m=mk('¡Marco desbloqueado!','<div class="lgn-b">'+avFrame(lg,aceImg(ace),150)+'<div class="lgn-n">Marco de '+esc(LEAGUES[lg][0])+'</div></div>','<button class="ghost cr2" id="lgp">Ir a mi perfil</button><button id="lga2" class="cr">Aceptar</button>');
-  const l=mk('¡Liga alcanzada!','<div class="plg lgn-b">'+lgTapete(lg,0)+'</div>','<button id="lga1" class="cr">Aceptar</button>');
-  {const fit=()=>l.querySelectorAll('.nd .nm').forEach(el=>{el.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+0.5&&fs>11){fs-=.5;el.style.setProperty('font-size',fs+'px','important')}});fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)}
-  const visto=()=>{S.lgVisto=lg;save();const b=document.getElementById('sd');if(b){b.classList.remove('late');const dt=b.querySelector('.mbadge');if(dt)dt.remove()}};
-  l.querySelector('#lga1').onclick=()=>{visto();l.remove()};
-  m.querySelector('#lga2').onclick=()=>m.remove();
-  m.querySelector('#lgp').onclick=()=>{m.remove();l.remove();S.profile=S.me;profBack='home';profPila.length=0;go('profile')};
-}
 /* Amarracos bajo «Senda del Órdago»: barra hacia la siguiente liga y cifra */
-function sdProg(){
-  const id=meId(),q=id&&progress()[id];if(!q)return'';
-  const t=q.tr||0,k=lgOf(t),nx=LEAGUES[k+1],pct=nx?Math.max(0,Math.min(100,(t-LEAGUES[k][1])/(nx[1]-LEAGUES[k][1])*100)):100;
-  return '<span class="sdp"><span class="sdb"><em style="width:'+pct.toFixed(1)+'%"></em></span><span class="sdn">'+trIcon(25)+'<b>'+fmt(t)+'</b></span></span>';
-}
 const ICO_RK='<svg class="hico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.500 2.500 0 0 0 2.600 3.600M17 6h2.500a2.500 2.500 0 0 1-2.600 3.600M12 14v3.500M8.500 20h7M10 17.500h4"/></svg>';
 /* ===== E-138 · Inicio: MUS, saludo y hoja fija con los tres modos ===== */
 const INI={st:0,t0:0}; /* entrada animada (solo al abrir la app): 0 sin empezar, 1 esperando a la carga, 2 en marcha, 3 hecha */
-const iniQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function iniFin(){if(INI.st===3)return;INI.st=3;document.documentElement.classList.remove('ini-in');const e=app.querySelector('.ini');if(e)e.classList.remove('wait','anim')}
 function iniEsperar(){const w0=Date.now(),t=()=>{if(INI.st!==1)return;const b=document.getElementById('boot');
     if(((b&&!b.classList.contains('off'))||document.getElementById('ini-tapa'))&&Date.now()-w0<6000)return setTimeout(t,40);

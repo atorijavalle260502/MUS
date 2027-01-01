@@ -46,7 +46,6 @@ async function rkRellena(){if(rkRelleno||AUTH!=='user'||!RK.ps)return;rkRelleno=
     const h=S.hist.find(x=>String(x.id)===String(p.pid)),m=rkMarcRec(h);if(!m)continue;
     const r=await rpcSala('liga_marcador',{p_pid:p.pid,p_g:m.g,p_u:m.u});if(r&&r.ok===false&&r.motivo==='error')break;S.rkm.push(p.pid);n++;if(n>40)break}
     if(n){save();rkRelleno=false;cargarRankings().then(ch=>{if(ch&&(view==='ranking'))ranking()})}}catch(e){}}
-const rkTrI=s=>rkSv(RKG.tr,s||16,1.8);
 /* E-136 · el trofeo relleno, igual en Historial y Jugadores */
 const rkCopa=s=>rkSv(RKG.tr.replace('<path ','<path fill="#e9bd4a" '),s,1.8);
 /* E-135 · en el Historial, el primero lleva el mismo trofeo de «Jugadores», relleno en dorado */
@@ -111,7 +110,6 @@ function rkAviso10(ids,go){const r=RK.rs.find(x=>x.id===(ids||[])[0]);
 const rkGan=(r,t)=>rkPts(r,t).find(x=>x.cl&&!x.out)||null;
 /* Liga finalizada: ganador de la temporada vigente o última (o de la continua), solo si clasificó */
 const rkFinL=r=>{const s=rkSeason(r);return{t:s.t,g:s.e==='sin'?null:rkGan(r,s.t)}};
-const rkSinG=(r,t)=>rkPts(r,t).some(x=>x.cl)?'Sin ganador.':rkPts(r,t).some(x=>x.pj)?'Nadie llegó a las '+rkMin(rkVer(r,t||rkSeason(r).t))+' partidas mínimas.':'No hubo partidas.';
 const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+(m.out&&m.id!==S.uid?' sal':'')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+(m.out?' <i class="rksl">salió</i>':m.prov?' <i class="rksl">provisional</i>':'')+'</span><span class="rkpt"><b>'+m.pt+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>'};
 /* Estatus de cada miembro: recuadro de color pastel */
 const rkRol=m=>{const k=m.estado==='invitado'?['i','Solicitud enviada']:m.rol==='creador'?['c','Creador']:m.rol==='organizador'?['o','Organizador']:['j','Jugador'];return '<i class="rol r-'+k[0]+'">'+k[1]+'</i>'};
@@ -142,7 +140,7 @@ const rkAviso=r=>{const k=rkAvKey(r);return !!k&&rkAct(r).some(m=>m.user_id===S.
 const rkAvisos=()=>RK.rs.some(rkAviso);
 const rkVisto=r=>{const k=rkAvKey(r);if(k&&(S.rkv||{})[r.id]!==k){S.rkv=S.rkv||{};S.rkv[r.id]=k;save()}};
 /* Rankings de otros jugadores (para su perfil): se mezclan con los míos solo para poder consultarlos */
-let RKX={},RKBACK='rankings',RKD=null;
+let RKX={},RKBACK='rankings';
 function rkReaplica(){Object.values(RKX).forEach(x=>{
   (x.rs||[]).forEach(r=>{if(!RK.rs.some(y=>y.id===r.id))RK.rs.push(Object.assign({},r,{ext:1}))});
   (x.ms||[]).forEach(m=>{if(!RK.ms.some(y=>y.liga===m.liga&&y.user_id===m.user_id))RK.ms.push(m)});
@@ -153,10 +151,6 @@ function rkReaplica(){Object.values(RKX).forEach(x=>{
   Object.keys(x.elo||{}).forEach(k=>{if(RK.elo[k]===undefined)RK.elo[k]=x.elo[k]})})}
 async function rkDe(uid){try{const q=await sb.rpc('liga_de',{p_user:uid});if(q.error||!q.data)return[];RKX[uid]=q.data;rkReaplica();rkSimLoad();return q.data.ids||[]}catch(e){return[]}}
 const ICO_GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-const rkFila=r=>'<div class="rkp2" data-rk="'+r.id+'"><span class="rki">'+rkIc(r.id)+'</span><span class="rkb2"><span class="rkt"><b>'+esc(r.nombre)+'</b><i class="rkch'+rkEstC(r)+'">'+rkEst(r)+'</i></span><small class="rkts">'+rkTemp(r)+'</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>';
-function rkPerfilPinta(ids,mio){const el=document.getElementById('pkrl');if(!el)return;const L=ids.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);
-  el.innerHTML=L.length?[L.find(r=>!r.finalizado)||L[0]].map(rkFila).join(''):'<span style="color:var(--mute)">'+(mio?'Todavía no estás en ninguna liga.':'No hay ligas que mostrar.')+'</span>';
-  el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg')){plAbrir('l',L.map(r=>r.id));return}RKSEL=b.dataset.rk;RKTAB='c';RKBACK='profile';go('ranking')})}
 function rkInvitarDlg(r,after){
   /* E-71 · mismo menú que «Invitar jugadores» al crear una liga: se marcan los amigos y al pulsar «Listo» se envían las invitaciones */
   const ms=RK.ms.filter(m=>m.liga===r.id&&m.estado!=='salido'),fr=live().filter(f=>!f.gen&&f.id!==meId()&&isUuid(f.id)&&!ms.some(m=>m.user_id===f.id)),sel=[];
@@ -195,7 +189,6 @@ async function rkElegir(cb){
 const rkMio=(r,u=S.uid)=>{const l=rkPts(r),i=l.findIndex(x=>x.id===u),m=l[i]||{pts:0,pj:0,cl:false};return '<span class="rkp"><b>'+(m.pj?m.pt:'—')+' pts</b><small class="'+(!m.pj||!m.cl?'sc':i<3?'p'+(i+1):'')+'">'+(m.pj?(m.cl?(i+1)+'.º puesto':m.prov?'Provisional':'Sin clasificar'):'Sin partidas')+'</small></span>'};
 let RKTAB='c',RKPREV=null;
 const invCard=(ic,n,sub,av,tot,id)=>'<div class="card inv"><div class="invh"><span class="inve">'+ic+'</span><div><div class="invt"><b>'+esc(n)+'</b><i>Invitación</i></div><small>'+sub+'</small><div class="invp">'+av.join('')+(tot>av.length?'<em>+'+(tot-av.length)+' jugadores</em>':'')+'</div></div></div><div class="invb"><button type="button" data-no="'+id+'">Rechazar</button><button type="button" data-si="'+id+'">Aceptar</button></div></div>';
-const rkUlt=r=>Math.max(0,...(RK.ps||[]).filter(p=>p.liga===r.id&&(p.gan.includes(S.uid)||p.per.includes(S.uid))).map(p=>p.t));
 const tPend=t=>!!(t.ro&&!t.fin&&S.trs&&S.trs[t.id]===undefined),tVis=t=>!(t.ro&&S.trs&&S.trs[t.id]===false)&&!tPend(t);
 async function tResp(id,si){const{error}=await sb.from('torneos_resp').upsert({torneo_id:id,user_id:S.uid,acepta:si});if(error)return tAviso('No se ha podido responder. Revisa la conexión.');(S.trs=S.trs||{})[id]=si;save();torneos()}
 const rkCard=(r,u=S.uid)=>{const fin=r.finalizado,x=fin?rkFinL(r):rkFinC(r,u),yo=fin?!!x.g&&x.g.id===u:!!(x&&x.yo),n=rkAct(r).length;
@@ -236,22 +229,12 @@ let HAB={};
 /* E-80 · Ligas y torneos de un jugador */
 let PL=null,PTOR=[],TBACK='torneos';
 function tAbrir(id,back){TID=id;TTAB='p';TRD={};TBACK=back;go('torneo');app.scrollTop=0}
-function plAbrir(tipo,lista){const mine=S.profile===S.me||S.profile===meId(),f=S.friends.find(x=>x.id===S.profile)||{};
-  PL={tipo,lista,mine,nom:f.name||'',ids:mine?[meId(),S.uid]:[S.profile]};go('plist');app.scrollTop=0}
 async function torDe(uid){
   const fila=r=>({...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0});
   try{const q=await sb.rpc('torneos_de',{p_user:uid});if(!q.error&&q.data)return q.data.map(fila);
     /* sin la función en Supabase: solo los torneos que yo ya puedo ver */
     const d=await sb.from('torneos').select('id,creador,datos,finalizado');
     return (d.data||[]).filter(r=>r.creador===uid||(r.datos.pl||[]).some(p=>p.id===uid)).map(fila)}catch(e){return[]}}
-async function torPerfil(f,mine){
-  let L;if(mine){try{await tCargar()}catch(e){}L=tL().filter(tVis)}else L=AUTH==='user'&&isUuid(f.id)?(await torDe(f.id)).filter(t=>t.perfil!==false):[];
-  const el=document.getElementById('pktr');if(!el||view!=='profile'||(!mine&&S.profile!==f.id))return;
-  if(!mine)PTOR=L;
-  L=[...L].sort((a,b)=>!!a.fin-!!b.fin);
-  el.innerHTML=L.length?L.slice(0,1).map(t=>'<div class="rkp2" data-pt="'+t.id+'"><span class="rki"><span class="rkem">'+t.sy+'</span></span><span class="rkb2"><span class="rkt"><b>'+esc(t.n)+'</b>'+(t.fin?'':'<i class="rkch">Activo</i>')+'</span><small class="rkts">'+t.m.length+(t.m.length>1?' rondas':' ronda')+' · '+t.pr.length+' parejas</small></span><span class="rkg">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.2)+'</span></div>').join('')
-    :'<span style="color:var(--mute)">'+(mine?'Todavía no estás en ningún torneo.':'No hay torneos que mostrar.')+'</span>';
-  el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=e=>{if(e.target.closest('.rkg'))plAbrir('t',L);else tAbrir(b.dataset.pt,'profile')})}
 function plist(){
   if(!PL)return go('home');
   const T=PL.tipo==='t',tit=(T?'Torneos':'Ligas'),L=T?(PL.mine?tL():PL.lista):PL.lista.map(id=>RK.rs.find(r=>r.id===id)).filter(Boolean);

@@ -9,25 +9,6 @@ function musToast(id,txt,aviso){document.querySelectorAll('.mcto').forEach(x=>x.
 function musCopiar(f){const id='#'+musOf(f),ok=()=>musToast(id);
   const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(ok,fb);else fb()}
-function musCopy(f,el){const id='#'+musOf(f);
-  const ok=()=>musToast(id);
-  const fb=()=>{const a=document.createElement('textarea');a.value=id;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy')}catch(e){}a.remove();ok()};
-  const doCopy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(ok,fb);else fb()};
-  document.querySelectorAll('.mcpop').forEach(x=>x.remove());
-  const pop=document.createElement('div');pop.className='mcpop';
-  const b=document.createElement('button');b.type='button';b.textContent='Copiar';pop.appendChild(b);
-  if(NAT.on&&NAT.plug('Share')){const b2=document.createElement('button');b2.type='button';b2.textContent='Compartir';pop.appendChild(b2);
-    b2.onclick=e=>{e.stopPropagation();close();compartirNat('Añádeme en MUS: mi Mus ID es '+musOf(f))}}
-  document.body.appendChild(pop);
-  const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,bottom:innerHeight/2,width:0};
-  const w=pop.offsetWidth,h=pop.offsetHeight;
-  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));
-  let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
-  pop.style.left=x+'px';pop.style.top=y+'px';
-  const away=e=>{if(!pop.contains(e.target))close()};
-  const close=()=>{pop.remove();document.removeEventListener('pointerdown',away,true)};
-  setTimeout(()=>document.addEventListener('pointerdown',away,true),0);
-  b.onclick=e=>{e.stopPropagation();close();doCopy()}}
 /* Búsqueda de jugadores: por nombre (sin tildes ni mayúsculas) o por Mus ID (campo f.musId, aún por asignar). */
 const nrmQ=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const matchJ=(f,q)=>{q=nrmQ(q);if(!q)return true;if(nrmQ(f.name).includes(q))return true;const id=q.replace(/^(mus\s*id\s*:?\s*|#)/,'').replace(/\s/g,'');return !!id&&musOf(f).toLowerCase().includes(id)};
@@ -163,27 +144,10 @@ function secInfo(m,p,CL){
   };
   draw(false);
 }
-const GLY=[
-'<path d="M24 38V24" stroke="#1d2a44" stroke-width="3" stroke-linecap="round"/><path d="M24 27c-9 0-11-7-11-11 9 0 11 4 11 11z" fill="#bfe6a0" stroke="#1d2a44" stroke-width="1.8"/><path d="M24 24c8 0 10-6 10-10-8 0-10 5-10 10z" fill="#8fd16e" stroke="#1d2a44" stroke-width="1.8"/>',
-'<path d="M8 13c6-2.5 12-1.5 16 2 4-3.5 10-4.5 16-2v22c-6-2.5-12-1.5-16 2-4-3.500-10-4.5-16-2z" fill="#f6efdc" stroke="#1d2a44" stroke-width="2" stroke-linejoin="round"/><path d="M24 15v22" stroke="#1d2a44" stroke-width="1.6"/>',
-null,null,null,
-'<path d="M5 24c6-11 13-14 19-14s13 3 19 14c-6 11-13 14-19 14S11 35 5 24z" fill="#fff" stroke="#1d2a44" stroke-width="2.4"/><circle cx="24" cy="24" r="8" fill="#2f6fb0" stroke="#1d2a44" stroke-width="1.8"/><circle cx="24" cy="24" r="3.4" fill="#1d2a44"/>',
-null,null,
-'<path d="M24 4l6 12.5 13.5 1.6-10 9.2 2.8 13.4L24 33.800 11.700 40.700l2.800-13.400-10-9.200L18 16.500z" fill="#ffe27a" stroke="#1d2a44" stroke-width="2.2" stroke-linejoin="round"/>',
-null];
-const glyph=i=>{const g=GLY[i];if(g)return g;
-  if(i===2)return art('c');if(i===3)return '<g transform="translate(-4 -2) scale(2.100)">'+LI.P+'</g>';if(i===4)return art('e');if(i===6)return art('o');
-  if(i===7)return '<g transform="scale(2)">'+TICON+'</g>';return '<g transform="scale(2)">'+LI.G+'</g>'};
 const AVIMG=["img/avatar-as-oros.webp?v=3","img/avatar-as-copas.webp?v=3","img/avatar-as-espadas.webp?v=3","img/avatar-as-bastos.webp?v=3"];
-const ACES=['o','c','e','b'],ACEN=['Oros','Copas','Espadas','Bastos'];
-const PRUEBA_MARCOS=false; // SOLO PRUEBAS: desbloquea los 10 marcos para elegirlos. Poner false para quitarlo
-const lgCap=p=>PRUEBA_MARCOS?9:p.lg;
-const aceImg=k=>'<img alt="" draggable="false" src="'+AVIMG[Math.max(0,ACES.indexOf(k))]+'">';
+const ACES=['o','c','e','b'];
 const avFrame=(fr,inner,s,c)=>'<span class="av" style="--s:'+s+'px"><span class="ct'+(c?' '+c:'')+'">'+inner+'</span></span>'; /* E-51: sin marcos (fr se ignora) */
-const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 /* Emblemas de liga (Senda, rangos, versus, victoria): imagen propia. Los marcos FRAMES quedan solo para el avatar */
-const EMBL=['img/emblema-liga-0.webp','img/emblema-liga-1.webp','img/emblema-liga-2.webp','img/emblema-liga-3.webp','img/emblema-liga-4.webp','img/emblema-liga-5.webp','img/emblema-liga-6.webp','img/emblema-liga-7.webp','img/emblema-liga-8.webp','img/emblema-liga-9.webp'];
-const lgEmblem=(i,s)=>'<span class="av lge" style="--s:'+s+'px"><img class="le" alt="" draggable="false" src="'+EMBL[Math.max(0,Math.min(EMBL.length-1,i))]+'"></span>';
 /* E-51 · Foto de perfil: va en Supabase Storage (bucket «avatares», ruta <mi id>/<marca de tiempo>.jpg) y en mi avatar solo se guarda esa marca («i»). Sin foto, sale el as */
 const AV_BUCKET='avatares';
 const avUrl=f=>{const v=f&&f.av,i=v&&Number.isInteger(v.i)&&v.i>0?v.i:0;return i&&isUuid(f.id)?SB_URL+'/storage/v1/object/public/'+AV_BUCKET+'/'+f.id+'/'+i+'.jpg':null};
@@ -298,12 +262,7 @@ function pickAvatar(f,p){
     if(i||quitar){clearTimeout(resT);subirResumenYa().then(ok=>{if(ok)fotosBorrar(i)})} /* la foto antigua se borra cuando el perfil ya apunta a la nueva */
     else subirResumen()};
 }
-const STAT_IMG_V='img/stat-victorias.webp?v=2';
-const STAT_IMG_R='img/stat-racha.webp?v=2';
-const STAT_IMG_P='img/stat-pareja.webp';
 /* Tapete de la liga (el mismo de la Senda del Órdago) para el perfil: emblema, liga, título y amarracos del jugador */
-function lgTapete(i,tr){const l=LEAGUES[i];
-  return '<div class="nd cur" data-l="'+i+'"><div class="nt"><div class="emb">'+lgEmblem(i,68)+'</div><div class="ni"><div class="nm'+(l[0].length>9?' nmx':'')+'">'+l[0]+'</div></div></div></div>'}
 /* E-136 · Ligas ganadas (cada temporada ganada, o la liga sin temporadas al finalizar) y torneos ganados; 0 = «-» */
 const PFG={},pfGtxt=(u,i)=>PFG[u]&&PFG[u][i]?fmt(PFG[u][i]):'-';
 async function pfGanadas(u,mine){
@@ -422,8 +381,7 @@ function pickerJugador(i,cur,o,onPick){
     const on0=d.querySelector('.psr.on');if(on0)on0.scrollIntoView({block:'center'});
 }
 
-const col=i=>i?'var(--a)':'var(--b)',colF=i=>i?'var(--af)':'var(--bf)';
-const tname=i=>i?'Equipo rojo':'Equipo azul';
+const col=i=>i?'var(--a)':'var(--b)';
 const pair=i=>esc(fname(S.game.p[i*2]))+' y '+esc(fname(S.game.p[i*2+1]));
 const ul=n=>String(n).replace(/[69]/g,d=>'<u class="u'+(d==='9'?' n9':'')+'">'+d+'</u>');
 const pn=k=>'<small class="pn"><span>'+pair(k)+'</span></small>';
