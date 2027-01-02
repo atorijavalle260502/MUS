@@ -5,17 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ayuda y contacto · MUS</title>
 <style>
-:root{--bg:#172b1f;--card:#16291e;--ink:#eae2cc;--mute:#c3ba9e;--gold:#c8a050;--line:rgba(200,160,80,.45)}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans.woff2?v=1) format("woff2")}
+:root{--bg:#2f7a4e;--card:#f6efdc;--ink:#1f3a2c;--mute:#3a5a45;--field:#ece2c6;--dark:#183327}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,"Times New Roman",serif}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.6 "DM Sans",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
-h1{font-size:28px;margin:0 0 4px;color:#e0b04a;letter-spacing:.02em}
-h2{font-size:19px;margin:30px 0 8px;color:#e0b04a;border-bottom:1px solid var(--line);padding-bottom:4px}
+h1{font-size:30px;font-weight:800;margin:0 0 4px;color:#fff;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:800;margin:30px 0 10px;color:#fff}
 p,li{margin:8px 0}
-.mute{color:var(--mute)}
-a{color:#f2d98a}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
+.mute{color:rgba(255,255,255,.75)}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.10)}
+.card p{margin:6px 0}
+.card a{color:#1f5a35;font-weight:700}
+a{color:#f5dc8e;font-weight:700}
+pre{white-space:pre-wrap;word-wrap:break-word;background:var(--field);border:0;border-radius:16px;padding:12px 14px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin:10px 0 0}
+.card ul{margin:6px 0;padding-left:20px}
+.tw{overflow-x:auto;background:var(--card);color:var(--ink);border-radius:22px;padding:8px 12px;box-shadow:0 5px 0 rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.10)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}
+th,td{border-bottom:1px solid rgba(31,58,44,.18);padding:9px 8px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tw a,.card a{color:#1f5a35}
 </style>
 </head>
 <body>
@@ -24,17 +34,19 @@ a{color:#f2d98a}
 <p class="mute">App «MUS» (contador de mus)</p>
 
 <h2>Escríbenos</h2>
-<div class="box"><p>Para dudas, problemas, sugerencias o para avisar de un nombre o un comportamiento inadecuado: <a href="mailto:contadordemus26@gmail.com">contadordemus26@gmail.com</a></p></div>
-<p>Revisamos los avisos lo antes posible. Si un nombre de perfil o de equipo incumple las normas, lo cambiamos o eliminamos y, si hace falta, retiramos la cuenta.</p>
+<div class="card"><p>Para dudas, problemas, sugerencias o para avisar de un nombre, una foto o un comportamiento inadecuado: <a href="mailto:contadordemus26@gmail.com">contadordemus26@gmail.com</a></p>
+<p>Revisamos los avisos lo antes posible. Si un nombre o una foto incumplen las normas, los cambiamos o eliminamos y, si hace falta, retiramos la cuenta.</p></div>
 
 <h2>Preguntas frecuentes</h2>
-<ul>
-<li><b>No me llega el correo de confirmación:</b> mira en la carpeta de spam. El enlace abre una página con un botón «Aceptar»; púlsalo y después vuelve a la app e inicia sesión.</li>
-<li><b>Alguien me molesta o tiene un nombre inadecuado:</b> en su perfil pulsa <b>Denunciar</b> o <b>Bloquear</b>. Los bloqueos se deshacen en Mi perfil → Usuarios bloqueados.</li>
-<li><b>Quiero cambiar mi nombre o mi avatar:</b> en la app, <b>Mi perfil</b>.</li>
-<li><b>Quiero borrar mi cuenta:</b> en la app, <b>Mi perfil → Eliminar cuenta</b>. Si no puedes entrar, escríbenos desde el correo con el que te registraste.</li>
+<div class="card"><ul>
+<li><b>No me llega el correo de confirmación:</b> mira en la carpeta de spam. El enlace abre una página con un botón «Aceptar»; púlsalo, vuelve a la app e inicia sesión.</li>
+<li><b>Alguien me molesta o tiene un nombre o foto inadecuados:</b> en su perfil pulsa <b>Denunciar</b> o <b>Bloquear</b>. Los bloqueos se deshacen en Perfil → Ajustes → Usuarios bloqueados.</li>
+<li><b>Quiero cambiar mi nombre, avatar o foto:</b> en la app, desde <b>Perfil</b>.</li>
+<li><b>Quiero borrar mi cuenta:</b> <b>Perfil → Ajustes → Eliminar cuenta</b>. Si no puedes entrar, escríbenos desde el correo con el que te registraste.</li>
 <li><b>Cómo tratamos tus datos:</b> consulta la <a href="privacidad.html">política de privacidad</a>.</li>
-</ul>
+</ul></div>
+
+<p class="mute"><a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos de uso</a> · <a href="licencias.html">Licencias</a></p>
 </main>
 </body>
 </html>

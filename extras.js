@@ -88,17 +88,25 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
    Solo en pantallas secundarias (y en Historial); nunca en las pestañas principales, la portada, la mesa de juego ni con un diálogo abierto. */
 (function(){
  var x0=0,y0=0,t0=0,lx=0,lt=0,vel=0,dx=0,W=0,vivo=false,drag=false,anim=false,SNAP=null,last='welcome',pv=null,ct=null,dim=null,sh=null,pos0='',z0='',tr0='',H=null;
- var _d=draw;
- draw=function(){ /* al salir de Inicio guardo una imagen suya para enseñarla detrás */
+ var _d=draw,PILA=[],KACT='';
+ /* E-172: imagen de cada pantalla al salir de ella, para enseñar detrás la de destino mientras se desliza */
+ function clave(){var v=view;return v+(v==='profile'?':'+S.profile:v==='torneo'?':'+TID:v==='ranking'?':'+RKSEL:'')}
+ function raiz(){return ['home','rankings','torneos','friends'].indexOf(view)>=0||(view==='profile'&&S.profile===S.me&&!(typeof profPila!=='undefined'&&profPila.length))}
+ function foto(){var s=[];[app].concat([].slice.call(app.querySelectorAll('*'))).forEach(function(e,i){if(e.scrollTop||e.scrollLeft)s.push([i,e.scrollTop,e.scrollLeft])});return{n:app.cloneNode(true),s:s}}
+ draw=function(){
+  var k0=KACT,f=null;
+  try{if(k0&&clave()!==k0&&app.firstChild&&['welcome','game','torform','setup'].indexOf(k0.split(':')[0])<0){f=foto();f.k=k0}}catch(e){} /* al salir de Inicio guardo una imagen suya para enseñarla detrás */
   if(last==='home'&&view!=='home'&&app.classList.contains('home')){try{SNAP=app.cloneNode(true)}catch(e){SNAP=null}}
-  var r=_d.apply(this,arguments);last=view;return r};
+  var r=_d.apply(this,arguments);last=view;
+  try{var k=clave();if(k!==k0){var i=PILA.map(function(p){return p.k}).indexOf(k);if(i>=0)PILA.length=i;else if(f)PILA.push(f);if(raiz())PILA.length=0;if(PILA.length>6)PILA.shift()}KACT=k}catch(e){}
+  return r};
  function historial(){var o=document.querySelectorAll('.ov');return o.length===1&&o[0].querySelector('#hx')&&!document.querySelector('.legal-ov')?o[0]:null}
  function permitido(){
   H=historial();if(H)return true;
   if(document.querySelector('.ov:not(.tpage),.legal-ov'))return false; /* .tpage es la propia página «Crear torneo» */
   var v;try{v=view}catch(e){return false}
   if(['friends','torneo','torform','setup','profile','plist','rankings','ranking','rkajustes','medallas'].indexOf(v)<0||app.classList.contains('tabroot'))return false;
-  return !!document.querySelector('#app .top #b');
+  return !!document.querySelector('#app .top #b,#app .rkhd #b');
  }
  function limpiar(){
   if(pv){pv.remove();pv=null}if(dim){dim.remove();dim=null}if(sh){sh.remove();sh=null}
@@ -114,21 +122,23 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
  }
  function empezar(){
   if(H){W=H.offsetWidth;drag=true;H.style.animation='none';H.style.transition='none';return}
-  var btn=document.querySelector('#app .top #b');if(!btn){vivo=false;return}
+  var btn=document.querySelector('#app .top #b,#app .rkhd #b');if(!btn){vivo=false;return}
   var r=app.getBoundingClientRect(),cs=getComputedStyle(app);W=r.width;drag=true;
   pos0=app.style.position;z0=app.style.zIndex;tr0=app.style.transform;
   /* La imagen de Inicio va como hermana de #app (mismo contenedor) para que le apliquen exactamente los mismos estilos que a la real */
-  var snap=/Inicio/.test(btn.textContent)&&SNAP;
-  pv=snap?SNAP.cloneNode(true):document.createElement('div');pv.setAttribute('aria-hidden','true');
+  var prev=PILA[PILA.length-1],img=prev&&prev.n;
+  if(/Inicio/.test(btn.textContent)&&SNAP&&!(prev&&prev.k.indexOf('home')===0))img=SNAP;
+  pv=img?img.cloneNode(true):document.createElement('div');pv.setAttribute('aria-hidden','true');
   var geo='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;';
-  pv.style.cssText=(snap?(SNAP.getAttribute('style')||'')+';':'')+geo+'box-sizing:border-box;margin:0;z-index:0;pointer-events:none;transform:none;transition:none;will-change:transform';
-  if(!snap){pv.style.backgroundColor=cs.backgroundColor;pv.style.backgroundImage=cs.backgroundImage}
+  pv.style.cssText=(img?(img.getAttribute('style')||'')+';':'')+geo+'box-sizing:border-box;margin:0;z-index:0;pointer-events:none;transform:none;transition:none;will-change:transform';
+  if(!img){pv.style.backgroundColor=cs.backgroundColor;pv.style.backgroundImage=cs.backgroundImage}
   ct=pv;
   dim=document.createElement('div');dim.setAttribute('aria-hidden','true');
   dim.style.cssText=geo+'z-index:1;pointer-events:none;background:#000;opacity:.4;will-change:opacity';
   sh=document.createElement('div');sh.setAttribute('aria-hidden','true');
   sh.style.cssText=geo.replace(/width:[^;]*;/,'width:22px;')+'z-index:1;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.4),rgba(0,0,0,0));will-change:transform';
   app.after(pv);pv.after(dim);dim.after(sh);
+  if(prev&&img===prev.n){var els=[pv].concat([].slice.call(pv.querySelectorAll('*')));prev.s.forEach(function(x){var e=els[x[0]];if(e){e.scrollTop=x[1];e.scrollLeft=x[2]}})}
   if(cs.position==='static')app.style.position='relative';
   app.style.zIndex='2';app.style.willChange='transform';mover(0);
  }
@@ -142,7 +152,7 @@ document.body.appendChild(o);o.querySelector('.legal-back').onclick=function(){o
   setTimeout(function(){
    app.style.willChange='';
    if(!ok){limpiar();anim=false;return}
-   var b=document.querySelector('#app .top #b'),hecho=false;
+   var b=document.querySelector('#app .top #b,#app .rkhd #b'),hecho=false;
    var mut=false,mo=new MutationObserver(function(){mut=true});mo.observe(app,{childList:true});
    function fin(){if(hecho)return;hecho=true;mo.disconnect();limpiar();anim=false}
    var v0=view,t1=Date.now();
