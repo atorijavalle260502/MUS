@@ -71,8 +71,12 @@ function tMy(t,ids){
 }
 const tFs={Final:17,Semifinales:13.2,Dieciseisavos:11,Treintaidosavos:10,Eliminado:14},tFp={Dieciseisavos:10.5,Treintaidosavos:9.5};
 const tPos=m=>'<b class="'+(m.c||'')+'" style="font-size:'+(tFs[m.a]||(m.a.length>9?13:15))+'px">'+m.a+'</b>'+(m.s?'<em style="font-size:'+(tFp[m.s]||12.5)+'px">'+m.s+'</em>':'');
+/* E-174 · cruce con rival sin ver: S.tcv guarda los vistos; la primera vez todos cuentan como vistos */
+const tMios=t=>t.fin||tPend(t)||!tVis(t)||!tOk(t)?[]:tAll(t).filter(x=>{const q=x.s.map(s=>tRes(t,s));return!x.r&&!q.includes(null)&&tEn(t,q)}).map(x=>t.id+':'+x.i);
+const tCru=t=>!!S.tcv&&tMios(t).some(k=>!S.tcv.includes(k)),tAvisos=()=>tL().some(t=>(!t.fin&&tPend(t))||tCru(t));
+const tLeidos=L=>{const v=S.tcv||[],n=L.flatMap(tMios).filter(k=>!v.includes(k));if(n.length||!S.tcv){S.tcv=v.concat(n);save()}};
 const tCard=(t,ids)=>{const n=t.pl.length,my=tMy(t,ids),R=t.m.length;
-  return '<button type="button" class="card tcard'+(t.fin&&my.gana?' gold':'')+'" data-t="'+t.id+'"><span class="tcem">'+t.sy+'</span><span class="tct"><b>'+esc(t.n)+'</b></span><span class="tl2"><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+' · '+t.pr.length+' parejas · '+R+(R>1?' rondas':' ronda')+'</i></span><span class="tcavs">'+t.pl.slice(0,n>5?4:5).map(p=>p.g?tAv(p,28):rkAv(p.id===tMe()?S.uid:p.id,28)).join('')+(n>5?'<em>+'+(n-4)+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">CAMPEÓN</strong>':tPos(my))+'</span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></button>'};
+  return '<button type="button" class="card tcard'+(t.fin&&my.gana?' gold':'')+'" data-t="'+t.id+'">'+(!ids&&tCru(t)?'<i class="pdot"></i>':'')+'<span class="tcem">'+t.sy+'</span><span class="tct"><b>'+esc(t.n)+'</b></span><span class="tl2"><i class="tcst'+(t.fin?' off':'')+'">'+(t.fin?'Terminado':'Activo')+' · '+t.pr.length+' parejas · '+R+(R>1?' rondas':' ronda')+'</i></span><span class="tcavs">'+t.pl.slice(0,n>5?4:5).map(p=>p.g?tAv(p,28):rkAv(p.id===tMe()?S.uid:p.id,28)).join('')+(n>5?'<em>+'+(n-4)+'</em>':'')+'</span><span class="tcpos">'+(my.gana?'<strong class="tcwin">CAMPEÓN</strong>':tPos(my))+'</span><span class="tcgo">'+rkSv('<path d="M9 5.5 15.5 12 9 18.5"/>',22,2.4)+'</span></button>'};
 const tAct=t=>Math.max(0,...[...t.m,...(t.c||[])].flat().map(x=>x.f||0));
 function torneos(){
   const rs=t=>t.m.length+(t.m.length>1?' rondas':' ronda'),
@@ -180,7 +184,7 @@ async function tCargar(){
   const ids=new Set(data.map(r=>r.id)),antes=JSON.stringify(tL()),L=tL().filter(t=>ids.has(t.id)||!t.up);
   data.forEach(r=>{const i=L.findIndex(t=>t.id===r.id),n={...r.datos,up:1,ro:r.creador!==S.uid,fin:r.finalizado?Date.parse(r.finalizado):0};if(i<0)L.push(n);else if(!L[i].dirty||r.finalizado)L[i]=n});
   const aj=L.flatMap(t=>t.pl).filter(p=>!p.g&&!PUB[p.id]&&!S.friends.some(f=>f.id===p.id)).map(p=>p.id),np=Object.keys(PUB).length;if(aj.length)await cargarPub(aj); // E-142: avatar de quien no es tu amigo
-  trPoner(L);S.tor=L;if(oc||Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
+  trPoner(L);S.tor=L;if(!S.tcv)tLeidos(L);if(oc||Object.keys(PUB).length!==np||JSON.stringify(L)!==antes||JSON.stringify(S.trs)!==trs||JSON.stringify(AB)!==ab0){save();if(!document.querySelector('.ov')){if(view==='torneos')torneos();else if(view==='torneo')torneo();else if(view==='home')home()}}
 }
 let tCerrando=false;
 async function tFinal(t){
@@ -203,6 +207,7 @@ const tLock=(t,x)=>tAll(t).some(y=>y.r&&y.s.some(s=>typeof s==='object'&&s&&(s.w
 function torneo(){
   const t=tG();if(!t)return go('torneos');
   if(!t.el&&TTAB==='e')TTAB='p';
+  if(S.tcv&&tL().includes(t))tLeidos([t]);
   const all=tAll(t),done=tDone(t),n=all.filter(x=>x.r).length;
   let h='<div class="rkhd"><button id="b" class="rkb" type="button" aria-label="Atrás">'+rkSv('<path d="M14.5 5.5 8 12l6.5 6.5"/>',24,2.5)+'</button><div class="rkhn"><span class="tsym">'+t.sy+'</span><h2 class="rktt'+(t.n.length>30?' lg xl':t.n.length>15?' lg':'')+'">'+esc(t.n)+'</h2></div><button id="tcfg" class="rkb" type="button" aria-label="Ajustes del torneo">'+ICO_GEAR+'</button></div><div class="rkpill">● '+(t.fin?'Terminado':'En curso')+' · '+t.pl.length+(t.pl.length===1?' jugador':' jugadores')+'</div>';
   /* E-88: a las 24 h del último resultado se finaliza solo */

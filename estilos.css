@@ -3560,7 +3560,6 @@ html body .ov .rkex h3:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q),h
 @media (max-width:400px){
  #app .rkf{gap:6px!important}
  #app .rkf>.rkps{width:28px!important;min-width:0!important}
- #app .rkfp>.av{width:30px!important;height:30px!important}
  #app .rkfp>.rkel{min-width:0!important;padding-left:5px!important;padding-right:5px!important;gap:3px!important;font-size:11px!important}
  #app .rkfp>.rktr{width:30px!important;min-width:0!important}
 }
@@ -3575,3 +3574,7 @@ html.vini:has(#boot:not(.off))::after,html.vini:has(#ini-tapa)::after,html.vini:
 /* Social: el mismo hueco bajo la píldora que en Ligas y Torneos */
 #app #socf:empty{display:none}
 #app .fijo:has(>#socf:empty)>.seg{margin-bottom:6px!important}
+
+/* E-174 · punto rojo en la tarjeta que avisa */
+html body #app#app .card:is(.rkk,.inv,.tcard){position:relative}
+html body #app#app .card>i.pdot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#e0453a;z-index:2;pointer-events:none}

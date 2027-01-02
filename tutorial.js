@@ -42,7 +42,6 @@ css.textContent=`
 #tut button.tx{font-size:14px;font-weight:700;color:${V};padding:0 4px}
 #tut button.ok{background:${V};color:${CR};border-radius:23px;padding:0 20px;box-shadow:0 3px 0 #08230f}
 #tut button:focus-visible{outline:3px solid #2f7a4f;outline-offset:2px}
-#tutb{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(16px,calc(50vw - 244px));display:flex;align-items:center;gap:7px;height:40px;padding:0 15px;margin:0;width:auto;border:0;border-radius:20px;background:${CR};color:${V};font:800 14px 'DM Sans',sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);text-shadow:none}
 .table.nt .nsc strong,.clz .cring{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 @keyframes tutin{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#tut{animation:none}}`;
@@ -68,7 +67,7 @@ function empezar(k){
   T={k,pasos,i:0,d,sig:''};pintar();
 }
 function cerrar(){if(T){T.d.remove();T=null}}
-function fin(){marca(T.k);cerrar();cuadro()}
+function fin(){marca(T.k);cerrar()}
 function huecos(p){
   let r=(p.h?p.h():[]).map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height).map(b=>({x:b.left-4,y:b.top-4,w:b.width+8,h:b.height+8}));
   if(p.u&&r.length){const x=Math.min(...r.map(a=>a.x)),y=Math.min(...r.map(a=>a.y));r=[{x,y,w:Math.max(...r.map(a=>a.x+a.w))-x,h:Math.max(...r.map(a=>a.y+a.h))-y}]}
@@ -115,16 +114,6 @@ function colocar(H,min){
       t.style.left=cx+'px';t.style[uno.y>top?'bottom':'top']='-7px';c.appendChild(t)}
   }
 }
-/* PROVISIONAL · cuadro de Inicio para repetir su tutorial */
-function cuadro(){
-  let b=document.getElementById('tutb');
-  if(!(sitio()==='h'&&!T&&libre())){if(b)b.remove();return}
-  if(b)return;
-  b=document.createElement('button');b.type='button';b.id='tutb';
-  b.innerHTML='<svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>Tutorial';
-  b.onclick=()=>{empezar('h');cuadro()};
-  document.body.appendChild(b);
-}
 function tick(){
   const s=sitio();
   if(T){
@@ -135,7 +124,6 @@ function tick(){
     const f=s+firma(PASOS[s].find(p=>p.h));
     if(f===previo)empezar(s);else previo=f;
   }else previo='';
-  cuadro();
 }
 setInterval(tick,300);
 /* PROVISIONAL · 5 toques seguidos (3 s): ×1 de tu alfombra (Clásico) o tu marcador grande (Contador). Solo mira, no toca el conteo. */

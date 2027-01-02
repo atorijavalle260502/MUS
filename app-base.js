@@ -544,7 +544,7 @@ const idsJug=h=>[...new Set([...h.t[0],...h.t[1]])];
 const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if(!f&&/^(.*_)?inv[1-4]$/.test(String(id)))return true;return !f&&!isUuid(id)&&/^Jugador [1-4]$/.test(fname(id))};
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-173';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-174';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -793,7 +793,7 @@ function iniReg(){
 
 /* E-89: en Inicio, los puntos de aviso de Ligas y Torneos se actualizan solos */
 setInterval(async()=>{if(AUTH!=='user'||view!=='home'||document.hidden||document.querySelector('.ov'))return;
-  const hay=()=>[rkInv().length>0,!!rkAvisos(),tL().some(tPend)].join();
+  const hay=()=>[rkInv().length>0,!!rkAvisos(),tAvisos()].join();
   try{const a=hay();await cargarRankings();tAt=0;await tCargar();if(a!==hay()&&view==='home'&&!document.querySelector('.ov'))draw()}catch(e){}},30000);
 
 /* E-90: al volver a la app se refrescan las amistades */
