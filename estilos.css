@@ -3578,3 +3578,10 @@ html.vini:has(#boot:not(.off))::after,html.vini:has(#ini-tapa)::after,html.vini:
 /* E-174 · punto rojo en la tarjeta que avisa */
 html body #app#app .card:is(.rkk,.inv,.tcard){position:relative}
 html body #app#app .card>i.pdot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#e0453a;z-index:2;pointer-events:none}
+
+/* ===== E-175 ===== */
+#app .tl .tq{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border:2px solid #000;border-radius:50%;background:#ece3c5;color:#123C26;font-style:normal;font-weight:800;font-size:17px;line-height:1}
+html body #app#app.pf2.pfaj .top.pf3t:not(#zz){display:none}
+html body #app#app.pf2.pfaj .pcard.pf3h:not(#zz){margin-top:calc(54px + 18px*var(--k,1))}
+html body #app#app.pf2 .pcard.pf3h button.pfgear:not(#zz):not(#zy){position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#ece3c5!important;color:#123C26!important;box-shadow:none!important}
+html body #app#app.pf2 .pcard.pf3h button.pfgear svg{width:22px;height:22px}

@@ -56,7 +56,7 @@ function friends(){
   fijar(app.querySelector('.top'),app.querySelector('.segl'),$('#socf'));
   const amC=f=>{const V=vistaPerfil(f.id)||{f:f,p:P[f.id]||blank(),res:null},p=V.p;return `<div class="card amc" data-f="${f.id}"><div class="amx"><span class="ama" data-p="${f.id}">${avatarHTML(V.f,p,43)}</span><span class="amn"><b class="amnm" data-p="${f.id}">${esc(f.name)}</b><span class="frid">#${musOf(f)}</span></span><span class="ame"><small>ELO</small><b>${rkElo(f.id)}</b></span></div></div>`};
   const body=()=>{
-    const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen);
+    const bq=SOC_TAB==='bq',box=$('#socb'),todos=live().filter(f=>f.id!==mid&&!f.gen).map(f=>[f,parseInt(String(rkElo(f.id)).replace(/\D/g,''),10)||0]).sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name,'es')).map(x=>x[0]);
     $('#socf').innerHTML=bq?'<form class="sbx" id="sbf" autocomplete="off"><span class="sbi" id="sbg" role="button" tabindex="0" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="sbq" type="search" maxlength="30" placeholder="Nombre o MUS ID" enterkeyhint="search" aria-label="Nombre o MUS ID"></form>':'';
     box.innerHTML=(bq?'':reqBtnHTML())+'<div id="list"></div>';
     const l=$('#list');
@@ -297,8 +297,8 @@ function profile(){
   const lv=m=>SEC.includes(m)?SPEC:effLvl(f,p,m.id),dm=medDest(f,p);
   const cands=[...(dm?[dm]:[]),...real.filter(m=>m!==dm&&effLvl(f,p,m.id)>0).sort((x,y)=>effLvl(f,p,y.id)-effLvl(f,p,x.id))].slice(0,4);
   const pend=mine&&pendCount(f.id)>0;
-  app.innerHTML='<div class="top pf2t pf3t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<button id="pgear" class="pf2g" aria-label="Ajustes">'+ICO_GEAR+'</button>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
-  +'<div class="card pcard pf2c pf3h"><div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,90)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
+  app.innerHTML='<div class="top pf2t pf3t"><button id="b">‹ '+(profPila.length?'Atrás':profBack==='home'?'Inicio':'Social')+'</button><h2>Perfil</h2>'+(ajustes?'<span class="pf2g"></span>':cuenta?'<button id="pdots" class="pf2g" aria-label="Más opciones">'+ICO_DOTS+'</button>':'<span class="pf2g"></span>')+'</div>'
+  +'<div class="card pcard pf2c pf3h">'+(ajustes?'<button type="button" id="pgear" class="pfgear" aria-label="Ajustes">'+ICO_GEAR+'</button>':'')+'<div class="phd"><div class="pav"><button class="avb" id="av" aria-label="Avatar"'+(mine?'':' disabled style="opacity:1"')+'>'+avatarHTML(f,p,90)+(mine?'<i class="pf2pen">'+PEN+'</i>':'')+'</button></div>'
   +'<div class="pid"><div class="pf2nr"><label class="pl1">'+(mine?'<input id="pn" class="pnm" maxlength="'+NAME_MAX+'" autocomplete="off" value="'+esc(f.name)+'">':'<div class="pnm ro">'+esc(f.name)+'</div>')+'</label></div>'
   +(mine?'<p class="pnerr" id="pnerr" role="alert"></p>':'')+'<button type="button" class="pf2id" id="pmid" aria-label="Copiar Mus ID">#'+musOf(f)+ICO_COPIA+'</button></div></div>'
   +'<div class="pf2s"><div class="pf2x pf2e"><b>'+rkElo(mine?S.uid:f.id)+'</b><small>ELO</small><span role="button" tabindex="0" class="eloq" id="eloq" aria-label="Qué es el ELO">?</span></div><div class="pf2x"><b id="pfgl" data-u="'+esc(String(mine?S.uid:f.id))+'">'+pfGtxt(mine?S.uid:f.id,0)+'</b><small>Ligas ganadas</small></div><div class="pf2x"><b id="pfgt">'+pfGtxt(mine?S.uid:f.id,1)+'</b><small>Torneos ganados</small></div></div>'
@@ -308,7 +308,7 @@ function profile(){
   +(bm?'<div class="pf2bp"><span class="pf2bav">'+rkAv(bm.id,58)+'</span><span class="pf2bn"><b class="mnl" role="button" tabindex="0" data-pid="'+esc(bm.id)+'">'+esc(fname(bm.id))+'</b><small>'+pl(bm.g,'partida','partidas')+'</small></span><span class="pf2pc">'+Math.round(100*bm.w/bm.g)+'%</span></div>':'<span class="pf2mu">'+(mates.length?'Aún no hay victorias con ninguna pareja.':'Todavía no ha jugado con ninguna pareja.')+'</span>')+'</div></div>'
   +'<div class="card pf2c pf2ult"><div class="fr"><b>Última partida</b><button class="pf2v" id="hver" type="button" hidden>Ver más</button></div><div class="pf2by" id="hult"></div></div></div>'
   +(!V.mine&&!V.res&&!V.amigo?'<p class="wnote">Este jugador aún no ha publicado sus estadísticas.</p>':'');
-  app.classList.add('pf2');
+  app.classList.add('pf2');app.classList.toggle('pfaj',ajustes&&!profPila.length); /* E-175: sin barra superior; ajustes dentro de la tarjeta */
   const volver=()=>{if(profPila.length)profAtras();else go(profBack==='home'?'friends':profBack)};
   const menu=(tit,bt)=>{const aj=tit==='Ajustes';
     const d=overlay((aj?'<button type="button" class="ajpx" id="mx" aria-label="Cerrar">✕</button>':'')+'<h2 style="text-align:center">'+tit+'</h2><div class="pf2mn">'+bt.map(x=>'<button type="button" class="'+(aj?'ajo':'ghost'+(x[2]?' rj':''))+'" id="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(aj?'':'<button type="button" class="opx" id="mx" aria-label="Cerrar">✕</button>'));
@@ -357,7 +357,7 @@ function pfEncaja(){
   if(!barra)return;
   const libre=()=>barra.getBoundingClientRect().top-12-u.getBoundingClientRect().bottom-(l?l.offsetHeight+(parseFloat(getComputedStyle(app).rowGap)||0):0);
   if(libre()<0){let a=0,b=1;for(let n=0;n<8;n++){const m=(a+b)/2;pon(m,0);if(libre()<0)b=m;else a=m}pon(a,0)} /* el valor exacto que se ha probado: redondear podía partir un nombre en dos líneas */
-  const s=libre();if(s>4)app.style.setProperty('--x',Math.min(22,Math.floor(s/4))+'px');
+  const s=libre();if(s>4)app.style.setProperty('--x',Math.min(app.classList.contains('pfaj')?60:22,Math.floor(s/4))+'px');
 }
 addEventListener('resize',()=>requestAnimationFrame(pfEncaja));
 
