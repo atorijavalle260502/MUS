@@ -544,7 +544,7 @@ const idsJug=h=>[...new Set([...h.t[0],...h.t[1]])];
 const hueco=id=>{const f=S.friends.find(x=>x.id===id);if(f&&f.gen)return true;if(!f&&/^(.*_)?inv[1-4]$/.test(String(id)))return true;return !f&&!isUuid(id)&&/^Jugador [1-4]$/.test(fname(id))};
 const oculto=id=>gone(id)||hueco(id);
 const gone=id=>/(^|_)del_[0-9a-f]{8}$/.test(String(id))||!!(S.gone&&S.gone[id]);
-const VERSION='E-172';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
+const VERSION='E-173';let DBG={sub:null,baj:null,rcl:null,n:0}; // DBG: último error de sincronización (se enseña en Mi perfil)
 /* ===== Perfiles públicos (fase I) ===== */
 const RESERVADO=/^(yo|invitado|jugador( ?[1-4])?|jugador eliminado)$/i; // mismos nombres que bloquea la base de datos
 const NOMBRE_NO='Nombre no disponible';
@@ -613,9 +613,11 @@ async function buscarMusId(q){
   const add=r=>{if(!r||r.id===S.uid||live().some(f=>f.id===r.id))return;const b=PUB[r.id];BUSQ=BUSQ.filter(x=>x.id!==r.id);BUSQ.push({id:r.id,name:r.nombre||'Jugador',musId:r.mus_id,tr:(b&&b.res&&b.res.tr)||0})};
   try{
     if(/^[A-Z0-9]{6}$/.test(id)){const{data:filas,error}=await sb.rpc('buscar_por_mus_id',{p_mus_id:id});const d=filas&&filas[0];if(!error&&d){await cargarPub([d.id]);add(d)}}
-    if(!soloId){const pat='%'+q.replace(/[\\%_]/g,'\\$&')+'%';
-      const{data,error}=await sb.from('perfiles').select(PUB_COLS).ilike('nombre',pat).limit(20);
-      if(!error&&data)data.forEach(r=>{guardarPub(r);add(r)})}
+    if(!soloId){ /* E-173: sin tildes ni mayúsculas; primero los que empiezan por lo escrito */
+      const V={a:'[aáàäâã]',e:'[eéèëê]',i:'[iíìïî]',o:'[oóòöôõ]',u:'[uúùüû]',n:'[nñ]',c:'[cç]'};
+      const pat=[...q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()].map(c=>V[c]||c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('');
+      const pide=p=>sb.from('perfiles').select(PUB_COLS).filter('nombre','imatch',p).order('nombre').limit(20);
+      for(const{data,error}of await Promise.all([pide('^'+pat),pide(pat)]))if(!error&&data)data.forEach(r=>{guardarPub(r);add(r)})}
   }catch(e){}}
 /* Publica mi resumen (amarracos, liga, victorias, medallas reclamadas, mejores parejas), avatar y destacadas para que los demás vean mi perfil */
 function resumenMio(){

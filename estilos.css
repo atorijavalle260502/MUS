@@ -3564,3 +3564,14 @@ html body .ov .rkex h3:not(#q):not(#q):not(#q):not(#q):not(#q):not(#q):not(#q),h
  #app .rkfp>.rkel{min-width:0!important;padding-left:5px!important;padding-right:5px!important;gap:3px!important;font-size:11px!important}
  #app .rkfp>.rktr{width:30px!important;min-width:0!important}
 }
+/* E-173 · Pasada de detalles */
+#app .rkf .rkpt b{line-height:18px}
+#app .rkf .rkpt small.rkvd{font-size:12.5px;line-height:13px;font-weight:800;color:#123C26!important}
+#app .rkf .rkpt small.rkvd i{font-style:normal;color:#1f7a45}
+#app .rkf .rkpt small.rkvd em{font-style:normal;color:#b93a2b}
+#app .rkf .rkpt small.rknp{font-size:11px;line-height:12px;font-weight:700;color:#123C26!important;white-space:nowrap}
+/* La franja de abajo, del verde de la tapa mientras se ve el logo */
+html.vini:has(#boot:not(.off))::after,html.vini:has(#ini-tapa)::after,html.vini:has(#app .ini.wait)::after{background:#1F5A3A!important}
+/* Social: el mismo hueco bajo la píldora que en Ligas y Torneos */
+#app #socf:empty{display:none}
+#app .fijo:has(>#socf:empty)>.seg{margin-bottom:6px!important}

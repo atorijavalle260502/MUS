@@ -64,7 +64,8 @@ function friends(){
     if(!bq){l.innerHTML=todos.length?todos.map(amC).join(''):'<div class="card"><span style="color:var(--mute)">Aún no hay amigos.</span></div>';if(window.fitFx)fitFx(l);return}
     q=String(q||'').trim();
     if(!q){l.innerHTML='';return}
-    const otros=usersAll().filter(u=>u.id!==mid&&!live().some(f=>f.id===u.id)&&matchJ(u,q));
+    const ini=u=>nrmQ(u.name).startsWith(nrmQ(q))?0:1;
+    const otros=usersAll().filter(u=>u.id!==mid&&!live().some(f=>f.id===u.id)&&matchJ(u,q)).sort((a,b)=>ini(a)-ini(b)||a.name.localeCompare(b.name,'es'));
     l.innerHTML=otros.map(userCard).join('')
       +(otros.length?'':'<div class="card"><span style="color:var(--mute)">Sin resultados para «'+esc(q)+'».</span></div>');
     if(window.fitFx)fitFx(l)};
@@ -75,11 +76,12 @@ function friends(){
     const pr=ev.target.closest('[data-p]');if(pr){profBack='friends';abrirPerfil(pr.dataset.p)}};
   if(bq){
     const I=$('#sbq');I.value=SOC_Q;
-    const go2=async()=>{const q=I.value.trim();SOC_Q=q;if(q)await buscarMusId(q);if(view==='friends'&&SOC_TAB==='bq')rd(q)};
+    const go2=async()=>{const q=I.value.trim();SOC_Q=q;if(q)await buscarMusId(q);if(view==='friends'&&SOC_TAB==='bq'&&SOC_Q===q&&I.isConnected)rd(q)};
     $('#sbf').onsubmit=e=>{e.preventDefault();go2()};
     $('#sbg').onclick=go2;
     $('#sbg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go2()}};
-    I.oninput=()=>{if(!I.value){SOC_Q='';rd('')}}}
+    let tb=0; /* E-173: busca al escribir, con 0,3 s de espera */
+    I.oninput=()=>{clearTimeout(tb);if(!I.value.trim()){SOC_Q='';rd('');return}tb=setTimeout(go2,300)}}
     const rb=$('#rq');if(rb)rb.onclick=reqMenu};
   body();
   segInit(app.querySelector('.segl'),SOC_TAB,k=>{SOC_TAB=k;body()},0);

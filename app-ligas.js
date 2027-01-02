@@ -110,7 +110,7 @@ function rkAviso10(ids,go){const r=RK.rs.find(x=>x.id===(ids||[])[0]);
 const rkGan=(r,t)=>rkPts(r,t).find(x=>x.cl&&!x.out)||null;
 /* Liga finalizada: ganador de la temporada vigente o última (o de la continua), solo si clasificó */
 const rkFinL=r=>{const s=rkSeason(r);return{t:s.t,g:s.e==='sin'?null:rkGan(r,s.t)}};
-const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+(m.out&&m.id!==S.uid?' sal':'')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+(m.out?' <i class="rksl">salió</i>':m.prov?' <i class="rksl">provisional</i>':'')+'</span><span class="rkpt"><b>'+m.pt+' pts</b><small>'+m.w+' V · '+m.pj+' pj.</small></span></div>'};
+const rkRow=m=>{const top=m.cl&&m.pos<=3?' p'+m.pos:'';return '<div class="rkf'+(m.id===S.uid?' me':'')+(m.cl?'':' off')+(m.out&&m.id!==S.uid?' sal':'')+'"><b class="rkps'+top+'"><i>'+(m.cl?m.pos+'.º':'—')+'</i></b>'+rkAv(m.id,38)+'<span class="rknm">'+(m.id===S.uid?'Tú':esc(rkNom(m.id)))+(m.out?' <i class="rksl">salió</i>':m.prov?' <i class="rksl">provisional</i>':'')+'</span><span class="rkpt"><b>'+m.pt+' pts</b><small class="rkvd"><i>'+m.w+'V</i> · <em>'+(m.pj-m.w)+'D</em></small><small class="rknp">'+m.pj+(m.pj===1?' partida':' partidas')+'</small></span></div>'};
 /* Estatus de cada miembro: recuadro de color pastel */
 const rkRol=m=>{const k=m.estado==='invitado'?['i','Solicitud enviada']:m.rol==='creador'?['c','Creador']:m.rol==='organizador'?['o','Organizador']:['j','Jugador'];return '<i class="rol r-'+k[0]+'">'+k[1]+'</i>'};
 /* Partidas de la temporada actual (o de la última si está terminada); sin temporadas, todas */
